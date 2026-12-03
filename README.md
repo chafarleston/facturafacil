@@ -23,6 +23,13 @@ Sistema integral de facturación electrónica SUNAT (Perú) con módulo completo
 - Control de caja (apertura/cierre con arqueo)
 - Apertura de cajón de efectivo desde el POS y Restaurante (botón manual) y **apertura automática al cobrar en efectivo**
 
+### Preventas
+- Menú admin **Preventas** con **Cotizaciones**, **Contratos**, **Pedidos** y **Soporte técnico**
+- Cotizaciones y pedidos con cliente registrado o manual, ítems de producto, IGV, tipo de venta (boleta/factura) y pago **contado** o **crédito** a 7/15/30/45 días
+- Cotización editable e imprimible en PDF con logo
+- Flujo: cotización → caja abierta → confirmar y crear pedido → generar factura, boleta o nota de venta
+- El comprobante generado descuenta stock, usa series y numeración y enlaza la preventa con el comprobante
+
 ### Restaurante
 - Gestión de **Pisos** y **Mesas** con estado visual (Disponible/Ocupada); al abrir `/restaurant` muestra directamente el **primer salón** (las mesas de los demás salones se cargan ocultas para evitar el flash)
 - Pedidos con productos, cantidades, notas, precios y **elementos auxiliares** (chips tipo "Mayonesa", "Kétchup"); los auxiliares se cargan con la página y el modal de producto abre completo, sin `fetch` al abrirlo
@@ -32,7 +39,7 @@ Sistema integral de facturación electrónica SUNAT (Perú) con módulo completo
 - **KDS flujo por lote**: `PENDIENTE` → `EN PREPARACIÓN` → `ENTREGADO`; acciones `PREPARAR LOTE`, `TERMINAR LOTE` e `IMPRIMIR`; el pedido se entrega cuando terminan todos sus lotes; la mesa sigue `OCCUPIED` hasta cobrar
 - Precuenta con selección de impresora (Precuenta 1, 2 o 3), **IGV dinámico** según empresa, **datos de la empresa** en el encabezado (nombre, RUC, dirección, teléfono, email) y aviso al pie *"Esto no es un comprobante de venta, si desea pedir boleta o factura escriba sus datos."*; **excluye los productos ya pagados** (Dividir Cuenta)
 - **Dividir Cuenta**: reparte el pedido en 2+ comprobantes (NV/Boleta/Factura) por cantidades, cada división con su cliente, método de pago y solo consumo; los items pagados se marcan "Pagado" y ya no aparecen en la precuenta, pero **permanecen en el KDS mientras su lote siga activo** (el cobro no oculta lotes activos)
-- **Kiosko / Autoservicio**: pedidos por pantalla táctil (`/autopedido`), numeración A-### global por empresa (secuencia atomica), estados `Pendiente/Enviado/Preparando/Entregado` y cobro en el cajero (incluye entregados impagos)
+- **Kiosko / Autoservicio**: pedidos por pantalla táctil (`/autopedido`), numeración A-### global por empresa (secuencia atomica), estados `Pendiente/Enviado/Preparando/Entregado` y cobro en el cajero (incluye entregados impagos). Configuración Kiosko permite elegir modalidad **Local** (solo recojo) o **Web** (recojo o delivery por zonas)
 - Cobro con **cliente por defecto** (Cliente Varios DNI 88888888) y **confirmación de impresión**
 - **Solo consumo**: cobrar todo el pedido como "POR CONSUMO" con desglose de productos
 - **Mover pedido** entre mesas

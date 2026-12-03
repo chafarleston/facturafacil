@@ -4265,6 +4265,82 @@ La hoja de ruta detallada, decisiones de negocio y pruebas de aceptación está 
 
 ---
 
+## 33. Preventas (nov-2026)
+
+### 33.1 Módulo
+
+Menú admin **Preventas** con cuatro tipos:
+
+- `cotizacion`
+- `contrato`
+- `pedido`
+- `soporte`
+
+Rutas principales:
+
+- `/preventas?tipo=...`
+- `/preventas/create?tipo=cotizacion`
+- `/preventas/{id}/print`
+- `POST /preventas/{id}/convert`
+- `POST /preventas/{id}/invoice`
+
+### 33.2 Cotizaciones y pedidos
+
+Cotizaciones y pedidos guardan:
+
+- cliente registrado (`customer_id`) o datos manuales;
+- ítems de producto con cantidad, precio, IGV y total;
+- tipo de venta `01` (factura) o `03` (boleta);
+- condición de pago `CONTADO` o `CREDITO`;
+- plazo de crédito 7, 15, 30 o 45 días;
+- fecha de emisión y vencimiento.
+
+La cotización puede editarse e imprimirse en PDF con el logo de la empresa.
+
+### 33.3 Flujo operativo
+
+1. Crear cotización.
+2. Imprimir y entregar al cliente.
+3. Aperturar caja.
+4. Confirmar la cotización: se crea un pedido con `parent_id` y la cotización pasa a `CONVERTIDO`.
+5. Desde el pedido generar factura, boleta o nota de venta.
+6. El comprobante creado enlaza `preventas.invoice_id`, descuenta stock y usa series/numeración.
+
+La factura se envía a SUNAT de inmediato; la boleta queda para el Resumen Diario; la nota de venta no se envía.
+
+### 33.4 Migraciones
+
+- `2026_11_19_000001_create_preventas_table.php`
+- `2026_11_19_000002_add_sales_fields_to_preventas_table.php`
+- `2026_11_19_000003_add_invoice_to_preventas_table.php`
+- `2026_11_19_000004_add_parent_to_preventas_table.php`
+
+### 33.5 Kiosko Local/Web
+
+En **Configuración Kiosko** se elige:
+
+- `Local`: solo recojo en el local.
+- `Web`: recojo o delivery por zonas.
+
+Se guarda en `kiosk_delivery_enabled` y se conserva `kiosk_delivery_type` por compatibilidad. Las zonas se guardan en `kiosk_delivery_zones`; las zonas sin nombre no se muestran.
+
+## 34. Revisión pendiente ub-mode
+
+La revisión de riesgos P0/P1 está en `PENDIENTES_REVISION_UB_MODE.md`.
+
+Incluye:
+
+- estados inválidos de Preventas;
+- doble conversión y doble comprobante;
+- numeración concurrente;
+- mover mesas con ítems pagados o kiosko;
+- caja y facturación;
+- rutas de prueba públicas;
+- duplicación de lógica de comprobantes;
+- pruebas faltantes.
+
+---
+
 ## Anexo: Códigos de Error SUNAT
 
 El archivo `docs/sunat/codigos-error-sunat.txt` contiene el listado completo de códigos de error de SUNAT (anexo 2), utilizado para depurar respuestas al enviar comprobantes electrónicos.
