@@ -1,14 +1,15 @@
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory = $true)]
-    [string]$Message,
+    [string]$Message = '',
 
     [Parameter(Mandatory = $true)]
     [string[]]$Paths,
 
     [switch]$DryRun,
 
-    [switch]$SkipGitNexus
+    [switch]$SkipGitNexus,
+
+    [switch]$NoPush
 )
 
 $ErrorActionPreference = 'Stop'
@@ -20,14 +21,37 @@ function Fail([string]$message) {
     throw $message
 }
 
+function Get-AutoCommitMessage([string[]]$Files) {
+    $fileList = @($Files | Where-Object { $_ -ne '' })
+    $hasDocs = @($fileList | Where-Object { $_ -match '\.md$' }).Count -gt 0
+    $hasScripts = @($fileList | Where-Object { $_ -match '^(scripts/|commit_auto\.bat$)' }).Count -gt 0
+    $hasTests = @($fileList | Where-Object { $_ -match '^tests/' }).Count -gt 0
+    $hasMigrations = @($fileList | Where-Object { $_ -match '^database/migrations/' }).Count -gt 0
+    $hasApp = @($fileList | Where-Object { $_ -match '^(app/|resources/|routes/|config/|database/seeders/)' }).Count -gt 0
+
+    $subject = if ($hasDocs -and $hasScripts -and -not $hasApp -and -not $hasTests -and -not $hasMigrations) {
+        'docs: actualizar documentación y automatización'
+    } elseif ($hasDocs -and -not $hasApp -and -not $hasTests -and -not $hasMigrations) {
+        'docs: actualizar documentación'
+    } elseif ($hasTests -and -not $hasApp -and -not $hasMigrations) {
+        'test: actualizar pruebas'
+    } elseif ($hasMigrations -and -not $hasApp) {
+        'feat(db): agregar o actualizar migraciones'
+    } elseif ($hasApp) {
+        'feat: actualizar módulos del sistema'
+    } else {
+        'chore: actualizar archivos del proyecto'
+    }
+
+    $detail = ($fileList | Select-Object -First 12 | ForEach-Object { "- $_" }) -join [Environment]::NewLine
+
+    return $subject + [Environment]::NewLine + [Environment]::NewLine + 'Archivos:' + [Environment]::NewLine + $detail
+}
+
 Push-Location $root
 try {
     if (-not (Test-Path -LiteralPath (Join-Path $root '.git'))) {
         Fail 'No se encontró un repositorio Git.'
-    }
-
-    if ([string]::IsNullOrWhiteSpace($Message)) {
-        Fail 'El mensaje de commit es obligatorio.'
     }
 
     $normalizedPaths = @()
@@ -113,6 +137,8 @@ try {
     }
 
     if ($DryRun) {
+        Write-Host 'Mensaje de commit previsto:' -ForegroundColor Cyan
+        Write-Host (Get-AutoCommitMessage $normalizedPaths)
         Write-Host 'Simulación completada. No se modificó el índice ni se creó commit.' -ForegroundColor Yellow
         return
     }
@@ -134,12 +160,44 @@ try {
     Write-Host 'Archivos preparados:' -ForegroundColor Cyan
     $stagedFiles | ForEach-Object { Write-Host "  - $_" }
 
-    & git commit -m $Message
+    $finalMessage = if ([string]::IsNullOrWhiteSpace($Message)) {
+        Get-AutoCommitMessage $stagedFiles
+    } else {
+        $Message.Trim()
+    }
+
+    Write-Host 'Mensaje de commit:' -ForegroundColor Cyan
+    Write-Host $finalMessage
+
+    & git commit -m $finalMessage
     if ($LASTEXITCODE -ne 0) {
         Fail 'Git rechazó el commit.'
     }
 
     Write-Host 'Commit creado correctamente.' -ForegroundColor Green
+
+    if (-not $NoPush) {
+        $branch = (& git rev-parse --abbrev-ref HEAD).Trim()
+        if ([string]::IsNullOrWhiteSpace($branch)) {
+            Fail 'No se pudo determinar la rama actual para hacer push.'
+        }
+
+        & git rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>$null | Out-Null
+        if ($LASTEXITCODE -eq 0) {
+            Write-Host "Haciendo push de $branch..." -ForegroundColor Cyan
+            & git push
+        } else {
+            Write-Host "Configurando upstream y haciendo push de $branch..." -ForegroundColor Cyan
+            & git push -u origin $branch
+        }
+
+        if ($LASTEXITCODE -ne 0) {
+            Fail 'Git rechazó el push.'
+        }
+
+        Write-Host 'Push completado correctamente.' -ForegroundColor Green
+    }
+
     & git status --short
 } finally {
     Pop-Location
