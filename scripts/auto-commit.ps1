@@ -169,9 +169,16 @@ try {
     Write-Host 'Mensaje de commit:' -ForegroundColor Cyan
     Write-Host $finalMessage
 
-    & git commit -m $finalMessage
-    if ($LASTEXITCODE -ne 0) {
-        Fail 'Git rechazó el commit.'
+    $messageFile = Join-Path $env:TEMP ('auto-commit-' + [guid]::NewGuid().ToString() + '.txt')
+
+    try {
+        [IO.File]::WriteAllText($messageFile, $finalMessage, [Text.UTF8Encoding]::new($false))
+        & git commit -F $messageFile
+        if ($LASTEXITCODE -ne 0) {
+            Fail 'Git rechazó el commit.'
+        }
+    } finally {
+        Remove-Item -LiteralPath $messageFile -Force -ErrorAction SilentlyContinue
     }
 
     Write-Host 'Commit creado correctamente.' -ForegroundColor Green
