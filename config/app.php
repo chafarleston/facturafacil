@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Log;
 
 return [
     'name' => env('APP_NAME', 'FacturaFacil'),
+    'version' => env('APP_VERSION', '1.5'),
     'env' => env('APP_ENV', 'production'),
     'debug' => (bool) env('APP_DEBUG', false),
     'url' => env('APP_URL', 'http://localhost'),

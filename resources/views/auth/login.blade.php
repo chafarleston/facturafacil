@@ -53,6 +53,9 @@
         </div>
       </form>
     </div>
+    <div class="card-footer text-center text-muted py-2">
+      <small>Versión {{ config('app.version') }}</small>
+    </div>
   </div>
 </main>
 @if($errors->any())

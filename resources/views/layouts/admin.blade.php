@@ -399,7 +399,7 @@ $__kdsActive = \App\Models\Company::orderMode() === 'kds';
     
     <footer class="main-footer">
       <div class="float-right d-none d-sm-block">
-        <b>Version</b> 1.5
+        <b>Version</b> {{ config('app.version') }}
       </div>
       <strong>FacturaFacil by RealComputer SAC &copy; {{ date('Y') }}</strong>
     </footer>
