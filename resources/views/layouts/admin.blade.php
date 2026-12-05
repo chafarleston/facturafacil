@@ -7,7 +7,7 @@ $__kdsActive = \App\Models\Company::orderMode() === 'kds';
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="csrf-token" content="{{ csrf_token() }}">
-  <title>@yield('title', 'FacturaFacil by RealComputer SAC') - Admin</title>
+  <title>@yield('title', 'FacturaFacil RealComputer SAC') - Admin</title>
   
   <!-- Google Font: Source Sans Pro -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@300;400;600;700&display=swap">
@@ -78,7 +78,7 @@ $__kdsActive = \App\Models\Company::orderMode() === 'kds';
     <aside class="main-sidebar sidebar-dark-primary elevation-4">
       <a href="{{ route('dashboard') }}" class="brand-link">
         <i class="fas fa-file-invoice brand-image ml-3 mr-2" style="font-size: 1.5rem;"></i>
-        <span class="brand-text font-weight-light">FacturaFacil by RealComputer SAC</span>
+        <span class="brand-text font-weight-light">FacturaFacil RealComputer SAC</span>
       </a>
       
       <div class="sidebar">
@@ -401,7 +401,7 @@ $__kdsActive = \App\Models\Company::orderMode() === 'kds';
       <div class="float-right d-none d-sm-block">
         <b>Version</b> {{ config('app.version') }}
       </div>
-      <strong>FacturaFacil by RealComputer SAC &copy; {{ date('Y') }}</strong>
+      <strong>FacturaFacil RealComputer SAC &copy; {{ date('Y') }}</strong>
     </footer>
   </div>
   

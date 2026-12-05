@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Login - FacturaFacil by RealComputer SAC</title>
+  <title>Login - FacturaFacil RealComputer SAC</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2.0/dist/css/adminlte.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
   <style>
@@ -18,7 +18,7 @@
 <main class="login-box" aria-label="Inicio de sesión">
   <div class="card card-primary card-outline">
     <div class="card-header text-center">
-      <a href="/" class="h1"><i class="fas fa-file-invoice"></i> <b>FacturaFacil by RealComputer SAC</b></a>
+      <a href="/" class="h1"><i class="fas fa-file-invoice"></i> <b>FacturaFacil RealComputer SAC</b></a>
     </div>
     <div class="card-body">
       <p class="login-box-msg">Iniciar Sesión</p>
@@ -54,7 +54,8 @@
       </form>
     </div>
     <div class="card-footer text-center text-muted py-2">
-      <small>Versión {{ config('app.version') }}</small>
+      <small>Versión {{ config('app.version') }}</small><br>
+      <small>Contacto: Charles Paul Requena Palomino - Cel. 927530091</small>
     </div>
   </div>
 </main>
