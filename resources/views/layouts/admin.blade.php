@@ -402,6 +402,7 @@ $__kdsActive = \App\Models\Company::orderMode() === 'kds';
         <b>Version</b> {{ config('app.version') }}
       </div>
       <strong>FacturaFacil RealComputer SAC &copy; {{ date('Y') }}</strong>
+      <small class="d-block text-muted">Contacto: Charles Paul Requena Palomino - Cel. 927530091</small>
     </footer>
   </div>
   
