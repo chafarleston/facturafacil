@@ -37,3 +37,7 @@ test_pdf.php
 /.claude
 CLAUDE.md
 /.VSCodeCounter
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/

@@ -39,6 +39,7 @@
 - `php artisan cache:clear && php artisan view:clear && php artisan route:clear` — full cache flush (do this after any route/view change)
 - `commit_auto.bat -Paths "archivo1","archivo2"` — commit seguro solo de las rutas indicadas; genera automáticamente el mensaje según los archivos, bloquea `.env`, `storage`, `vendor`, `node_modules`, `public/build`, `.gitnexus` y rutas ignoradas; ejecuta `git diff --check`, `php -l` y `detect-changes` de GitNexus; hace **push automático** a la rama actual. Opciones: `-Message "mensaje"` para sobrescribir el mensaje, `-DryRun` para simular y `-SkipGitNexus` solo tras revisar el alcance; `-NoPush` para no publicar.
 - `php -l path/to/file.php` — PHP syntax check (no linter configured)
+- `npm run test:e2e` — pruebas E2E con Playwright/Chromium; levanta `php artisan serve` en `127.0.0.1:8001` y usa `playwright.config.js`
 - `php artisan tinker --execute="..."` — inline tinker (avoid heredoc in PowerShell)
 - `actualizar_cliente.bat` — actualización segura del cliente (delega en `actualizar_cliente.ps1`): exige repo limpio/rama `main`, backup de BD + `.env` + certificados, `git pull --ff-only`, mantenimiento con `up` garantizado y log en `backups/`. Opciones: `-DryRun`, `-RunSeeder` (el seeder se omite por defecto para no resetear permisos). La base se detecta desde `.env`.
 - `actualizar-gitnexus.bat` — refresca el índice GitNexus local (idempotente: `node .gitnexus/run.cjs analyze` o analiza desde cero si falta; CLI global v1.6.9, sin MCP)
@@ -139,6 +140,7 @@
 
 ## Testing
 - `php artisan test` — Unit + Feature (SQLite in-memory)
+- `npm run test:e2e` — E2E con Playwright/Chromium (requiere `npx playwright install chromium` una vez)
 - `php vendor/bin/phpunit -c phpunit.mysql.xml` — pruebas de pedidos/lotes con MySQL en `facturafacil_test`.
   - Preparación: `mysql -uroot -e "CREATE DATABASE IF NOT EXISTS facturafacil_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"` y migrar esa base antes de ejecutar la suite.
 - No end-to-end or integration tests against real SUNAT
