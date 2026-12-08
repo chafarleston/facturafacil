@@ -47,6 +47,22 @@ function seedE2EDatabase() {
     });
 }
 
+function monitorPageErrors(page) {
+    const errors = [];
+
+    page.on('pageerror', (error) => {
+        errors.push('pageerror: ' + error.message);
+    });
+
+    page.on('console', (message) => {
+        if (message.type() === 'error') {
+            errors.push('console: ' + message.text());
+        }
+    });
+
+    return errors;
+}
+
 test.beforeAll(() => {
     seedE2EDatabase();
 });
@@ -59,6 +75,7 @@ test.afterAll(() => {
 test('cierra el modal cuando otro usuario toma la mesa', async ({ browser }) => {
     const contextA = await browser.newContext();
     const pageA = await contextA.newPage();
+    const errorsA = monitorPageErrors(pageA);
 
     await login(pageA, USER_A);
     const tableId = await openTestTable(pageA);
@@ -83,14 +100,29 @@ test('cierra el modal cuando otro usuario toma la mesa', async ({ browser }) => 
 
     const contextB = await browser.newContext();
     const pageB = await contextB.newPage();
+    const errorsB = monitorPageErrors(pageB);
 
     await login(pageB, USER_B);
     await openTestTable(pageB);
 
+    const lockResponsePromise = pageA.waitForResponse((response) =>
+        response.url().includes(`/restaurant/tables/${tableId}/lock`)
+        && response.request().method() === 'POST'
+    );
+
     await pageA.evaluate(() => window.refreshTableLock());
+
+    const lockResponse = await lockResponsePromise;
+    expect(lockResponse.status()).toBe(409);
+    expect(await lockResponse.json()).toMatchObject({ requires_reload: true });
 
     await expect(pageA.locator('#tableOrderModal')).not.toHaveClass(/show/, { timeout: 10000 });
     await expect(pageA.locator('#toastMessage')).toContainText(/mesa en uso/i);
+
+    // El navegador registra el 409 esperado como error de consola; se excluye.
+    const unexpectedErrorsA = errorsA.filter((error) => !/status of 409/i.test(error));
+    expect(unexpectedErrorsA).toEqual([]);
+    expect(errorsB).toEqual([]);
 
     await contextA.close();
     await contextB.close();
