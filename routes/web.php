@@ -58,23 +58,7 @@ Route::get('/autopedido/success/{orderId}', [\App\Http\Controllers\AutoPedidoCon
 Route::get('/marcar', [AttendanceController::class, 'markView'])->name('attendance.markView');
 Route::post('/marcar', [AttendanceController::class, 'mark'])->name('attendance.mark');
 
-Route::get('/test-json', function() {
-    return response()->json(['test' => 'ok', 'time' => now()]);
-});
-
-Route::post('/test-post', function() {
-    return response()->json(['success' => true, 'message' => 'POST works!']);
-});
-
 Route::middleware(['auth', \App\Http\Middleware\RestaurantAccess::class])->group(function () {
-    // Test route for restaurant
-    Route::post('/test-restaurant-open/{id}', function($id) {
-        return response()->json([
-            'success' => true, 
-            'message' => 'Route works!',
-            'table_id' => $id
-        ]);
-    })->name('test.restaurant.open');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
