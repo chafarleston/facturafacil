@@ -4,6 +4,12 @@ Fecha: 2026-12-03
 Commit revisado: `97438ee`  
 Modo: revisión estática y funcional, sin corregir los hallazgos.
 
+## Actualización 2026-12-08
+
+- Corregido el P0 de Preventas: guardas de estado, bloqueo con `lockForUpdate()`, idempotencia de conversión/facturación y secuencia atómica por empresa/tipo.
+- Pruebas agregadas en `tests/MySQL/Preventas/`.
+- Pendiente: definir caja en Preventas, endurecer `moveTable()` y separar SUNAT/impresión de la transacción de cobro.
+
 ## Objetivo
 
 Revisar el sistema siguiendo los principios de la skill `ub-mode`:
