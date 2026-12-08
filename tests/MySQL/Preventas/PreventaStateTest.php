@@ -21,6 +21,7 @@ class PreventaStateTest extends TestCase
     private Company $company;
     private User $user;
     private Product $product;
+    private CashRegister $cashRegister;
 
     protected function setUp(): void
     {
@@ -55,7 +56,7 @@ class PreventaStateTest extends TestCase
             'estado' => 'ACTIVO',
         ]);
 
-        CashRegister::create([
+        $this->cashRegister = CashRegister::create([
             'company_id' => $this->company->id,
             'user_id' => $this->user->id,
             'monto_apertura' => 0,
@@ -138,6 +139,12 @@ class PreventaStateTest extends TestCase
         $this->assertNotNull($order->invoice_id);
         $this->assertSame(1, Invoice::count());
 
+        $this->cashRegister->refresh();
+        $this->assertSame(1, (int) $this->cashRegister->cantidad_ventas);
+        $this->assertSame(118.0, (float) $this->cashRegister->total_ventas);
+        $this->assertSame(118.0, (float) $this->cashRegister->ventas_efectivo);
+        $this->assertSame(0.0, (float) $this->cashRegister->ventas_otro);
+
         $invoiceId = $order->invoice_id;
 
         $this->actingAs($this->user)
@@ -147,6 +154,10 @@ class PreventaStateTest extends TestCase
             ->assertRedirect(route('invoices.show', $invoiceId));
 
         $this->assertSame(1, Invoice::count());
+
+        $this->cashRegister->refresh();
+        $this->assertSame(1, (int) $this->cashRegister->cantidad_ventas);
+        $this->assertSame(118.0, (float) $this->cashRegister->total_ventas);
 
         $this->actingAs($this->user)
             ->put(route('preventas.update', $order->id), [])
@@ -161,7 +172,25 @@ class PreventaStateTest extends TestCase
         $this->assertDatabaseHas('preventas', ['id' => $order->id]);
     }
 
-    private function createPreventa(string $tipo, string $estado): Preventa
+    public function test_factura_a_credito_se_registra_en_ventas_otro(): void
+    {
+        $order = $this->createPreventa('pedido', 'PENDIENTE', 'CREDITO');
+
+        $this->actingAs($this->user)
+            ->post(route('preventas.invoice', $order->id), [
+                'document_type' => 'NV',
+            ])
+            ->assertRedirect();
+
+        $this->cashRegister->refresh();
+
+        $this->assertSame(1, (int) $this->cashRegister->cantidad_ventas);
+        $this->assertSame(118.0, (float) $this->cashRegister->total_ventas);
+        $this->assertSame(0.0, (float) $this->cashRegister->ventas_efectivo);
+        $this->assertSame(118.0, (float) $this->cashRegister->ventas_otro);
+    }
+
+    private function createPreventa(string $tipo, string $estado, string $paymentCondition = 'CONTADO'): Preventa
     {
         $numero = app(PreventaNumberService::class)->next($this->company->id, $tipo);
 
@@ -174,7 +203,8 @@ class PreventaStateTest extends TestCase
             'cliente_documento' => '88888888',
             'titulo' => 'Prueba de estado',
             'document_type' => '03',
-            'payment_condition' => 'CONTADO',
+            'payment_condition' => $paymentCondition,
+            'credit_days' => $paymentCondition === 'CREDITO' ? 30 : null,
             'monto' => 118,
             'subtotal' => 100,
             'igv' => 18,

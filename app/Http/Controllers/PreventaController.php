@@ -362,7 +362,9 @@ class PreventaController extends Controller
                 ->with('success', 'Esta preventa ya tiene un comprobante generado.');
         }
 
-        if (!$this->openCashRegister($this->companyId())) {
+        $cashRegister = $this->openCashRegister($this->companyId());
+
+        if (!$cashRegister) {
             return back()->with('error', 'Debe aperturar una caja antes de generar el comprobante.');
         }
 
@@ -389,7 +391,15 @@ class PreventaController extends Controller
         }
 
         try {
-            $result = DB::transaction(function () use ($preventa, $company, $customer, $documentType) {
+            $result = DB::transaction(function () use ($preventa, $company, $customer, $documentType, $cashRegister) {
+                $caja = CashRegister::whereKey($cashRegister->id)
+                    ->lockForUpdate()
+                    ->first();
+
+                if (!$caja || $caja->estado !== 'ABIERTA') {
+                    return ['error' => 'La caja fue cerrada antes de generar el comprobante.'];
+                }
+
                 $locked = Preventa::with('items')
                     ->where('company_id', $preventa->company_id)
                     ->lockForUpdate()
@@ -476,6 +486,15 @@ class PreventaController extends Controller
 
                 $serie->incrementNumber();
                 $locked->update(['invoice_id' => $invoice->id]);
+
+                $campoPago = $locked->payment_condition === 'CREDITO'
+                    ? 'ventas_otro'
+                    : 'ventas_efectivo';
+
+                $caja->cantidad_ventas = ($caja->cantidad_ventas ?? 0) + 1;
+                $caja->total_ventas = round((float) ($caja->total_ventas ?? 0) + $totals['total'], 2);
+                $caja->{$campoPago} = round((float) ($caja->{$campoPago} ?? 0) + $totals['total'], 2);
+                $caja->save();
 
                 return ['invoice' => $invoice];
             });

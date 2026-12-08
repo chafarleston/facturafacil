@@ -8,7 +8,9 @@ Modo: revisión estática y funcional, sin corregir los hallazgos.
 
 - Corregido el P0 de Preventas: guardas de estado, bloqueo con `lockForUpdate()`, idempotencia de conversión/facturación y secuencia atómica por empresa/tipo.
 - Pruebas agregadas en `tests/MySQL/Preventas/`.
-- Pendiente: definir caja en Preventas, endurecer `moveTable()` y separar SUNAT/impresión de la transacción de cobro.
+- Caja en Preventas: exige caja abierta y registra la venta; `CONTADO` va a `ventas_efectivo` y `CREDITO` a `ventas_otro`.
+- Mesas: `moveTable()` bloquea pedidos de kiosko y con ítems facturados. Se mantiene el override de admin/cajero para mover mesas.
+- Pendiente: separar SUNAT/impresión de la transacción de cobro.
 
 ## Objetivo
 

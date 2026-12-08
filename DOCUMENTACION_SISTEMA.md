@@ -4305,6 +4305,7 @@ La cotización puede editarse e imprimirse en PDF con el logo de la empresa.
 4. Confirmar la cotización: se crea un pedido con `parent_id` y la cotización pasa a `CONVERTIDO`.
 5. Desde el pedido generar factura, boleta o nota de venta.
 6. El comprobante creado enlaza `preventas.invoice_id`, descuenta stock y usa series/numeración.
+7. Al emitir el comprobante se actualiza la caja abierta: `cantidad_ventas`, `total_ventas`; `CONTADO` suma a `ventas_efectivo` y `CREDITO` a `ventas_otro`.
 
 La factura se envía a SUNAT de inmediato; la boleta queda para el Resumen Diario; la nota de venta no se envía.
 
@@ -4314,6 +4315,7 @@ La factura se envía a SUNAT de inmediato; la boleta queda para el Resumen Diari
 - `2026_11_19_000002_add_sales_fields_to_preventas_table.php`
 - `2026_11_19_000003_add_invoice_to_preventas_table.php`
 - `2026_11_19_000004_add_parent_to_preventas_table.php`
+- `2026_12_08_000001_create_preventa_sequences_table.php`
 
 ### 33.5 Kiosko Local/Web
 
