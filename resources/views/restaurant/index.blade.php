@@ -1015,7 +1015,10 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!document.hidden) {
             pollRestaurantData();
             if (psBadge) pollPrintServer();
-            if (orderModalOpen) resetTableIdleTimer();
+            if (orderModalOpen) {
+                resetTableIdleTimer();
+                refreshTableLock();
+            }
         }
     });
     
@@ -1123,6 +1126,8 @@ function selectTable(tableId) {
             return;
         }
 
+        currentOrderId = null;
+        window.currentOrderData = null;
         orderModalOpen = true;
         currentTableId = tableId;
         currentTableName = table.querySelector('.table-name').textContent;
@@ -1174,7 +1179,10 @@ function closeModal(skipUnlock) {
         }).catch(() => {});
     }
 
-    if (!skipUnlock && currentTableId && currentOrderId) {
+    const orderIsActive = window.currentOrderData
+        && !['COMPLETED', 'CANCELLED'].includes(window.currentOrderData.status);
+
+    if (!skipUnlock && currentTableId && currentOrderId && orderIsActive) {
         const card = document.querySelector(`.table-card[data-table-id="${currentTableId}"]`);
         if (card) card.dataset.orderId = currentOrderId;
     }
@@ -1186,6 +1194,11 @@ function closeModal(skipUnlock) {
     document.getElementById('prebillOverlay').style.display = 'none';
     closeRestaurantKeyboard();
     resetTableStyle(currentTableId);
+
+    window.currentOrderData = null;
+    currentOrderId = null;
+    currentTableId = null;
+    currentTableName = null;
 }
 
 function handleOrderMoved(order) {
@@ -1269,6 +1282,7 @@ function loadOrder(orderId) {
         if (res.status === 404) {
             if (loadToken === orderLoadToken) {
                 showToast('El pedido ya no existe o fue fusionado');
+                currentOrderId = null;
                 closeModal();
             }
             return null;
@@ -2184,40 +2198,42 @@ function staleOrderResponse(data) {
 let tableLockTimer = null;
 let tableLockAbort = null;
 
+function refreshTableLock() {
+    if (!orderModalOpen || !currentTableId || document.hidden || tableLockAbort) return;
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(function() { controller.abort(); }, 10000);
+    tableLockAbort = controller;
+
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
+    fetch('/restaurant/tables/' + currentTableId + '/lock', {
+        method: 'POST',
+        headers: {
+            'X-CSRF-TOKEN': csrfToken,
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+        },
+        signal: controller.signal
+    })
+    .then(handlePollResponse)
+    .then(function(data) {
+        if (!data.success) {
+            showError(data.message || 'La mesa fue tomada por otro usuario');
+        }
+    })
+    .catch(function() {})
+    .finally(function() {
+        clearTimeout(timeoutId);
+        if (tableLockAbort === controller) {
+            tableLockAbort = null;
+        }
+    });
+}
+
 function startTableLockHeartbeat() {
     stopTableLockHeartbeat();
 
-    tableLockTimer = setInterval(function() {
-        if (!orderModalOpen || !currentTableId || document.hidden || tableLockAbort) return;
-
-        const controller = new AbortController();
-        const timeoutId = setTimeout(function() { controller.abort(); }, 10000);
-        tableLockAbort = controller;
-
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
-        fetch('/restaurant/tables/' + currentTableId + '/lock', {
-            method: 'POST',
-            headers: {
-                'X-CSRF-TOKEN': csrfToken,
-                'Content-Type': 'application/json',
-                'Accept': 'application/json'
-            },
-            signal: controller.signal
-        })
-        .then(handlePollResponse)
-        .then(function(data) {
-            if (!data.success) {
-                showError(data.message || 'La mesa fue tomada por otro usuario');
-            }
-        })
-        .catch(function() {})
-        .finally(function() {
-            clearTimeout(timeoutId);
-            if (tableLockAbort === controller) {
-                tableLockAbort = null;
-            }
-        });
-    }, 60000);
+    tableLockTimer = setInterval(refreshTableLock, 60000);
 }
 
 function stopTableLockHeartbeat() {
@@ -2237,15 +2253,7 @@ function refreshOpenOrderIfChanged(orders) {
         return;
     }
 
-    const blocked = [
-        'qtyOverlay', 'itemNotesOverlay', 'chargeOverlay', 'splitOverlay',
-        'adminPasswordOverlay', 'moveTableOverlay', 'prebillOverlay', 'customerModalOverlay'
-    ].some(function(id) {
-        const el = document.getElementById(id);
-        return el && el.style.display === 'flex';
-    });
-
-    if (blocked) return;
+    if (hasOpenTableOverlay()) return;
 
     const serverOrder = (orders || []).find(function(order) {
         return String(order.id) === String(currentOrderId);
