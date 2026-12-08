@@ -11,6 +11,7 @@ use App\Models\Product;
 use App\Models\Serie;
 use App\Services\GreenterService;
 use App\Services\InventoryService;
+use App\Services\PreventaNumberService;
 use App\Services\SunatCustomerStatusService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -79,7 +80,7 @@ class PreventaController extends Controller
                 'company_id' => $companyId,
                 'user_id' => Auth::id(),
                 'tipo' => $tipo,
-                'numero' => Preventa::nextNumero($companyId, $tipo),
+                'numero' => app(PreventaNumberService::class)->next($companyId, $tipo),
             ]));
 
             if ($items !== []) {
@@ -108,10 +109,10 @@ class PreventaController extends Controller
     {
         $preventa = $this->find($id);
 
-        if ($preventa->tipo === Preventa::TIPO_COTIZACION && $preventa->children()->exists()) {
+        if (!$preventa->puedeEditarse()) {
             return redirect()
                 ->route('preventas.show', $preventa)
-                ->with('error', 'La cotización ya fue convertida en pedido y no puede editarse.');
+                ->with('error', 'Este registro ya fue convertido o facturado y no puede editarse.');
         }
 
         return view('preventas.edit', array_merge([
@@ -126,23 +127,37 @@ class PreventaController extends Controller
     {
         $preventa = $this->find($id);
 
-        if ($preventa->tipo === Preventa::TIPO_COTIZACION && $preventa->children()->exists()) {
+        if (!$preventa->puedeEditarse()) {
             return redirect()
                 ->route('preventas.show', $preventa)
-                ->with('error', 'La cotización ya fue convertida en pedido y no puede editarse.');
+                ->with('error', 'Este registro ya fue convertido o facturado y no puede editarse.');
         }
 
         $companyId = $this->companyId();
         [$data, $items] = $this->prepareData($request, $preventa->tipo, $companyId);
 
-        DB::transaction(function () use ($preventa, $data, $items) {
-            $preventa->update($data);
-            $preventa->items()->delete();
+        try {
+            DB::transaction(function () use ($preventa, $data, $items) {
+                $locked = Preventa::where('company_id', $preventa->company_id)
+                    ->lockForUpdate()
+                    ->findOrFail($preventa->id);
 
-            if ($items !== []) {
-                $preventa->items()->createMany($items);
-            }
-        });
+                if (!$locked->puedeEditarse()) {
+                    throw new \RuntimeException('Este registro ya fue convertido o facturado y no puede editarse.');
+                }
+
+                $locked->update($data);
+                $locked->items()->delete();
+
+                if ($items !== []) {
+                    $locked->items()->createMany($items);
+                }
+            });
+        } catch (\RuntimeException $exception) {
+            return redirect()
+                ->route('preventas.show', $preventa)
+                ->with('error', $exception->getMessage());
+        }
 
         return redirect()
             ->route('preventas.index', ['tipo' => $preventa->tipo])
@@ -152,8 +167,32 @@ class PreventaController extends Controller
     public function destroy($id)
     {
         $preventa = $this->find($id);
+
+        if (!$preventa->puedeEliminarse()) {
+            return redirect()
+                ->route('preventas.show', $preventa)
+                ->with('error', 'Este registro ya fue convertido o facturado y no puede eliminarse.');
+        }
+
         $tipo = $preventa->tipo;
-        $preventa->delete();
+
+        try {
+            DB::transaction(function () use ($preventa) {
+                $locked = Preventa::where('company_id', $preventa->company_id)
+                    ->lockForUpdate()
+                    ->findOrFail($preventa->id);
+
+                if (!$locked->puedeEliminarse()) {
+                    throw new \RuntimeException('Este registro ya fue convertido o facturado y no puede eliminarse.');
+                }
+
+                $locked->delete();
+            });
+        } catch (\RuntimeException $exception) {
+            return redirect()
+                ->route('preventas.show', $preventa)
+                ->with('error', $exception->getMessage());
+        }
 
         return redirect()
             ->route('preventas.index', ['tipo' => $tipo])
@@ -178,6 +217,10 @@ class PreventaController extends Controller
                 ->with('success', 'Esta cotización ya tiene un pedido generado.');
         }
 
+        if (!$quote->puedeConvertirse()) {
+            return back()->with('error', 'Solo se puede convertir una cotización en borrador, enviada o aprobada.');
+        }
+
         if ($quote->items->isEmpty()) {
             return back()->with('error', 'Agregue productos antes de confirmar la cotización.');
         }
@@ -187,49 +230,87 @@ class PreventaController extends Controller
         if (!$this->openCashRegister($companyId)) {
             return back()->with('error', 'Debe aperturar una caja antes de validar la cotización.');
         }
-        $order = DB::transaction(function () use ($quote, $companyId) {
-            $order = Preventa::create([
-                'company_id' => $companyId,
-                'user_id' => Auth::id(),
-                'customer_id' => $quote->customer_id,
-                'parent_id' => $quote->id,
-                'tipo' => Preventa::TIPO_PEDIDO,
-                'document_type' => $quote->document_type,
-                'payment_condition' => $quote->payment_condition,
-                'credit_days' => $quote->credit_days,
-                'numero' => Preventa::nextNumero($companyId, Preventa::TIPO_PEDIDO),
-                'cliente_nombre' => $quote->cliente_nombre,
-                'cliente_documento' => $quote->cliente_documento,
-                'cliente_email' => $quote->cliente_email,
-                'cliente_telefono' => $quote->cliente_telefono,
-                'titulo' => $quote->titulo,
-                'descripcion' => $quote->descripcion,
-                'monto' => $quote->monto,
-                'subtotal' => $quote->subtotal,
-                'igv' => $quote->igv,
-                'estado' => 'PENDIENTE',
-                'fecha' => now()->format('Y-m-d'),
-                'fecha_vencimiento' => $quote->fecha_vencimiento,
-                'observaciones' => $quote->observaciones,
-            ]);
 
-            foreach ($quote->items as $item) {
-                $order->items()->create($item->only([
-                    'product_id',
-                    'descripcion',
-                    'cantidad',
-                    'precio_unitario',
-                    'igv_percent',
-                    'subtotal',
-                    'igv',
-                    'total',
-                ]));
-            }
+        try {
+            $result = DB::transaction(function () use ($quote, $companyId) {
+                $locked = Preventa::with('items')
+                    ->where('company_id', $quote->company_id)
+                    ->lockForUpdate()
+                    ->findOrFail($quote->id);
 
-            $quote->update(['estado' => 'CONVERTIDO']);
+                $existingOrder = $locked->children()
+                    ->where('tipo', Preventa::TIPO_PEDIDO)
+                    ->first();
 
-            return $order;
-        });
+                if ($existingOrder) {
+                    return ['existing' => $existingOrder];
+                }
+
+                if (!$locked->puedeConvertirse()) {
+                    return ['error' => 'Solo se puede convertir una cotización en borrador, enviada o aprobada.'];
+                }
+
+                if ($locked->items->isEmpty()) {
+                    return ['error' => 'Agregue productos antes de confirmar la cotización.'];
+                }
+
+                $order = Preventa::create([
+                    'company_id' => $companyId,
+                    'user_id' => Auth::id(),
+                    'customer_id' => $locked->customer_id,
+                    'parent_id' => $locked->id,
+                    'tipo' => Preventa::TIPO_PEDIDO,
+                    'document_type' => $locked->document_type,
+                    'payment_condition' => $locked->payment_condition,
+                    'credit_days' => $locked->credit_days,
+                    'numero' => app(PreventaNumberService::class)->next($companyId, Preventa::TIPO_PEDIDO),
+                    'cliente_nombre' => $locked->cliente_nombre,
+                    'cliente_documento' => $locked->cliente_documento,
+                    'cliente_email' => $locked->cliente_email,
+                    'cliente_telefono' => $locked->cliente_telefono,
+                    'titulo' => $locked->titulo,
+                    'descripcion' => $locked->descripcion,
+                    'monto' => $locked->monto,
+                    'subtotal' => $locked->subtotal,
+                    'igv' => $locked->igv,
+                    'estado' => 'PENDIENTE',
+                    'fecha' => now()->format('Y-m-d'),
+                    'fecha_vencimiento' => $locked->fecha_vencimiento,
+                    'observaciones' => $locked->observaciones,
+                ]);
+
+                foreach ($locked->items as $item) {
+                    $order->items()->create($item->only([
+                        'product_id',
+                        'descripcion',
+                        'cantidad',
+                        'precio_unitario',
+                        'igv_percent',
+                        'subtotal',
+                        'igv',
+                        'total',
+                    ]));
+                }
+
+                $locked->update(['estado' => 'CONVERTIDO']);
+
+                return ['order' => $order];
+            });
+        } catch (\Exception $exception) {
+            return back()->with('error', 'No se pudo convertir la cotización: ' . $exception->getMessage());
+        }
+
+        if (isset($result['error'])) {
+            return back()->with('error', $result['error']);
+        }
+
+        if (isset($result['existing'])) {
+            return redirect()
+                ->route('preventas.show', $result['existing'])
+                ->with('success', 'Esta cotización ya tiene un pedido generado.');
+        }
+
+        $order = $result['order'];
 
         return redirect()
             ->route('preventas.show', $order)
@@ -289,6 +370,10 @@ class PreventaController extends Controller
             return back()->with('error', 'La preventa no tiene productos para generar un comprobante.');
         }
 
+        if (!$preventa->puedeFacturarse()) {
+            return back()->with('error', 'El pedido no está en un estado facturable.');
+        }
+
         $validated = $request->validate([
             'document_type' => 'required|in:01,03,NV',
         ]);
@@ -303,14 +388,31 @@ class PreventaController extends Controller
             return back()->with('error', $billingError);
         }
 
-        $totals = [
-            'subtotal' => round((float) $preventa->items->sum('subtotal'), 2),
-            'igv' => round((float) $preventa->items->sum('igv'), 2),
-            'total' => round((float) $preventa->items->sum('total'), 2),
-        ];
-
         try {
-            $invoice = DB::transaction(function () use ($preventa, $company, $customer, $documentType, $totals) {
+            $result = DB::transaction(function () use ($preventa, $company, $customer, $documentType) {
+                $locked = Preventa::with('items')
+                    ->where('company_id', $preventa->company_id)
+                    ->lockForUpdate()
+                    ->findOrFail($preventa->id);
+
+                if ($locked->invoice_id) {
+                    return ['existing_invoice_id' => $locked->invoice_id];
+                }
+
+                if (!$locked->puedeFacturarse()) {
+                    return ['error' => 'El pedido no está en un estado facturable.'];
+                }
+
+                if ($locked->items->isEmpty()) {
+                    return ['error' => 'La preventa no tiene productos para generar un comprobante.'];
+                }
+
+                $totals = [
+                    'subtotal' => round((float) $locked->items->sum('subtotal'), 2),
+                    'igv' => round((float) $locked->items->sum('igv'), 2),
+                    'total' => round((float) $locked->items->sum('total'), 2),
+                ];
+
                 $serie = Serie::where('company_id', $company->id)
                     ->where('tipo_documento', $documentType)
                     ->where('estado', 'ACTIVO')
@@ -318,11 +420,16 @@ class PreventaController extends Controller
                     ->first();
 
                 if (!$serie) {
-                    $prefix = $documentType === 'NV' ? 'NV' : ($documentType === '01' ? 'F' : 'B');
+                    $serieBase = match ($documentType) {
+                        'NV' => 'NV01',
+                        '01' => 'F001',
+                        default => 'B001',
+                    };
+
                     $serie = Serie::create([
                         'company_id' => $company->id,
                         'tipo_documento' => $documentType,
-                        'serie' => $prefix . '001',
+                        'serie' => $serieBase,
                         'numero_actual' => 0,
                         'estado' => 'ACTIVO',
                     ]);
@@ -340,7 +447,7 @@ class PreventaController extends Controller
                     'numero' => $numero,
                     'fecha_emision' => now()->format('Y-m-d'),
                     'hora_emision' => now()->format('H:i:s'),
-                    'fecha_vencimiento' => $preventa->fecha_vencimiento?->format('Y-m-d') ?: now()->format('Y-m-d'),
+                    'fecha_vencimiento' => $locked->fecha_vencimiento?->format('Y-m-d') ?: now()->format('Y-m-d'),
                     'moneda' => 'PEN',
                     'gravado' => $totals['subtotal'],
                     'subtotal' => $totals['subtotal'],
@@ -349,12 +456,12 @@ class PreventaController extends Controller
                     'total_letras' => $totalLetras,
                     'sunat_estado' => 'PENDIENTE',
                     'exclude_from_totals' => $documentType === 'NV',
-                    'metodo_pago' => $preventa->payment_condition === 'CREDITO' ? 'CREDITO' : 'EFECTIVO',
-                    'referencia_pago' => $preventa->numero,
-                    'observaciones' => 'Generado desde preventa ' . $preventa->numero,
+                    'metodo_pago' => $locked->payment_condition === 'CREDITO' ? 'CREDITO' : 'EFECTIVO',
+                    'referencia_pago' => $locked->numero,
+                    'observaciones' => 'Generado desde preventa ' . $locked->numero,
                 ]);
 
-                $this->copyItemsToInvoice($invoice, $preventa);
+                $this->copyItemsToInvoice($invoice, $locked);
 
                 $hashSource = json_encode([
                     'serie' => $serie->serie,
@@ -368,14 +475,25 @@ class PreventaController extends Controller
                 $invoice->update(['codigo_hash' => hash('sha256', $hashSource)]);
 
                 $serie->incrementNumber();
-                $preventa->update(['invoice_id' => $invoice->id]);
+                $locked->update(['invoice_id' => $invoice->id]);
 
-                return $invoice;
+                return ['invoice' => $invoice];
             });
         } catch (\Exception $exception) {
             return back()->with('error', 'No se pudo generar el comprobante: ' . $exception->getMessage());
         }
 
+        if (isset($result['error'])) {
+            return back()->with('error', $result['error']);
+        }
+
+        if (isset($result['existing_invoice_id'])) {
+            return redirect()
+                ->route('invoices.show', $result['existing_invoice_id'])
+                ->with('success', 'Esta preventa ya tiene un comprobante generado.');
+        }
+
+        $invoice = $result['invoice'];
         $sunatResult = null;
 
         if ($documentType === '01') {

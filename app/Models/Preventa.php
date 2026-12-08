@@ -43,6 +43,17 @@ class Preventa extends Model
         'CANCELADO' => 'Cancelado',
     ];
 
+    public const ESTADOS_CONVERTIBLES = [
+        'BORRADOR',
+        'ENVIADO',
+        'APROBADO',
+    ];
+
+    public const ESTADOS_FACTURABLES = [
+        'PENDIENTE',
+        'EN_PROCESO',
+    ];
+
     protected $fillable = [
         'company_id',
         'user_id',
@@ -166,5 +177,40 @@ class Preventa extends Model
         }
 
         return $prefix . '-' . str_pad((string) $sequence, 5, '0', STR_PAD_LEFT);
+    }
+
+    public function puedeEditarse(): bool
+    {
+        if ($this->invoice_id) {
+            return false;
+        }
+
+        if ($this->estado === 'CONVERTIDO') {
+            return false;
+        }
+
+        return !$this->children()->exists();
+    }
+
+    public function puedeEliminarse(): bool
+    {
+        if ($this->invoice_id) {
+            return false;
+        }
+
+        return !$this->children()->exists();
+    }
+
+    public function puedeConvertirse(): bool
+    {
+        return $this->tipo === self::TIPO_COTIZACION
+            && in_array($this->estado, self::ESTADOS_CONVERTIBLES, true);
+    }
+
+    public function puedeFacturarse(): bool
+    {
+        return $this->tipo === self::TIPO_PEDIDO
+            && !$this->invoice_id
+            && in_array($this->estado, self::ESTADOS_FACTURABLES, true);
     }
 }

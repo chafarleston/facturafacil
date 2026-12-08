@@ -55,7 +55,7 @@
 - `php artisan customers:sync-sunat-status` — sincroniza manualmente `customers.sunat_estado/sunat_condicion/sunat_bloqueado` contra el padrón SQLite.
 - `php artisan kds:clean-stale-batches [--apply]` — simula o cancela lotes KDS activos de pedidos `COMPLETED`/`CANCELLED`; no elimina pedidos ni facturas.
 - Tests SQLite: `php artisan test` (no DB externa).
-- Tests MySQL de pedidos: `php vendor/bin/phpunit -c phpunit.mysql.xml` (requiere `facturafacil_test` migrada).
+- Tests MySQL (pedidos, lotes y Preventas): `php vendor/bin/phpunit -c phpunit.mysql.xml` (requiere `facturafacil_test` migrada).
 
 ## Architecture notes
 - **Routes**: `web.php` ~222 lines. Public routes (no auth) at top, then `auth` group, then `admin` sub-group. Restaurant routes are in the `auth` group. Las rutas de caja están en `auth` (con `authorize` por permiso), no en el grupo admin.
@@ -143,7 +143,7 @@
 - `php artisan test` — Unit + Feature (SQLite in-memory)
 - `npm run test:e2e` — E2E con Playwright/Chromium (requiere `npx playwright install chromium` una vez)
 - `php artisan db:seed --class=E2ETestSeeder` — datos de apoyo para E2E (usuarios, piso y mesa de prueba)
-- `php vendor/bin/phpunit -c phpunit.mysql.xml` — pruebas de pedidos/lotes con MySQL en `facturafacil_test`.
+- `php vendor/bin/phpunit -c phpunit.mysql.xml` — pruebas MySQL de pedidos/lotes y Preventas en `facturafacil_test`.
   - Preparación: `mysql -uroot -e "CREATE DATABASE IF NOT EXISTS facturafacil_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"` y migrar esa base antes de ejecutar la suite.
 - No end-to-end or integration tests against real SUNAT
 - Print queue not testable without a running print server
@@ -152,7 +152,7 @@
 <!-- gitnexus:start -->
 # GitNexus — Code Intelligence
 
-This project is indexed by GitNexus as **facturafacil** (4258 symbols, 8588 relationships, 300 execution flows). Use the GitNexus MCP tools to understand code, assess impact, and navigate safely.
+This project is indexed by GitNexus as **facturafacil** (4462 symbols, 9046 relationships, 300 execution flows). Use the GitNexus MCP tools to understand code, assess impact, and navigate safely.
 
 > Index stale? Run `node .gitnexus/run.cjs analyze` from the project root — it auto-selects an available runner. No `.gitnexus/run.cjs` yet? `npx gitnexus analyze` (npm 11 crash → `npm i -g gitnexus`; #1939).
 
