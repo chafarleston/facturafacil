@@ -40,6 +40,9 @@ Route::get('/', [WebsiteController::class, 'index'])->name('home');
 Route::get('/dashboard', [DashboardController::class, 'index'])->middleware(['auth'])->name('dashboard');
 Route::post('/theme', [ThemeController::class, 'change'])->name('theme.change')->middleware('auth');
 
+// Endpoint interno para forward_auth de nginx -> backend Rust (solo loopback o token).
+Route::get('/internal/auth-check', [\App\Http\Controllers\Internal\AuthCheckController::class, 'check']);
+
 // Rutas públicas
 Route::get('/ubigeo/departamentos', [UbigeoController::class, 'getDepartamentos']);
 Route::get('/ubigeo/provincias', [UbigeoController::class, 'getProvincias']);
