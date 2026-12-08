@@ -2215,10 +2215,28 @@ function refreshTableLock() {
         },
         signal: controller.signal
     })
-    .then(handlePollResponse)
-    .then(function(data) {
-        if (!data.success) {
-            showError(data.message || 'La mesa fue tomada por otro usuario');
+    .then(function(res) {
+        if (res.status === 401 || (res.redirected && res.url.indexOf('/login') !== -1)) {
+            window.location.href = '/login';
+            return null;
+        }
+
+        return res.json().catch(function() { return {}; }).then(function(data) {
+            return { ok: res.ok, status: res.status, data: data };
+        });
+    })
+    .then(function(result) {
+        if (!result) return;
+
+        if (result.status === 409 && result.data && result.data.requires_reload) {
+            showToast(result.data.message || 'La mesa fue tomada por otro usuario');
+            closeModal(true);
+            setTimeout(function() { pollRestaurantData(); }, 300);
+            return;
+        }
+
+        if (!result.ok || !result.data.success) {
+            showError((result.data && result.data.message) || 'No se pudo renovar el bloqueo de la mesa');
         }
     })
     .catch(function() {})
