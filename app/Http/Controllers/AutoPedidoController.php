@@ -167,15 +167,16 @@ class AutoPedidoController extends Controller
             return response()->json(['success' => false, 'message' => 'Mesa Kiosko no configurada']);
         }
 
-        [$order, $total] = DB::transaction(function () use (
-            $companyId,
-            $kioskoTable,
-            $items,
-            $isWeb,
-            $validated,
-            $deliveryZone,
-            $deliveryFee
-        ) {
+        try {
+            [$order, $total] = DB::transaction(function () use (
+                $companyId,
+                $kioskoTable,
+                $items,
+                $isWeb,
+                $validated,
+                $deliveryZone,
+                $deliveryFee
+            ) {
             $order = RestaurantOrder::create([
                 'company_id' => $companyId,
                 'table_id' => $kioskoTable->id,
@@ -193,9 +194,11 @@ class AutoPedidoController extends Controller
             ]);
 
             $total = 0;
+            $createdItems = 0;
             foreach ($items as $item) {
                 $product = Product::find($item['product_id'] ?? null);
                 if (!$product) continue;
+                $createdItems++;
 
                 $unitPrice = $product->precio;
                 $qty = max(1, (int) ($item['quantity'] ?? 1));
@@ -259,10 +262,22 @@ class AutoPedidoController extends Controller
             }
 
             $total = round($total, 2);
+
+            // Evita crear pedidos vacíos (todos los productos enviados eran inválidos/inexistentes).
+            if ($createdItems === 0) {
+                throw new \RuntimeException('No se pudo agregar ningún producto al pedido. Recargue la página e intente nuevamente.');
+            }
+
             $order->update(['total' => $total]);
 
             return [$order, $total];
-        });
+            });
+        } catch (\RuntimeException $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
+        } catch (\Exception $e) {
+            \Log::error('Kiosko confirm error: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'No se pudo crear el pedido. Intente nuevamente.'], 500);
+        }
 
         // Print ticket
         try {
