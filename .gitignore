@@ -41,3 +41,4 @@ CLAUDE.md
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+/print-server-node/node_modules/
