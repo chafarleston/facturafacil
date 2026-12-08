@@ -107,11 +107,16 @@ class PosController extends Controller
             ->first();
 
         if (!$serie) {
-            $prefix = $documentType === 'NV' ? 'NV' : ($documentType === '01' ? 'F' : 'B');
+            $serieBase = match ($documentType) {
+                'NV' => 'NV01',
+                '01' => 'F001',
+                default => 'B001',
+            };
+
             $serie = new Serie();
             $serie->company_id = $companyId;
             $serie->tipo_documento = $documentType;
-            $serie->serie = $prefix . '001';
+            $serie->serie = $serieBase;
             $serie->numero_actual = 0;
             $serie->estado = 'ACTIVO';
             $serie->save();

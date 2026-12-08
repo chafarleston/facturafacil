@@ -143,6 +143,41 @@ class KitchenBatchStatusTest extends TestCase
         $response->assertJsonPath('requires_reload', true);
     }
 
+    public function test_no_se_mueve_un_pedido_kiosko(): void
+    {
+        $order = $this->createOrder('OPEN');
+        $order->update(['order_type' => 'kiosko']);
+
+        $destination = $this->createDestinationTable('Destino Kiosko');
+
+        $response = $this->actingAs($this->user)
+            ->postJson("/restaurant/orders/{$order->id}/move-table", [
+                'table_id' => $destination->id,
+            ]);
+
+        $response->assertStatus(400);
+        $response->assertJsonPath('success', false);
+        $this->assertSame($this->table->id, $order->fresh()->table_id);
+    }
+
+    public function test_no_se_mueve_un_pedido_con_items_facturados(): void
+    {
+        $order = $this->createOrder('SENT_TO_KITCHEN');
+        $item = $this->createItem($order, 'SENT');
+        $item->update(['paid_invoice_id' => 1]);
+
+        $destination = $this->createDestinationTable('Destino Facturado');
+
+        $response = $this->actingAs($this->user)
+            ->postJson("/restaurant/orders/{$order->id}/move-table", [
+                'table_id' => $destination->id,
+            ]);
+
+        $response->assertStatus(400);
+        $response->assertJsonPath('success', false);
+        $this->assertSame($this->table->id, $order->fresh()->table_id);
+    }
+
     public function test_un_pedido_inexistente_responde_404(): void
     {
         $response = $this->actingAs($this->user)
@@ -204,6 +239,17 @@ class KitchenBatchStatusTest extends TestCase
         $this->actingAs($plainUser)
             ->get('/restaurant/floors')
             ->assertForbidden();
+    }
+
+    private function createDestinationTable(string $name): RestaurantTable
+    {
+        return RestaurantTable::create([
+            'company_id' => $this->company->id,
+            'floor_id' => $this->table->floor_id,
+            'name' => $name,
+            'status' => 'AVAILABLE',
+            'is_for_kiosko' => false,
+        ]);
     }
 
     private function createOrder(string $status): RestaurantOrder

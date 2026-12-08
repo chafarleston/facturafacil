@@ -780,6 +780,20 @@ $order = RestaurantOrder::with(['items', 'table.floor', 'user'])->findOrFail($or
                     ], 400);
                 }
 
+                if ($order->order_type === 'kiosko') {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'No se pueden mover pedidos de kiosko.'
+                    ], 400);
+                }
+
+                if ($order->items()->whereNotNull('paid_invoice_id')->exists()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'El pedido tiene items facturados. No se puede mover a otra mesa.'
+                    ], 400);
+                }
+
                 $newTableId = $request->input('table_id');
 
                 if (!$newTableId) {
@@ -1869,11 +1883,16 @@ $order = RestaurantOrder::with(['items', 'table.floor', 'user'])->findOrFail($or
             ->first();
 
         if (!$serie) {
-            $prefix = $documentType === 'NV' ? 'NV' : ($documentType === '01' ? 'F' : 'B');
+            $serieBase = match ($documentType) {
+                'NV' => 'NV01',
+                '01' => 'F001',
+                default => 'B001',
+            };
+
             $serie = Serie::create([
                 'company_id' => $companyId,
                 'tipo_documento' => $documentType,
-                'serie' => $prefix . '001',
+                'serie' => $serieBase,
                 'numero_actual' => 0,
                 'estado' => 'ACTIVO',
             ]);
