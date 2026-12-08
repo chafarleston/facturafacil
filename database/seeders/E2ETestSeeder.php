@@ -1,0 +1,86 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Company;
+use App\Models\Floor;
+use App\Models\RestaurantOrder;
+use App\Models\RestaurantTable;
+use App\Models\User;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use RuntimeException;
+
+class E2ETestSeeder extends Seeder
+{
+    public const FLOOR_NAME = 'E2E';
+    public const TABLE_NAME = 'E2E Mesa';
+    public const USER_A_EMAIL = 'e2e.a@example.com';
+    public const USER_B_EMAIL = 'e2e.b@example.com';
+    public const PASSWORD = 'E2eTest123!';
+
+    public function run(): void
+    {
+        if (!app()->environment(['local', 'testing'])) {
+            throw new RuntimeException('E2ETestSeeder solo puede ejecutarse en local/testing.');
+        }
+
+        DB::transaction(function () {
+            $company = Company::where('is_main', true)->first()
+                ?? Company::whereIn('estado', ['ACTIVO', 1])->first()
+                ?? Company::first();
+
+            if (!$company) {
+                throw new RuntimeException('No hay empresa configurada para las pruebas E2E.');
+            }
+
+            User::updateOrCreate(
+                ['email' => self::USER_A_EMAIL],
+                [
+                    'name' => 'E2E Usuario A',
+                    'password' => Hash::make(self::PASSWORD),
+                    'role' => 'admin',
+                    'company_id' => $company->id,
+                ]
+            );
+
+            User::updateOrCreate(
+                ['email' => self::USER_B_EMAIL],
+                [
+                    'name' => 'E2E Usuario B',
+                    'password' => Hash::make(self::PASSWORD),
+                    'role' => 'admin',
+                    'company_id' => $company->id,
+                ]
+            );
+
+            $floor = Floor::updateOrCreate(
+                ['company_id' => $company->id, 'name' => self::FLOOR_NAME],
+                ['order' => 0, 'status' => 'ACTIVE']
+            );
+
+            $table = RestaurantTable::updateOrCreate(
+                ['company_id' => $company->id, 'name' => self::TABLE_NAME],
+                [
+                    'floor_id' => $floor->id,
+                    'slug' => 'e2e-mesa',
+                    'capacity' => 4,
+                    'status' => 'AVAILABLE',
+                    'is_for_kiosko' => false,
+                    'locked_by' => null,
+                    'locked_at' => null,
+                ]
+            );
+
+            // Limpia solo los pedidos de la mesa de prueba para que el escenario sea repetible.
+            RestaurantOrder::where('table_id', $table->id)->delete();
+
+            $table->update([
+                'status' => 'AVAILABLE',
+                'locked_by' => null,
+                'locked_at' => null,
+            ]);
+        });
+    }
+}
