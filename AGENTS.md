@@ -10,6 +10,13 @@
 - **Comentarios de código**: TODOS los comentarios (PHP, Blade, JS, CSS, comandos) deben escribirse en **español**, breves y descriptivos. Mantenerlo en los desarrollos y cambios futuros.
 - **Antes de corregir un error**: revisar qué hace el código y qué afecta (GitNexus `impact`/`context`); proponer la solución sin eliminar funciones ni flujos existentes, y conservar compatibilidad.
 
+## Skill ub-mode
+- Ubicación: `.opencode/skills/ub-mode/SKILL.md`.
+- Se invoca con `/ub-mode` o cuando se pida aplicar los principios reducidos.
+- Es un complemento de GitNexus, no un reemplazo.
+- Precedencia: instrucciones del proyecto > GitNexus > ub-mode.
+- No elimina la regla de commit automático sin push ni la revisión de impacto.
+
 ## Regla obligatoria: GitNexus antes de razonar o editar
 
 - **Siempre** usar GitNexus antes de analizar un flujo, editar/renombrar/eliminar un simbolo o proponer un cambio de arquitectura.

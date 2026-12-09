@@ -181,6 +181,7 @@ No existen pruebas para:
 
 ## Notas sobre la skill ub-mode
 
-- La skill propone commits/push frecuentes; en este proyecto se mantiene la regla de no commitear ni pushear sin autorización explícita.
+- La skill del proyecto está en `.opencode/skills/ub-mode/SKILL.md` y se versiona con el repositorio.
+- La copia antigua de `.claude` se conserva como `SKILL.local.md` para evitar que se carguen dos skills con el mismo nombre; `.claude` sigue ignorado por Git.
+- La skill mantiene la regla del proyecto: commit automático con `commit_auto.bat` sin push; el push lo decide el usuario.
 - `crapper`, `dryer` y `mutator` no están disponibles en este entorno; la revisión se hace manualmente.
-- La skill está dentro de `.claude`, que está en `.gitignore`; no forma parte del repositorio versionado.
