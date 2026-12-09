@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\CashRegister;
 use App\Models\Company;
 use App\Models\Floor;
 use App\Models\Product;
@@ -39,13 +40,22 @@ class E2ETestSeeder extends Seeder
                 throw new RuntimeException('No hay empresa configurada para las pruebas E2E.');
             }
 
-            User::updateOrCreate(
+            $userA = User::updateOrCreate(
                 ['email' => self::USER_A_EMAIL],
                 [
                     'name' => 'E2E Usuario A',
                     'password' => Hash::make(self::PASSWORD),
                     'role' => 'admin',
                     'company_id' => $company->id,
+                ]
+            );
+
+            CashRegister::firstOrCreate(
+                ['company_id' => $company->id, 'estado' => 'ABIERTA'],
+                [
+                    'user_id' => $userA->id,
+                    'monto_apertura' => 0,
+                    'fecha_apertura' => now(),
                 ]
             );
 
