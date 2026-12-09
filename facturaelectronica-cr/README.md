@@ -14,6 +14,7 @@ consumirlo desde Laravel/PHP (o cualquier otro lenguaje).
 - Constructores XML v4.4 para: `factura` (01), `notaDebito` (02), `notaCredito` (03),
   `tiquete` (04), `mensajeReceptor` (05), `facturaCompra` (08), `facturaExportacion` (09),
   `reciboPago` (10).
+- **Validación XSD v4.4** con los esquemas oficiales incluidos en `resources/xsd/v4.4/`.
 - Firma **XAdES-EPES enveloped**: Exclusive C14N, RSA-SHA256, referencias al documento,
   `SignedProperties` y `KeyInfo`, política de firma v4.4.
 - Carga de certificados **PKCS#12 (.p12/.pfx)** con `node-forge`.
@@ -148,7 +149,8 @@ Variables principales:
 | GET | `/health` | Estado del servicio. |
 | POST | `/clave` | Genera clave (50) y consecutivo (20). |
 | POST | `/comprobante/preview` | Devuelve el XML sin firma. |
-| POST | `/comprobante/firmar` | Devuelve XML + XML firmado. |
+| POST | `/comprobante/firmar` | Devuelve XML + XML firmado (con `"validar": true` valida XSD). |
+| POST | `/comprobante/validar` | Valida un XML firmado contra el XSD (`xmlFirmado` + `tipo`). |
 | POST | `/comprobante/verificar` | Verifica una firma XAdES. |
 | POST | `/comprobante/enviar` | Construye, firma y envía a Hacienda. |
 | POST | `/comprobante/enviar-xml` | Envía un XML ya firmado. |
@@ -191,22 +193,68 @@ Formato de `body.json`:
 
 ## Integración con facturafacil (Laravel)
 
-Ver `examples/CostaRicaInvoiceService.php`. Pasos sugeridos:
+Ya está integrado de forma **aditiva** (no modifica el flujo SUNAT):
 
-1. Copiar el servicio a `app/Services/CostaRicaInvoiceService.php`.
-2. Agregar en `config/services.php`:
+- `database/migrations/2026_12_09_000001_add_costa_rica_fields_to_invoices_table.php`
+  agrega `cr_clave`, `cr_consecutivo`, `cr_tipo_comprobante`, `cr_estado`, `cr_respuesta`,
+  `cr_xml_firmado` y `cr_emitido_at` a `invoices`.
+- `app/Services/CostaRicaInvoiceService.php` habla con este microservicio y mapea una `Invoice`
+  a un comprobante CR (`comprobanteDesdeInvoice`) o emite un JSON ya construido.
+- `app/Http/Controllers/CostaRicaInvoiceController.php` expone los endpoints.
+- `config/services.php` → bloque `cr_invoice` (URL, key, cédula, actividad, ubicación, IVA, CABYS).
 
-```php
-'cr_invoice' => [
-    'url' => env('CR_INVOICE_URL', 'http://127.0.0.1:9200'),
-    'key' => env('CR_INVOICE_KEY'),
-],
+Rutas (dentro del grupo `auth`, validadas por permisos `create_invoices`/`view_invoices`):
+
+| Método | Ruta | Descripción |
+| --- | --- | --- |
+| POST | `/costa-rica/preparar` | Firma + valida un `comprobante` JSON. |
+| POST | `/costa-rica/emitir` | Emite un `comprobante` JSON o un `invoice_id`. |
+| POST | `/invoices/{invoice}/costa-rica` | Mapea la factura local y la emite (acepta `overrides`). |
+| POST | `/invoices/{invoice}/costa-rica/estado` | Consulta/actualiza el estado por clave. |
+
+Variables de entorno (`.env` de Laravel):
+
+```env
+CR_INVOICE_URL=http://127.0.0.1:9200
+CR_INVOICE_KEY=
+CR_CEDULA=3101123456
+CR_ACTIVIDAD=620100
+CR_UBICACION={"provincia":"1","canton":"01","distrito":"01","barrio":"Barrio Centro","otrasSenas":"100 metros norte de la plaza"}
+CR_EMISOR_CORREO=facturacion@miempresa.cr
+CR_IVA_PERCENT=13
+CR_CABYS_DEFAULT=1234567890123
 ```
 
-3. Arrancar el microservicio junto con el sistema (por ejemplo en `scheduler.vbs` / tarea de Windows),
-   igual que el print-server.
-4. Mapear en el controlador de facturación los datos de `Invoice`/`Company`/`Customer` al objeto
-   `comprobante` que consume el servicio.
+El certificado `.p12` y las credenciales de API de Hacienda viven **solo** en
+`facturaelectronica-cr/.env`; Laravel no los maneja.
+
+- `CR_CABYS_DEFAULT`: CABYS de 13 dígitos usado cuando el producto no tiene un código válido.
+- Para NC/ND se arma la referencia al comprobante original; si no se encuentra, enviar
+  `overrides.referencias`.
+
+## Validación XSD v4.4
+
+Los esquemas oficiales están en `resources/xsd/v4.4/` y se resuelven con `libxml2-wasm`
+(sin Java ni compilación nativa). Validación desde librería:
+
+```js
+import { validateXml } from '@facturafacil/facturaelectronica-cr';
+
+const { valid, errors } = validateXml(xmlFirmado, 'factura');
+```
+
+`preparar`/`emitir` con `{ validate: true }` lanzan error si el XML no cumple el XSD.
+
+## Prueba en sandbox
+
+```bash
+CR_USERNAME=... CR_PASSWORD=... CR_CEDULA=... CR_ACTIVIDAD=... \
+CR_P12_PATH=./certificado.p12 CR_P12_PIN=... npm run sandbox:smoke
+```
+
+El script valida la firma y el XSD, envía a sandbox y consulta el estado hasta 10 veces.
+Sin credenciales termina sin enviar nada. Las pruebas `npm test` incluyen casos gated
+(`CR_SANDBOX=1`) para no tocar la red por defecto.
 
 ## Estructura del objeto `comprobante`
 
@@ -249,17 +297,17 @@ Campos principales (todos los montos aceptan número o string):
 npm test
 ```
 
-Cubren clave, constructores XML y firma/verificación XAdES (con certificado autofirmado generado en el test).
+Cubren clave, constructores XML, firma/verificación XAdES y **validación XSD** de los 8 tipos
+(con certificado autofirmado generado en el test). Las pruebas de sandbox están gated.
 
 ## Limitaciones y siguientes pasos
 
-- **Sin validación XSD incluida**: los esquemas oficiales v4.4 no están empaquetados. Se recomienda
-  validar el XML contra los XSD de Hacienda antes de enviar.
-- `facturaCompra`, `facturaExportacion` y `reciboPago` usan un constructor genérico; requieren
-  verificación contra el XSD y reglas de negocio particulares.
-- Falta el flujo de **Mensaje Receptor** con recepción/confirmación automática (el builder y el envío
-  por `/recepcion` ya están disponibles).
-- Probar siempre primero en **sandbox** con credenciales y certificado de prueba.
+- Validar siempre contra el **sandbox real** con el certificado y credenciales del contribuyente;
+  los XSD no cubren todas las reglas de negocio de Hacienda.
+- Falta automatizar el flujo de **Mensaje Receptor** con recepción/confirmación en segundo plano
+  (el builder y el envío por `/recepcion` ya están disponibles).
+- La integración Laravel es de mejor esfuerzo: requiere configurar cédula, actividad, ubicación,
+  IVA y CABYS. Revisar el mapeo de impuestos/productos antes de producción.
 
 ## Seguridad
 

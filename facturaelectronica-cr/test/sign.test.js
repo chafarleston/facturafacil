@@ -40,7 +40,7 @@ function factura() {
     emisor: {
       nombre: 'EMISOR DE PRUEBA SA',
       identificacion: { tipo: '02', numero: '3101123456' },
-      ubicacion: { provincia: '1', canton: '01', distrito: '01', barrio: '01', otrasSenas: '100 metros norte' },
+      ubicacion: { provincia: '1', canton: '01', distrito: '01', barrio: 'Barrio Centro', otrasSenas: '100 metros norte' },
       correo: 'emisor@example.com',
     },
     receptor: {
@@ -51,7 +51,7 @@ function factura() {
     mediosPago: [{ codigo: '01', monto: 1130 }],
     lineas: [
       {
-        codigoCABYS: '1234567890',
+        codigoCABYS: '1234567890123',
         cantidad: 1,
         unidadMedida: 'Unid',
         detalle: 'Producto de prueba',

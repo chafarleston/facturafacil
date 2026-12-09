@@ -4,6 +4,7 @@ import { buildComprobante } from './xml/documents.js';
 import { crDateTimeBasic } from './xml/common.js';
 import { loadP12, signXml, verifyXml } from './sign/xades.js';
 import { buildRecepcionPayload, HaciendaClient } from './hacienda/client.js';
+import { validateXml } from './xsd/validate.js';
 
 /**
  * Resuelve certificado y llave desde un .p12 o desde PEM directo.
@@ -22,7 +23,7 @@ export function resolverCertificado(opts = {}) {
  * Construye y firma un comprobante, sin enviarlo.
  * @param {object} comprobante
  * @param {object} certOpts { p12, pin } o { certPem, keyPem }, más policy/signerRole/signingTime.
- * @returns {{tipo:string, clave:string, xml:string, xmlFirmado:string}}
+ * @returns {{tipo:string, clave:string, xml:string, xmlFirmado:string, validacion:object|null}}
  */
 export function preparar(comprobante, certOpts = {}) {
   const { certPem, keyPem } = resolverCertificado(certOpts);
@@ -34,11 +35,21 @@ export function preparar(comprobante, certOpts = {}) {
     signerRole: certOpts.signerRole,
     signingTime: certOpts.signingTime ?? comprobante.fechaEmision,
   });
+  let validacion = null;
+  if (certOpts.validate) {
+    validacion = validateXml(xmlFirmado, built.tipo);
+    if (!validacion.valid) {
+      const error = new Error('El XML no pasa la validación XSD v4.4: ' + validacion.errors.join(' | '));
+      error.validation = validacion;
+      throw error;
+    }
+  }
   return {
     tipo: built.tipo,
     clave: comprobante.clave,
     xml: built.xml,
     xmlFirmado,
+    validacion,
   };
 }
 
@@ -60,4 +71,4 @@ export async function emitir(comprobante, client, certOpts = {}) {
   return { ...prepared, payload, respuesta };
 }
 
-export { buildComprobante, signXml, verifyXml, loadP12, HaciendaClient, buildRecepcionPayload };
+export { buildComprobante, signXml, verifyXml, loadP12, HaciendaClient, buildRecepcionPayload, validateXml };

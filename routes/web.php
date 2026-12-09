@@ -6,6 +6,7 @@ use App\Http\Controllers\SystemLockController;
 use App\Http\Controllers\PrecuadreSettingController;
 use App\Http\Controllers\SunatAlertController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\CostaRicaInvoiceController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\SerieController;
@@ -159,6 +160,12 @@ Route::get('/cash-report-settings', [\App\Http\Controllers\CashReportSettingCont
 Route::post('/cash-report-settings', [\App\Http\Controllers\CashReportSettingController::class, 'update'])->name('cash-report-settings.update');
 Route::post('/precuadre/toggle', [PrecuadreSettingController::class, 'toggle'])->name('precuadre.toggle');
     
+    // Facturación electrónica de Costa Rica (Hacienda v4.4, microservicio Node)
+    Route::post('/costa-rica/preparar', [CostaRicaInvoiceController::class, 'preparar'])->name('costa-rica.preparar');
+    Route::post('/costa-rica/emitir', [CostaRicaInvoiceController::class, 'emitir'])->name('costa-rica.emitir');
+    Route::post('/invoices/{invoice}/costa-rica', [CostaRicaInvoiceController::class, 'emitirInvoice'])->name('invoices.costaRica.emitir');
+    Route::post('/invoices/{invoice}/costa-rica/estado', [CostaRicaInvoiceController::class, 'estado'])->name('invoices.costaRica.estado');
+
     Route::get('/invoices/{invoice}/send', [InvoiceController::class, 'sendToSunat'])->name('invoices.send');
     Route::get('/invoices/nv', [InvoiceController::class, 'nvIndex'])->name('invoices.nv');
     Route::get('/invoices/{invoice}/print/nv/a4', [InvoiceController::class, 'printNvA4'])->name('invoices.print_nv_a4');

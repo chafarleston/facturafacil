@@ -69,7 +69,7 @@ function localDateParts(fecha) {
   return { yyyy, mm, dd, hh, mi, ss };
 }
 
-/** Fecha/hora en la zona de Costa Rica con offset -06:00. */
+/** Fecha/hora en la zona de Costa Rica con offset -06:00 (xs:dateTime). */
 export function crDateTime(fecha) {
   const p = localDateParts(fecha);
   return `${p.yyyy}-${p.mm}-${p.dd}T${p.hh}:${p.mi}:${p.ss}-06:00`;
@@ -92,6 +92,7 @@ export function buildEmisor(emisor) {
   const inner =
     tag('Nombre', emisor.nombre) +
     buildIdentificacion(emisor.identificacion) +
+    tag('Registrofiscal8707', emisor.registrofiscal8707) +
     tag('NombreComercial', emisor.nombreComercial) +
     buildUbicacion(emisor.ubicacion) +
     buildTelefono(emisor.telefono) +
@@ -101,55 +102,73 @@ export function buildEmisor(emisor) {
 
 export function buildReceptor(receptor) {
   if (!receptor) return '';
+  const id =
+    receptor.identificacion ??
+    (receptor.identificacionExtranjero
+      ? { tipo: '05', numero: receptor.identificacionExtranjero }
+      : undefined);
   const inner =
     tag('Nombre', receptor.nombre) +
-    buildIdentificacion(receptor.identificacion) +
-    (receptor.identificacionExtranjero
-      ? tag('IdentificacionExtranjero', receptor.identificacionExtranjero)
-      : '') +
+    buildIdentificacion(id) +
     tag('NombreComercial', receptor.nombreComercial) +
     buildUbicacion(receptor.ubicacion) +
+    tag('OtrasSenasExtranjero', receptor.otrasSenasExtranjero) +
     buildTelefono(receptor.telefono) +
     tag('CorreoElectronico', receptor.correo ?? receptor.correoElectronico);
   return rawTag('Receptor', inner);
 }
 
 function buildDescuentos(descuento) {
-  if (!descuento) return '';
+  if (descuento === null || descuento === undefined || descuento === 0) return '';
   const list = Array.isArray(descuento) ? descuento : [descuento];
   return list
     .map((d) => {
       if (d === null || d === undefined) return '';
-      const monto = typeof d === 'object' ? d.monto : d;
-      const codigo = typeof d === 'object' ? d.codigo : null;
+      const isObj = typeof d === 'object';
+      const monto = isObj ? d.monto : d;
+      if (!monto) return '';
+      const codigo = (isObj ? d.codigo : null) ?? '99';
+      const naturaleza = (isObj ? d.descripcion ?? d.naturaleza : null) ?? 'Descuento aplicado';
       return rawTag(
         'Descuento',
-        tag('MontoDescuento', money(monto)) + tag('CodigoDescuento', codigo) + tag('DescripcionDescuento', d?.descripcion)
+        tag('MontoDescuento', money(monto)) +
+          tag('CodigoDescuento', codigo) +
+          tag('CodigoDescuentoOTRO', codigo === '99' ? naturaleza : '') +
+          tag('NaturalezaDescuento', naturaleza)
       );
     })
     .join('');
 }
 
 function buildImpuesto(impuesto) {
-  if (!impuesto) return '';
+  if (!impuesto) {
+    return rawTag('Impuesto', tag('Codigo', '01') + tag('Monto', money(0)));
+  }
   const codigo = impuesto.codigo ?? '01';
-  const tarifa = impuesto.tarifa ?? 13;
   const monto = impuesto.monto ?? 0;
-  const tarifaCodigo = impuesto.codigoTarifaIVA ?? '08';
   return rawTag(
     'Impuesto',
     tag('Codigo', codigo) +
-      tag('CodigoTarifaIVA', tarifaCodigo) +
-      tag('Tarifa', num(tarifa).toFixed(2)) +
+      tag('CodigoImpuestoOTRO', codigo === '99' ? impuesto.descripcion : '') +
+      tag('CodigoTarifaIVA', impuesto.codigoTarifaIVA) +
+      (impuesto.tarifa != null ? tag('Tarifa', num(impuesto.tarifa).toFixed(2)) : '') +
       tag('Monto', money(monto))
   );
 }
 
+/** Alias exportado para construir un nodo Impuesto en estructuras propias (ej. REP). */
+export function buildImpuestoLinea(impuesto) {
+  return buildImpuesto(impuesto);
+}
+
 /**
- * Construye una LineaDetalle y devuelve tambien los montos normalizados
- * para el calculo del resumen.
+ * Construye una LineaDetalle y devuelve los montos normalizados para el resumen.
+ * `opts.includeImpuestoAsumido` permite variantes como FEC/FEE que no lo usan.
  */
-export function buildLinea(linea, index) {
+export function buildLinea(linea, index, opts = {}) {
+  const includeImpuestoAsumido = opts.includeImpuestoAsumido !== false;
+  const includeBaseImponible = opts.includeBaseImponible !== false;
+  const includeImpuestoNeto = opts.includeImpuestoNeto !== false;
   if (!linea) throw new Error(`Falta la línea ${index + 1}`);
   const cantidad = num(linea.cantidad, 1);
   const precioUnitario = num(linea.precioUnitario);
@@ -158,8 +177,9 @@ export function buildLinea(linea, index) {
   const subTotal = linea.subTotal != null ? num(linea.subTotal) : montoTotal - descuento;
   const baseImponible = linea.baseImponible != null ? num(linea.baseImponible) : subTotal;
   const impuestoMonto = linea.impuesto?.monto != null ? num(linea.impuesto.monto) : 0;
-  const impuestoNeto = linea.impuestoNeto != null ? num(linea.impuestoNeto) : impuestoMonto;
-  const montoTotalLinea = linea.montoTotalLinea != null ? num(linea.montoTotalLinea) : subTotal + impuestoMonto;
+  const impuestoAsumido = linea.impuestoAsumidoEmisorFabrica != null ? num(linea.impuestoAsumidoEmisorFabrica) : 0;
+  const impuestoNeto = linea.impuestoNeto != null ? num(linea.impuestoNeto) : impuestoMonto - impuestoAsumido;
+  const montoTotalLinea = linea.montoTotalLinea != null ? num(linea.montoTotalLinea) : subTotal + impuestoNeto;
 
   const inner =
     tag('NumeroLinea', linea.numeroLinea ?? index + 1) +
@@ -172,12 +192,10 @@ export function buildLinea(linea, index) {
     tag('MontoTotal', money(montoTotal)) +
     buildDescuentos(linea.descuento) +
     tag('SubTotal', money(subTotal)) +
-    tag('BaseImponible', money(baseImponible)) +
+    (includeBaseImponible ? tag('BaseImponible', money(baseImponible)) : '') +
     buildImpuesto(linea.impuesto) +
-    (linea.impuestoAsumidoEmisorFabrica != null
-      ? tag('ImpuestoAsumidoEmisorFabrica', money(linea.impuestoAsumidoEmisorFabrica))
-      : '') +
-    tag('ImpuestoNeto', money(impuestoNeto)) +
+    (includeImpuestoAsumido ? tag('ImpuestoAsumidoEmisorFabrica', money(impuestoAsumido)) : '') +
+    (includeImpuestoNeto ? tag('ImpuestoNeto', money(impuestoNeto)) : '') +
     tag('MontoTotalLinea', money(montoTotalLinea));
 
   return {
@@ -198,11 +216,11 @@ export function buildOtrosCargos(otrosCargos) {
   return list
     .map((c) =>
       rawTag(
-        'OtroCargo',
-        tag('TipoDocumento', c.tipoDocumento ?? '06') +
-          tag('TipoMoneda', c.tipoMoneda) +
-          tag('MontoCargo', money(c.monto)) +
-          tag('Descripcion', c.descripcion)
+        'OtrosCargos',
+        tag('TipoDocumentoOC', c.tipoDocumento ?? c.tipoDocumentoOC ?? '06') +
+          tag('Detalle', c.detalle ?? c.descripcion) +
+          (c.porcentaje != null ? tag('PorcentajeOC', num(c.porcentaje).toFixed(5)) : '') +
+          tag('MontoCargo', money(c.monto))
       )
     )
     .join('');
@@ -215,13 +233,17 @@ export function buildMediosPago(mediosPago) {
     .map((m) =>
       rawTag(
         'MedioPago',
-        tag('TipoMedioPago', m.codigo ?? m.tipoMedioPago) + tag('TotalMedioPago', money(m.monto ?? m.totalMedioPago))
+        tag('TipoMedioPago', m.codigo ?? m.tipoMedioPago) +
+          tag('MedioPagoOtros', (m.codigo ?? m.tipoMedioPago) === '99' ? m.descripcion : '') +
+          tag('TotalMedioPago', money(m.monto ?? m.totalMedioPago))
       )
     )
     .join('');
 }
 
-export function buildResumen(comprobante, totals) {
+export function buildResumen(comprobante, totals, opts = {}) {
+  const includeIVADevuelto = opts.includeIVADevuelto !== false;
+  const includeExonerado = opts.includeExonerado !== false;
   const r = comprobante.resumen ?? {};
   const moneda = comprobante.moneda ?? 'CRC';
   const tipoCambio = comprobante.tipoCambio ?? 1;
@@ -230,16 +252,20 @@ export function buildResumen(comprobante, totals) {
   const totalServGravados = value('totalServGravados', totals.base);
   const totalServExentos = value('totalServExentos', 0);
   const totalServExonerado = value('totalServExonerado', 0);
+  const totalServNoSujeto = r.totalServNoSujeto != null ? num(r.totalServNoSujeto) : null;
   const totalMercanciasGravadas = value('totalMercanciasGravadas', totals.base);
   const totalMercanciasExentas = value('totalMercanciasExentas', 0);
   const totalMercExonerada = value('totalMercExonerada', 0);
+  const totalMercNoSujeta = r.totalMercNoSujeta != null ? num(r.totalMercNoSujeta) : null;
   const totalGravado = value('totalGravado', totals.base);
   const totalExento = value('totalExento', 0);
   const totalExonerado = value('totalExonerado', 0);
+  const totalNoSujeto = r.totalNoSujeto != null ? num(r.totalNoSujeto) : null;
   const totalVenta = value('totalVenta', totals.venta);
   const totalDescuentos = value('totalDescuentos', totals.descuentos);
   const totalVentaNeta = value('totalVentaNeta', totals.ventaNeta);
   const totalImpuesto = value('totalImpuesto', totals.impuesto);
+  const totalImpAsumEmisorFabrica = r.totalImpAsumEmisorFabrica != null ? num(r.totalImpAsumEmisorFabrica) : null;
   const totalIVADevuelto = value('totalIVADevuelto', 0);
   const totalOtrosCargos = value('totalOtrosCargos', totals.otrosCargos);
   const totalComprobante = value('totalComprobante', totals.comprobante);
@@ -248,19 +274,24 @@ export function buildResumen(comprobante, totals) {
     rawTag('CodigoTipoMoneda', tag('CodigoMoneda', moneda) + tag('TipoCambio', num(tipoCambio).toFixed(5))) +
     tag('TotalServGravados', money(totalServGravados)) +
     tag('TotalServExentos', money(totalServExentos)) +
-    tag('TotalServExonerado', money(totalServExonerado)) +
+    (includeExonerado ? tag('TotalServExonerado', money(totalServExonerado)) : '') +
+    (totalServNoSujeto != null ? tag('TotalServNoSujeto', money(totalServNoSujeto)) : '') +
     tag('TotalMercanciasGravadas', money(totalMercanciasGravadas)) +
     tag('TotalMercanciasExentas', money(totalMercanciasExentas)) +
-    tag('TotalMercExonerada', money(totalMercExonerada)) +
+    (includeExonerado ? tag('TotalMercExonerada', money(totalMercExonerada)) : '') +
+    (totalMercNoSujeta != null ? tag('TotalMercNoSujeta', money(totalMercNoSujeta)) : '') +
     tag('TotalGravado', money(totalGravado)) +
     tag('TotalExento', money(totalExento)) +
-    tag('TotalExonerado', money(totalExonerado)) +
+    (includeExonerado ? tag('TotalExonerado', money(totalExonerado)) : '') +
+    (totalNoSujeto != null ? tag('TotalNoSujeto', money(totalNoSujeto)) : '') +
     tag('TotalVenta', money(totalVenta)) +
     tag('TotalDescuentos', money(totalDescuentos)) +
     tag('TotalVentaNeta', money(totalVentaNeta)) +
     tag('TotalImpuesto', money(totalImpuesto)) +
-    tag('TotalIVADevuelto', money(totalIVADevuelto)) +
+    (totalImpAsumEmisorFabrica != null ? tag('TotalImpAsumEmisorFabrica', money(totalImpAsumEmisorFabrica)) : '') +
+    (includeIVADevuelto ? tag('TotalIVADevuelto', money(totalIVADevuelto)) : '') +
     tag('TotalOtrosCargos', money(totalOtrosCargos)) +
+    buildMediosPago(comprobante.mediosPago) +
     tag('TotalComprobante', money(totalComprobante));
 
   return rawTag('ResumenFactura', inner);
@@ -273,9 +304,9 @@ export function buildReferencias(referencias) {
     .map((ref) =>
       rawTag(
         'InformacionReferencia',
-        tag('TipoDoc', ref.tipoDoc ?? ref.tipoDocumento) +
+        tag('TipoDocIR', ref.tipoDoc ?? ref.tipoDocumento) +
           tag('Numero', ref.numero) +
-          tag('FechaEmision', ref.fechaEmision ? crDate(ref.fechaEmision) : '') +
+          tag('FechaEmisionIR', ref.fechaEmision ? crDateTime(ref.fechaEmision) : '') +
           tag('Codigo', ref.codigo) +
           tag('Razon', ref.razon)
       )

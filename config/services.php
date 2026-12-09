@@ -30,4 +30,22 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // Facturación electrónica de Costa Rica (microservicio Node facturaelectronica-cr)
+    'cr_invoice' => [
+        'url' => env('CR_INVOICE_URL', 'http://127.0.0.1:9200'),
+        'key' => env('CR_INVOICE_KEY'),
+        'timeout' => env('CR_INVOICE_TIMEOUT', 45),
+        'cedula' => env('CR_CEDULA'),
+        'actividad' => env('CR_ACTIVIDAD'),
+        // JSON: {"provincia":"1","canton":"01","distrito":"01","barrio":"...","otrasSenas":"..."}
+        'ubicacion' => env('CR_UBICACION'),
+        'correo' => env('CR_EMISOR_CORREO'),
+        'proveedor_sistemas' => env('CR_PROVEEDOR_SISTEMAS', '3101000000'),
+        'iva_percent' => env('CR_IVA_PERCENT', 13),
+        'cabys_default' => env('CR_CABYS_DEFAULT'),
+        'moneda' => env('CR_MONEDA', 'CRC'),
+        'sucursal' => env('CR_SUCURSAL', '001'),
+        'terminal' => env('CR_TERMINAL', '00001'),
+    ],
+
 ];

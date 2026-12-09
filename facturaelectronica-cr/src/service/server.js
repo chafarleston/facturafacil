@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { generateClave, generateConsecutivo, isValidClave } from '../clave.js';
 import { buildComprobante } from '../xml/documents.js';
 import { crDateTimeBasic } from '../xml/common.js';
-import { emitir, loadP12, preparar, verifyXml } from '../facturacion.js';
+import { emitir, loadP12, preparar, validateXml, verifyXml } from '../facturacion.js';
 import { buildRecepcionPayload, HaciendaClient } from '../hacienda/client.js';
 
 const PORT = Number(process.env.CR_PORT ?? process.env.PORT ?? 9200);
@@ -111,7 +111,24 @@ export function createApp() {
         throw new Error('La "clave" del comprobante debe tener 50 dígitos');
       }
       const result = preparar(comprobante, certFromRequest(req));
-      res.json({ ok: true, clave: result.clave, tipo: result.tipo, xml: result.xml, xmlFirmado: result.xmlFirmado });
+      const response = { ok: true, clave: result.clave, tipo: result.tipo, xml: result.xml, xmlFirmado: result.xmlFirmado };
+      if (req.body?.validar) {
+        response.validacion = validateXml(result.xmlFirmado, result.tipo);
+        if (!response.validacion.valid) response.ok = false;
+      }
+      res.status(response.ok ? 200 : 422).json(response);
+    } catch (e) {
+      res.status(400).json({ ok: false, error: e.message, validacion: e.validation });
+    }
+  });
+
+  app.post('/comprobante/validar', (req, res) => {
+    try {
+      const { xmlFirmado, tipo } = req.body ?? {};
+      if (!xmlFirmado) throw new Error('Falta "xmlFirmado"');
+      if (!tipo) throw new Error('Falta "tipo"');
+      const validacion = validateXml(xmlFirmado, tipo);
+      res.status(validacion.valid ? 200 : 422).json({ ok: validacion.valid, validacion });
     } catch (e) {
       res.status(400).json({ ok: false, error: e.message });
     }
@@ -134,11 +151,14 @@ export function createApp() {
         throw new Error('La "clave" del comprobante debe tener 50 dígitos');
       }
       const client = haciendaFromRequest(req);
-      const result = await emitir(comprobante, client, certFromRequest(req));
+      const certOpts = { ...certFromRequest(req), validate: Boolean(req.body?.validar) };
+      const result = await emitir(comprobante, client, certOpts);
       res.json({
         ok: result.respuesta.ok,
         clave: result.clave,
         tipo: result.tipo,
+        validacion: result.validacion,
+        xmlFirmado: result.xmlFirmado,
         payload: result.payload,
         respuesta: summarize(result.respuesta),
       });

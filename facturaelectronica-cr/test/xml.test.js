@@ -19,7 +19,7 @@ function base() {
     emisor: {
       nombre: 'EMISOR DE PRUEBA SA',
       identificacion: { tipo: '02', numero: '3101123456' },
-      ubicacion: { provincia: '1', canton: '01', distrito: '01', barrio: '01', otrasSenas: '100 metros norte' },
+      ubicacion: { provincia: '1', canton: '01', distrito: '01', barrio: 'Barrio Centro', otrasSenas: '100 metros norte' },
       correo: 'emisor@example.com',
     },
     receptor: {
@@ -30,7 +30,7 @@ function base() {
     mediosPago: [{ codigo: '01', monto: 1130 }],
     lineas: [
       {
-        codigoCABYS: '1234567890',
+        codigoCABYS: '1234567890123',
         cantidad: 2,
         unidadMedida: 'Unid',
         detalle: 'Producto de prueba',
@@ -60,11 +60,16 @@ test('buildComprobante factura genera el XML v4.4 sin firma', () => {
   assert.doesNotMatch(xml, /ds:Signature/);
 });
 
-test('buildComprobante tiquete no incluye Receptor', () => {
+test('buildComprobante tiquete emite Receptor solo si se provee', () => {
   const c = { ...base(), tipo: 'tiquete' };
   const { xml, root } = buildComprobante(c);
   assert.equal(root, 'TiqueteElectronico');
-  assert.doesNotMatch(xml, /<Receptor>/);
+  assert.match(xml, /<Receptor>/);
+
+  const sinReceptor = { ...c };
+  delete sinReceptor.receptor;
+  const sin = buildComprobante(sinReceptor);
+  assert.doesNotMatch(sin.xml, /<Receptor>/);
 });
 
 test('buildComprobante notaCredito exige referencias', () => {

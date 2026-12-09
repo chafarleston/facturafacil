@@ -5,3 +5,4 @@ export * from './xml/common.js';
 export * from './sign/xades.js';
 export * from './hacienda/client.js';
 export * from './facturacion.js';
+export * from './xsd/validate.js';

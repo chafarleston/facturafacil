@@ -7,16 +7,20 @@
   "exports": {
     ".": "./src/index.js",
     "./sign": "./src/sign/xades.js",
-    "./xml": "./src/xml/index.js"
+    "./xml": "./src/xml/index.js",
+    "./xsd": "./src/xsd/validate.js"
   },
   "files": [
     "src",
+    "resources",
+    "scripts",
     "README.md"
   ],
   "scripts": {
     "start": "node src/service/server.js",
     "dev": "node --watch src/service/server.js",
-    "test": "node --test"
+    "test": "node --test",
+    "sandbox:smoke": "node scripts/sandbox-smoke.mjs"
   },
   "keywords": [
     "hacienda",
