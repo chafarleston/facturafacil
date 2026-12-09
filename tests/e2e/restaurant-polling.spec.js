@@ -36,6 +36,7 @@ async function openTestTable(page) {
 
     await expect(page.locator('#tableOrderModal')).toHaveClass(/show/);
     await expect(page.locator('#modalTableName')).toHaveText(TABLE_NAME);
+    await page.waitForFunction(() => currentOrderId !== null && window.currentOrderData !== null);
 
     return tableId;
 }

@@ -4,10 +4,12 @@ namespace Database\Seeders;
 
 use App\Models\Company;
 use App\Models\Floor;
+use App\Models\Product;
 use App\Models\RestaurantOrder;
 use App\Models\RestaurantTable;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use RuntimeException;
@@ -16,6 +18,8 @@ class E2ETestSeeder extends Seeder
 {
     public const FLOOR_NAME = 'E2E';
     public const TABLE_NAME = 'E2E Mesa';
+    public const PRODUCT_NAME = 'E2E Producto';
+    public const PRODUCT_CODE = 'E2E-001';
     public const USER_A_EMAIL = 'e2e.a@example.com';
     public const USER_B_EMAIL = 'e2e.b@example.com';
     public const PASSWORD = 'E2eTest123!';
@@ -81,6 +85,21 @@ class E2ETestSeeder extends Seeder
                 'locked_by' => null,
                 'locked_at' => null,
             ]);
+
+            Product::updateOrCreate(
+                ['company_id' => $company->id, 'codigo' => self::PRODUCT_CODE],
+                [
+                    'descripcion' => self::PRODUCT_NAME,
+                    'precio' => 10,
+                    'igv_percent' => 18,
+                    'stock' => 100,
+                    'estado' => 'ACTIVO',
+                    'kds_destination' => 'cocina',
+                ]
+            );
+
+            Cache::forget('restaurant_products_' . $company->id);
+            Cache::forget('restaurant_categories_' . $company->id);
         });
     }
 }
