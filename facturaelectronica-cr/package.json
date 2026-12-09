@@ -1,0 +1,40 @@
+{
+  "name": "@facturafacil/facturaelectronica-cr",
+  "version": "0.1.0",
+  "description": "Factura electronica de Costa Rica (Hacienda) v4.4: XML, firma XAdES-EPES, cliente API y microservicio. Inspirado en el flujo de Greenter.",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./sign": "./src/sign/xades.js",
+    "./xml": "./src/xml/index.js"
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "scripts": {
+    "start": "node src/service/server.js",
+    "dev": "node --watch src/service/server.js",
+    "test": "node --test"
+  },
+  "keywords": [
+    "hacienda",
+    "costa-rica",
+    "factura-electronica",
+    "xades",
+    "comprobantes-electronicos"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^4.21.2",
+    "fast-xml-parser": "^4.5.1",
+    "libxml2-wasm": "^0.7.2",
+    "node-forge": "^1.3.1",
+    "xml-crypto": "^6.1.2"
+  }
+}
