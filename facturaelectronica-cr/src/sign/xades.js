@@ -4,6 +4,7 @@
 
 import crypto from 'node:crypto';
 import { SignedXml } from 'xml-crypto';
+import { DOMParser } from '@xmldom/xmldom';
 import forge from 'node-forge';
 import { ALG, DS_NS, POLICY, XADES_NS } from '../constants.js';
 import { crDateTime, esc } from '../xml/common.js';
@@ -169,7 +170,20 @@ function extractSignature(signedXml) {
  */
 export function verifyXml(signedXml, opts = {}) {
   const signature = extractSignature(signedXml);
-  const verifier = new SignedXml(opts.certPem ? { publicCert: opts.certPem } : {});
+  let certPem = opts.certPem;
+
+  if (!certPem) {
+    // Sin certificado explícito, usar el X509Certificate embebido en KeyInfo.
+    const signatureDoc = new DOMParser().parseFromString(signature, 'text/xml');
+    const keyInfo = signatureDoc.getElementsByTagNameNS(DS_NS, 'KeyInfo')[0] ?? null;
+    certPem = SignedXml.getCertFromKeyInfo(keyInfo) ?? undefined;
+  }
+
+  if (!certPem) {
+    throw new Error('No se pudo obtener el certificado para verificar la firma');
+  }
+
+  const verifier = new SignedXml({ publicCert: certPem });
   verifier.loadSignature(signature);
   return verifier.checkSignature(signedXml);
 }

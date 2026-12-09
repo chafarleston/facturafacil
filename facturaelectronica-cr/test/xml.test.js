@@ -77,6 +77,16 @@ test('buildComprobante notaCredito exige referencias', () => {
   assert.throws(() => buildComprobante(c), /referencias/);
 });
 
+test('buildComprobante acepta descuento como objeto sin romper', () => {
+  const c = base();
+  c.lineas[0].descuento = { monto: 100, codigo: '01', descripcion: 'Promocion' };
+  c.lineas[0].subTotal = 900;
+  const { xml } = buildComprobante(c);
+  assert.match(xml, /<Descuento>/);
+  assert.match(xml, /<MontoDescuento>100\.00000<\/MontoDescuento>/);
+  assert.match(xml, /<SubTotal>900\.00000<\/SubTotal>/);
+});
+
 test('buildComprobante mensajeReceptor', () => {
   const mr = {
     tipo: 'mensajeReceptor',

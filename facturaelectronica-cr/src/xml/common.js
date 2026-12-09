@@ -51,7 +51,9 @@ export function buildUbicacion(ubicacion) {
 
 export function buildTelefono(telefono) {
   if (!telefono) return '';
-  if (typeof telefono === 'string') return rawTag('Telefono', tag('NumTelefono', telefono));
+  if (typeof telefono === 'string') {
+    return rawTag('Telefono', tag('CodigoPais', '506') + tag('NumTelefono', telefono));
+  }
   const inner = tag('CodigoPais', telefono.codigoPais ?? '506') + tag('NumTelefono', telefono.numero ?? telefono.numTelefono);
   return rawTag('Telefono', inner);
 }
@@ -118,6 +120,15 @@ export function buildReceptor(receptor) {
   return rawTag('Receptor', inner);
 }
 
+function descuentoTotal(descuento) {
+  if (!descuento) return 0;
+  const list = Array.isArray(descuento) ? descuento : [descuento];
+  return list.reduce((acc, d) => {
+    if (d === null || d === undefined) return acc;
+    return acc + (typeof d === 'object' ? num(d.monto) : num(d));
+  }, 0);
+}
+
 function buildDescuentos(descuento) {
   if (descuento === null || descuento === undefined || descuento === 0) return '';
   const list = Array.isArray(descuento) ? descuento : [descuento];
@@ -173,7 +184,7 @@ export function buildLinea(linea, index, opts = {}) {
   const cantidad = num(linea.cantidad, 1);
   const precioUnitario = num(linea.precioUnitario);
   const montoTotal = linea.montoTotal != null ? num(linea.montoTotal) : cantidad * precioUnitario;
-  const descuento = linea.descuento != null ? num(Array.isArray(linea.descuento) ? 0 : linea.descuento) : 0;
+  const descuento = descuentoTotal(linea.descuento);
   const subTotal = linea.subTotal != null ? num(linea.subTotal) : montoTotal - descuento;
   const baseImponible = linea.baseImponible != null ? num(linea.baseImponible) : subTotal;
   const impuestoMonto = linea.impuesto?.monto != null ? num(linea.impuesto.monto) : 0;

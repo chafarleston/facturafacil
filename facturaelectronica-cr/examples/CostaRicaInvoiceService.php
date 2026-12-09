@@ -48,9 +48,29 @@ class CostaRicaInvoiceService
         return $resp->json();
     }
 
+    /** Genera clave/consecutivo si faltan (los endpoints los exigen). */
+    private function asegurarClave(array &$comprobante): void
+    {
+        if (!empty($comprobante['clave']) && !empty($comprobante['consecutivo'])) {
+            return;
+        }
+
+        $res = $this->generarClave([
+            'fechaEmision' => $comprobante['fechaEmision'] ?? now()->toIso8601String(),
+            'cedulaEmisor' => $comprobante['emisor']['identificacion']['numero'] ?? null,
+            'tipoDocumento' => $comprobante['tipo'] ?? 'factura',
+            'secuencia' => random_int(1, 9999999999),
+        ]);
+
+        $comprobante['clave'] = $res['clave'];
+        $comprobante['consecutivo'] = $res['consecutivo'];
+    }
+
     /** Construye y firma el XML sin enviarlo (útil para previsualizar/guardar). */
     public function preparar(array $comprobante): array
     {
+        $this->asegurarClave($comprobante);
+
         $resp = $this->client()->post('/comprobante/firmar', [
             'comprobante' => $comprobante,
         ]);
@@ -65,6 +85,8 @@ class CostaRicaInvoiceService
     /** Construye, firma y envía el comprobante a Hacienda. */
     public function enviar(array $comprobante): array
     {
+        $this->asegurarClave($comprobante);
+
         $resp = $this->client()->post('/comprobante/enviar', [
             'comprobante' => $comprobante,
         ]);

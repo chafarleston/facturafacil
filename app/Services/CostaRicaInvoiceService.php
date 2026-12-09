@@ -164,7 +164,10 @@ class CostaRicaInvoiceService
             'fechaEmision' => $overrides['fechaEmision'] ?? $this->fechaEmision($invoice),
             'proveedorSistemas' => $overrides['proveedorSistemas'] ?? $this->cfg('proveedor_sistemas', '3101000000'),
             'codigoActividadEmisor' => $actividad,
+            'codigoActividadReceptor' => $overrides['codigoActividadReceptor'] ?? null,
             'condicionVenta' => $overrides['condicionVenta'] ?? '01',
+            'condicionVentaOtros' => $overrides['condicionVentaOtros'] ?? null,
+            'plazoCredito' => $overrides['plazoCredito'] ?? null,
             'moneda' => $overrides['moneda'] ?? $this->cfg('moneda', 'CRC'),
             'emisor' => [
                 'nombre' => $overrides['emisor']['nombre'] ?? $company->razon_social,
@@ -180,10 +183,15 @@ class CostaRicaInvoiceService
             'receptor' => $overrides['receptor'] ?? $receptor,
             'mediosPago' => $overrides['mediosPago'] ?? [$this->medioPago($invoice)],
             'lineas' => $lineas,
+            'otrosCargos' => $overrides['otrosCargos'] ?? null,
+            'otros' => $overrides['otros'] ?? null,
+            'resumen' => $overrides['resumen'] ?? null,
         ];
 
-        if (in_array($tipo, ['notaCredito', 'notaDebito'], true)) {
-            $comprobante['referencias'] = $overrides['referencias'] ?? $this->referenciasNota($invoice);
+        if (!empty($overrides['referencias'])) {
+            $comprobante['referencias'] = $overrides['referencias'];
+        } elseif (in_array($tipo, ['notaCredito', 'notaDebito'], true)) {
+            $comprobante['referencias'] = $this->referenciasNota($invoice);
         }
 
         return array_merge($comprobante, $overrides['extra'] ?? []);
@@ -235,12 +243,16 @@ class CostaRicaInvoiceService
 
     private function persistir(Invoice $invoice, array $comprobante, array $resultado): void
     {
+        // Guardar una respuesta compacta para no duplicar el XML/base64 en la BD.
+        $respuesta = $resultado;
+        unset($respuesta['xmlFirmado'], $respuesta['payload'], $respuesta['comprobante']);
+
         DB::table('invoices')->where('id', $invoice->id)->update([
             'cr_clave' => $comprobante['clave'] ?? null,
             'cr_consecutivo' => $comprobante['consecutivo'] ?? null,
             'cr_tipo_comprobante' => $comprobante['tipo'] ?? null,
             'cr_estado' => $this->estadoDesdeRespuesta($resultado),
-            'cr_respuesta' => json_encode($resultado, JSON_UNESCAPED_UNICODE),
+            'cr_respuesta' => json_encode($respuesta, JSON_UNESCAPED_UNICODE),
             'cr_xml_firmado' => $resultado['xmlFirmado'] ?? null,
             'cr_emitido_at' => now(),
         ]);
@@ -389,8 +401,17 @@ class CostaRicaInvoiceService
 
     private function tipoIdentificacionReceptor(string $tipo): string
     {
-        // En el sistema local 6 = RUC (persona jurídica); el resto se trata como física.
-        return $tipo === '6' ? '02' : '01';
+        // Soporta códigos locales (1=DNI, 6=RUC) y códigos CR (01..06).
+        if ($tipo === '6') {
+            return '02';
+        }
+        if ($tipo === '1') {
+            return '01';
+        }
+
+        $cr = str_pad($tipo, 2, '0', STR_PAD_LEFT);
+
+        return in_array($cr, ['01', '02', '03', '04', '05', '06'], true) ? $cr : '01';
     }
 
     private function tipoIdentificacionEmisor(string $cedula): string

@@ -75,6 +75,7 @@ test('preparar firma con XAdES-EPES y la firma es válida', () => {
   assert.ok(result.xmlFirmado.includes('SignaturePolicyIdentifier'));
   assert.ok(result.xmlFirmado.includes('Ohixl6upD6av8N7pEvDABhEL6hM='));
   assert.equal(verifyXml(result.xmlFirmado, { certPem }), true);
+  assert.equal(verifyXml(result.xmlFirmado), true);
 });
 
 test('la firma cambia si cambia el contenido', () => {

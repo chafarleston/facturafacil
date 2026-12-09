@@ -5,6 +5,7 @@
 import 'dotenv/config';
 import express from 'express';
 import { readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 import { generateClave, generateConsecutivo, isValidClave } from '../clave.js';
 import { buildComprobante } from '../xml/documents.js';
 import { crDateTimeBasic } from '../xml/common.js';
@@ -114,7 +115,10 @@ export function createApp() {
       const response = { ok: true, clave: result.clave, tipo: result.tipo, xml: result.xml, xmlFirmado: result.xmlFirmado };
       if (req.body?.validar) {
         response.validacion = validateXml(result.xmlFirmado, result.tipo);
-        if (!response.validacion.valid) response.ok = false;
+        if (!response.validacion.valid) {
+          response.ok = false;
+          response.error = 'XML inválido: ' + response.validacion.errors.join(' | ');
+        }
       }
       res.status(response.ok ? 200 : 422).json(response);
     } catch (e) {
@@ -207,7 +211,7 @@ export function createApp() {
   return app;
 }
 
-const isMain = process.argv[1] && import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`;
+const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) {
   createApp().listen(PORT, () => {
     console.log(`facturaelectronica-cr escuchando en http://127.0.0.1:${PORT}`);

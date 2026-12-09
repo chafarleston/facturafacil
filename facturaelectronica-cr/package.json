@@ -34,6 +34,7 @@
     "node": ">=18.0.0"
   },
   "dependencies": {
+    "@xmldom/xmldom": "^0.9.12",
     "dotenv": "^18.0.10",
     "express": "^4.21.2",
     "fast-xml-parser": "^4.5.1",

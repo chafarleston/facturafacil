@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import { generateClave, generateConsecutivo } from '../src/clave.js';
 import { preparar, verifyXml, validateXml } from '../src/facturacion.js';
 import { HaciendaClient } from '../src/hacienda/client.js';
+import { crDateTimeBasic } from '../src/xml/common.js';
 
 const req = ['CR_USERNAME', 'CR_PASSWORD', 'CR_CEDULA', 'CR_ACTIVIDAD', 'CR_P12_PATH', 'CR_P12_PIN'];
 const missing = req.filter((k) => !process.env[k]);
@@ -87,7 +88,7 @@ const client = new HaciendaClient({
 
 const payload = {
   clave: prepared.clave,
-  fecha: new Date(ahora.getTime() - 6 * 60 * 60 * 1000).toISOString().replace(/\.\d+Z$/, '-0600'),
+  fecha: crDateTimeBasic(ahora),
   emisor: {
     tipoIdentificacion: comprobante.emisor.identificacion.tipo,
     numeroIdentificacion: comprobante.emisor.identificacion.numero,
