@@ -3,6 +3,7 @@
 use App\Http\Controllers\BackupController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\SystemLockController;
+use App\Http\Controllers\SystemMapController;
 use App\Http\Controllers\PrecuadreSettingController;
 use App\Http\Controllers\SunatAlertController;
 use App\Http\Controllers\CustomerController;
@@ -83,6 +84,7 @@ Route::middleware(['auth', \App\Http\Middleware\RestaurantAccess::class])->group
         Route::post('/website/toggle', [WebsiteController::class, 'toggle'])->name('website.toggle');
         Route::get('/website-settings', [WebsiteController::class, 'edit'])->name('website.edit');
         Route::post('/website-settings', [WebsiteController::class, 'update'])->name('website.update');
+        Route::get('/system-map', [SystemMapController::class, 'index'])->name('system-map.index');
         Route::resource('customers', CustomerController::class)->parameters(['customers' => 'customer']);
         Route::resource('preventas', PreventaController::class);
         Route::post('/preventas/{preventa}/convert', [PreventaController::class, 'convertToOrder'])->name('preventas.convert');

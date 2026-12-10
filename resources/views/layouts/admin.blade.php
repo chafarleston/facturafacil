@@ -105,6 +105,9 @@ $__kdsActive = \App\Models\Company::orderMode() === 'kds';
                   <a href="{{ route('companies.index') }}" class="nav-link"><i class="far fa-circle nav-icon"></i><p>Datos de Empresa</p></a>
                   <a href="{{ route('backup.index') }}" class="nav-link"><i class="far fa-circle nav-icon"></i><p>Backup DB</p></a>
                   <a href="{{ route('website.edit') }}" class="nav-link {{ request()->routeIs('website.*') ? 'active' : '' }}"><i class="far fa-circle nav-icon"></i><p>Configuración de Página Web</p></a>
+                  @if(auth()->user()->isAdmin() || auth()->user()->isSuperAdmin())
+                  <a href="{{ route('system-map.index') }}" class="nav-link {{ request()->routeIs('system-map.*') ? 'active' : '' }}"><i class="far fa-circle nav-icon"></i><p>Mapa del Sistema</p></a>
+                  @endif
                 </li>
                 @can('permission', 'view_series')
                 <li class="nav-item">

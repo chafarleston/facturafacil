@@ -12,7 +12,7 @@ param(
     [switch]$NoPush
 )
 
-$ErrorActionPreference = 'Stop'
+$ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent $PSScriptRoot
 $rootPrefix = [IO.Path]::GetFullPath($root).TrimEnd('\') + '\'
 $blockedPattern = '(^|/)(\.env($|\.)|vendor|node_modules|storage|backups|public/build|\.gitnexus|\.claude)(/|$)'
@@ -147,7 +147,7 @@ try {
         Fail 'No se pudo consultar git status.'
     }
 
-    & git diff --check
+    & git diff --check 2>$null
     if ($LASTEXITCODE -ne 0) {
         Fail 'git diff --check encontró errores de espacios o conflicto.'
     }
@@ -192,7 +192,7 @@ try {
         return
     }
 
-    & git add -- @normalizedPaths
+    & git add -- @normalizedPaths 2>$null
     if ($LASTEXITCODE -ne 0) {
         Fail 'No se pudieron preparar los archivos.'
     }
@@ -218,7 +218,7 @@ try {
 
     try {
         [IO.File]::WriteAllText($messageFile, $finalMessage, [Text.UTF8Encoding]::new($false))
-        & git commit -F $messageFile
+        & git commit -F $messageFile 2>$null
         if ($LASTEXITCODE -ne 0) {
             Fail 'Git rechazó el commit.'
         }

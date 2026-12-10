@@ -119,6 +119,8 @@
   - **Verificación facial**: `face-api.js` (`public/js/face-api.min.js`) + modelos (`public/models/face-api`). Descriptor facial (128-d) en `personal.face_descriptor`; comparación por distancia euclidiana en `AttendanceService::verifyFace()/identifyFace()`.
   - El marcador de kiosco requiere **contexto seguro** para la cámara (ver Repo quirks).
 
+- **Mapa del Sistema** (`/system-map`, solo admin): página interactiva que explica rutas, controladores, servicios, modelos y vistas; datos curados en `config/system_map.php` + datos reales (rutas/clases/vistas), caché de 1 h y grafo con Cytoscape (`public/js/cytoscape.min.js`).
+
 ## Repo quirks
 - Print server requires Node.js (see `print-server-node/`). The `scheduler.vbs` starts both Laravel scheduler and print server on Windows.
 - **SQLite en web**: Apache/Laragon usa PHP 8.4.27 y necesita `extension=pdo_sqlite` habilitado en `C:\laragon\bin\php\php-8.4.27-Win32-vs17-x64\php.ini`; el CLI puede usar otro PHP (8.4.5) con el driver activo. Si `/sunat-padron` falla con `could not find driver`, habilitar la extensión y reiniciar Laragon/Apache.
