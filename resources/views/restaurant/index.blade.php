@@ -618,7 +618,8 @@
         <h5 style="margin:0 0 5px 0;">Autorización requerida</h5>
         <p style="font-size:13px; color:#666; margin-bottom:15px;">Ingrese su contraseña para eliminar este producto</p>
         <input type="hidden" id="adminPasswordItemId">
-        <input type="password" id="adminPasswordInput" class="form-control" placeholder="Contraseña" style="margin-bottom:10px;" autocomplete="off">
+        {{-- En HTTP se enmascara con CSS para evitar el aviso del navegador; en HTTPS se usa type=password. --}}
+        <input type="{{ request()->isSecure() ? 'password' : 'text' }}" id="adminPasswordInput" class="form-control" placeholder="Contraseña" style="margin-bottom:10px;{{ request()->isSecure() ? '' : ' -webkit-text-security: disc; text-security: disc;' }}" autocomplete="{{ request()->isSecure() ? 'current-password' : 'off' }}">
         <div style="display:flex; gap:10px; justify-content:flex-end;">
             <button type="button" class="btn btn-secondary" onclick="closeAdminPasswordModal()">Cancelar</button>
             <button type="button" class="btn btn-danger" onclick="confirmAdminPassword()">Eliminar</button>
