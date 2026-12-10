@@ -2,6 +2,11 @@
 @section('title', 'Página Web')
 @section('page_title', 'Página Web')
 
+@push('styles')
+<link rel="preload" href="{{ asset('phosphor/duotone/Phosphor-Duotone.woff2') }}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ asset('phosphor/duotone/style.css') }}">
+@endpush
+
 @section('content')
 @php $webEnabled = \App\Models\Setting::isWebsiteEnabled(); @endphp
 
@@ -10,7 +15,7 @@
 
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <h3 class="card-title mb-0"><i class="fas fa-globe"></i> Estado de la página web</h3>
+                <h3 class="card-title mb-0"><i class="ph-duotone ph-globe"></i> Estado de la página web</h3>
                 <div>
                     <span class="badge badge-{{ $webEnabled ? 'success' : 'secondary' }} mr-2">
                         {{ $webEnabled ? 'Habilitada' : 'Deshabilitada' }}
@@ -18,13 +23,13 @@
                     <form action="{{ route('website.toggle') }}" method="POST" class="d-inline">
                         @csrf
                         <button type="submit" class="btn btn-sm btn-{{ $webEnabled ? 'danger' : 'success' }}">
-                            <i class="fas fa-{{ $webEnabled ? 'toggle-on' : 'toggle-off' }}"></i>
+                            <i class="{{ $webEnabled ? 'ph-duotone ph-toggle-right' : 'ph-duotone ph-toggle-left' }}"></i>
                             {{ $webEnabled ? 'Deshabilitar' : 'Habilitar' }}
                         </button>
                     </form>
                     @if($webEnabled)
                     <a href="{{ route('home') }}" target="_blank" class="btn btn-sm btn-outline-primary ml-1">
-                        <i class="fas fa-external-link-alt"></i> Ver web
+                        <i class="ph-duotone ph-arrow-square-out"></i> Ver web
                     </a>
                     @endif
                 </div>
@@ -42,12 +47,12 @@
 
             <div class="card card-primary">
                 <div class="card-header">
-                    <h3 class="card-title"><i class="fas fa-palette"></i> Diseño</h3>
+                    <h3 class="card-title"><i class="ph-duotone ph-palette"></i> Diseño</h3>
                 </div>
                 <div class="card-body">
                     <div class="row">
                         <div class="col-md-4 form-group">
-                            <label>Plantilla</label>
+                            <label>Plantilla (estilo)</label>
                             <select name="template" class="form-control">
                                 <option value="modern" {{ old('template', $web['template']) === 'modern' ? 'selected' : '' }}>Moderna</option>
                                 <option value="elegant" {{ old('template', $web['template']) === 'elegant' ? 'selected' : '' }}>Elegante</option>
@@ -57,8 +62,30 @@
                                 <option value="tropical" {{ old('template', $web['template']) === 'tropical' ? 'selected' : '' }}>Tropical</option>
                                 <option value="chifa" {{ old('template', $web['template']) === 'chifa' ? 'selected' : '' }}>Chifa</option>
                             </select>
-                            <small class="text-muted">Moderna: colorida. Elegante: sobria. Minimalista: limpia. Clásica: tradicional. Oscura: alto contraste. Tropical: fresca y colorida. Chifa: rojo, dorado y estilo oriental.</small>
+                            <small class="text-muted">Define colores, tipografía y estilo visual: moderna, elegante, minimalista, clásica, oscura, tropical o chifa.</small>
                         </div>
+                        <div class="col-md-4 form-group">
+                            <label>Layout (estructura)</label>
+                            <select name="layout" class="form-control">
+                                <option value="default" {{ old('layout', $web['layout']) === 'default' ? 'selected' : '' }}>Original de la plantilla</option>
+                                <option value="bento" {{ old('layout', $web['layout']) === 'bento' ? 'selected' : '' }}>Bento grid</option>
+                                <option value="split" {{ old('layout', $web['layout']) === 'split' ? 'selected' : '' }}>Split screen</option>
+                                <option value="masonry" {{ old('layout', $web['layout']) === 'masonry' ? 'selected' : '' }}>Masonry</option>
+                                <option value="hero-full" {{ old('layout', $web['layout']) === 'hero-full' ? 'selected' : '' }}>Hero full bleed</option>
+                                <option value="editorial" {{ old('layout', $web['layout']) === 'editorial' ? 'selected' : '' }}>Editorial asimétrico</option>
+                            </select>
+                            <small class="text-muted">Se combina con cualquier plantilla. "Original" mantiene el diseño propio de la plantilla.</small>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            <label>Tipo de letra</label>
+                            <select name="font" class="form-control">
+                                @foreach(['Poppins', 'Montserrat', 'Raleway', 'Playfair Display', 'Lora', 'Nunito'] as $fontOption)
+                                    <option value="{{ $fontOption }}" {{ old('font', $web['font']) === $fontOption ? 'selected' : '' }}>{{ $fontOption }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row">
                         <div class="col-md-4 form-group">
                             <label>Color principal</label>
                             <input type="color" name="primary_color" class="form-control"
@@ -68,16 +95,6 @@
                             <label>Color secundario</label>
                             <input type="color" name="secondary_color" class="form-control"
                                    value="{{ old('secondary_color', $web['secondary_color'] ?: '#3a1c4a') }}">
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-4 form-group">
-                            <label>Tipo de letra</label>
-                            <select name="font" class="form-control">
-                                @foreach(['Poppins', 'Montserrat', 'Raleway', 'Playfair Display', 'Lora', 'Nunito'] as $fontOption)
-                                    <option value="{{ $fontOption }}" {{ old('font', $web['font']) === $fontOption ? 'selected' : '' }}>{{ $fontOption }}</option>
-                                @endforeach
-                            </select>
                         </div>
                     </div>
 
@@ -116,7 +133,7 @@
 
             <div class="card card-primary">
                 <div class="card-header">
-                    <h3 class="card-title"><i class="fas fa-image"></i> Portada (Hero)</h3>
+                    <h3 class="card-title"><i class="ph-duotone ph-image"></i> Portada (Hero)</h3>
                 </div>
                 <div class="card-body">
                     <div class="form-group">
@@ -156,7 +173,7 @@
 
             <div class="card card-primary">
                 <div class="card-header">
-                    <h3 class="card-title"><i class="fas fa-bullhorn"></i> Publicidad (Slider)</h3>
+                    <h3 class="card-title"><i class="ph-duotone ph-megaphone"></i> Publicidad (Slider)</h3>
                 </div>
                 <div class="card-body">
                     <div class="form-check mb-3">
@@ -166,7 +183,7 @@
 
                     @for($i = 1; $i <= 3; $i++)
                     <div class="border rounded p-3 mb-3">
-                        <h6 class="mb-2"><i class="fas fa-images"></i> Slide {{ $i }}</h6>
+                        <h6 class="mb-2"><i class="ph-duotone ph-images"></i> Slide {{ $i }}</h6>
                         <div class="row">
                             <div class="col-md-5 form-group">
                                 <label>Imagen</label>
@@ -202,7 +219,7 @@
 
             <div class="card card-primary">
                 <div class="card-header">
-                    <h3 class="card-title"><i class="fas fa-circle-info"></i> Nosotros</h3>
+                    <h3 class="card-title"><i class="ph-duotone ph-info"></i> Nosotros</h3>
                 </div>
                 <div class="card-body">
                     <div class="form-group">
@@ -232,7 +249,7 @@
 
             <div class="card card-primary">
                 <div class="card-header">
-                    <h3 class="card-title"><i class="fas fa-star"></i> Beneficios</h3>
+                    <h3 class="card-title"><i class="ph-duotone ph-star"></i> Beneficios</h3>
                 </div>
                 <div class="card-body">
                     <div class="form-group">
@@ -259,7 +276,7 @@
 
             <div class="card card-primary">
                 <div class="card-header">
-                    <h3 class="card-title"><i class="fas fa-box-open"></i> Catálogo</h3>
+                    <h3 class="card-title"><i class="ph-duotone ph-package"></i> Catálogo</h3>
                 </div>
                 <div class="card-body">
                     <div class="form-group">
@@ -289,7 +306,7 @@
 
             <div class="card card-primary">
                 <div class="card-header">
-                    <h3 class="card-title"><i class="fas fa-address-book"></i> Contacto</h3>
+                    <h3 class="card-title"><i class="ph-duotone ph-address-book"></i> Contacto</h3>
                 </div>
                 <div class="card-body">
                     <div class="row">
@@ -331,7 +348,7 @@
 
             <div class="card card-primary">
                 <div class="card-header">
-                    <h3 class="card-title"><i class="fas fa-shoe-prints"></i> Pie de página</h3>
+                    <h3 class="card-title"><i class="ph-duotone ph-footprints"></i> Pie de página</h3>
                 </div>
                 <div class="card-body">
                     <div class="form-group">
@@ -342,7 +359,7 @@
                 </div>
                 <div class="card-footer">
                     <button type="submit" class="btn btn-success">
-                        <i class="fas fa-save"></i> Guardar configuración
+                        <i class="ph-duotone ph-floppy-disk"></i> Guardar configuración
                     </button>
                 </div>
             </div>

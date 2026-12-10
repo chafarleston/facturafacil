@@ -1,6 +1,6 @@
 @if($web['show_autopedido'] ?? true)
 <a href="/autopedido" class="virtual-order-cta" aria-label="Pedir en línea">
-    <i class="fas fa-bag-shopping"></i> Pedir en línea
+    <i class="ph-duotone ph-shopping-bag"></i> Pedir en línea
 </a>
 <style>
     .virtual-order-cta {

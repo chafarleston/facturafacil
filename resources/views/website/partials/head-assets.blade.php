@@ -83,4 +83,6 @@
 
 <link rel="stylesheet" href="{{ asset('vendor/bootstrap/bootstrap.min.css') }}">
 <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/all.min.css') }}">
+<link rel="preload" href="{{ asset('phosphor/duotone/Phosphor-Duotone.woff2') }}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ asset('phosphor/duotone/style.css') }}">
 <script src="{{ asset('vendor/bootstrap/bootstrap.bundle.min.js') }}" defer></script>

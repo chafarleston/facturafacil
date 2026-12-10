@@ -35,6 +35,7 @@ class WebsiteController extends Controller
 
         return [
             'template' => $template,
+            'layout' => Setting::web('layout', 'default'),
             'font' => Setting::web('font', 'Poppins'),
             'primary_color' => $primaryColor,
             'secondary_color' => $secondaryColor,
@@ -129,7 +130,17 @@ class WebsiteController extends Controller
         $templates = ['modern', 'elegant', 'minimal', 'classic', 'dark', 'tropical', 'chifa'];
         $template = in_array($web['template'], $templates, true) ? $web['template'] : 'modern';
 
-        return view('website.templates.' . $template, compact('company', 'web', 'categories', 'products', 'categoryNames', 'gallery', 'logoUrl', 'slides', 'virtualMenus', 'virtualSeconds'));
+        $layouts = ['default', 'bento', 'split', 'masonry', 'hero-full', 'editorial'];
+        $layout = in_array($web['layout'] ?? 'default', $layouts, true) ? $web['layout'] : 'default';
+
+        $data = compact('company', 'web', 'categories', 'products', 'categoryNames', 'gallery', 'logoUrl', 'slides', 'virtualMenus', 'virtualSeconds', 'template', 'layout');
+
+        // Plantilla original: mantiene su diseño tal cual. Con layout distinto, usa el shell combinable.
+        if ($layout !== 'default') {
+            return view('website.partials.layout-shell', $data);
+        }
+
+        return view('website.templates.' . $template, $data);
     }
 
     public function toggle()
@@ -179,6 +190,7 @@ class WebsiteController extends Controller
             'primary_color' => ['nullable', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'secondary_color' => ['nullable', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'template' => 'nullable|in:modern,elegant,minimal,classic,dark,tropical,chifa',
+            'layout' => 'nullable|in:default,bento,split,masonry,hero-full,editorial',
             'font' => 'nullable|in:Poppins,Montserrat,Raleway,Playfair Display,Lora,Nunito',
             'logo' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
             'logo_height' => 'nullable|integer|min:32|max:120',
@@ -198,7 +210,7 @@ class WebsiteController extends Controller
             'features_title', 'feature_1_title', 'feature_1_text', 'feature_2_title', 'feature_2_text',
             'feature_3_title', 'feature_3_text',
             'catalog_title', 'gallery_title', 'phone', 'email', 'address', 'whatsapp', 'facebook', 'instagram',
-            'footer_text', 'primary_color', 'secondary_color', 'template', 'font',
+            'footer_text', 'primary_color', 'secondary_color', 'template', 'layout', 'font',
             'slide_1_title', 'slide_1_text', 'slide_2_title', 'slide_2_text', 'slide_3_title', 'slide_3_text',
         ];
 

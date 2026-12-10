@@ -109,9 +109,9 @@
             </ul>
             <div class="d-flex">
                 @auth
-                    <a href="{{ route('dashboard') }}" class="btn btn-dark-theme"><i class="fas fa-gauge-high me-1"></i> Ir al sistema</a>
+                    <a href="{{ route('dashboard') }}" class="btn btn-dark-theme"><i class="ph-duotone ph-gauge me-1"></i> Ir al sistema</a>
                 @else
-                    <a href="{{ route('login') }}" class="btn btn-outline-dark-theme"><i class="fas fa-right-to-bracket me-1"></i> Iniciar sesión</a>
+                    <a href="{{ route('login') }}" class="btn btn-outline-dark-theme"><i class="ph-duotone ph-sign-in me-1"></i> Iniciar sesión</a>
                 @endauth
             </div>
         </div>
@@ -127,13 +127,13 @@
                 @if($web['hero_description'])<p class="lead mb-4">{{ $web['hero_description'] }}</p>@endif
                 <div class="d-flex flex-wrap gap-2">
                     @if($web['show_catalog'] && $products->count())<a href="#catalogo" class="btn btn-dark-theme">Ver catálogo</a>@endif
-                    @if($waNumber)<a href="https://wa.me/{{ $waNumber }}?text={{ urlencode('Hola, deseo hacer un pedido.') }}" target="_blank" rel="noopener" class="btn btn-outline-dark-theme"><i class="fab fa-whatsapp me-1"></i> WhatsApp</a>@endif
+                    @if($waNumber)<a href="https://wa.me/{{ $waNumber }}?text={{ urlencode('Hola, deseo hacer un pedido.') }}" target="_blank" rel="noopener" class="btn btn-outline-dark-theme"><i class="ph-duotone ph-whatsapp-logo me-1"></i> WhatsApp</a>@endif
                 </div>
                 @if($products->count() || $categories->count())
                 <div class="row g-4 mt-5">
                     <div class="col-4"><div class="stat"><div class="num">{{ $products->count() }}</div><div class="lbl">Productos</div></div></div>
                     <div class="col-4"><div class="stat"><div class="num">{{ $categories->count() }}</div><div class="lbl">Categorías</div></div></div>
-                    <div class="col-4"><div class="stat"><div class="num"><i class="fas fa-star"></i></div><div class="lbl">Calidad</div></div></div>
+                    <div class="col-4"><div class="stat"><div class="num"><i class="ph-duotone ph-star"></i></div><div class="lbl">Calidad</div></div></div>
                 </div>
                 @endif
             </div>
@@ -141,7 +141,7 @@
                 @if($web['hero_image'])
                     <img src="{{ asset('storage/' . $web['hero_image']) }}" class="hero-img" alt="{{ $web['hero_title'] }}" width="800" height="600" fetchpriority="high" decoding="async">
                 @else
-                    <div class="hero-panel"><i class="fas fa-utensils" style="font-size:5rem; opacity:.85;"></i></div>
+                    <div class="hero-panel"><i class="ph-duotone ph-fork-knife" style="font-size:5rem; opacity:.85;"></i></div>
                 @endif
             </div>
         </div>
@@ -155,11 +155,11 @@
     <div class="container py-4">
         <div class="text-center mb-5 reveal"><div class="eyebrow mb-2">Beneficios</div><h2 class="section-title">{{ $web['features_title'] }}</h2></div>
         <div class="row g-4">
-            @foreach([[1, 'fa-award'], [2, 'fa-hand-holding-heart'], [3, 'fa-motorcycle']] as [$i, $icon])
+            @foreach([[1, 'ph-medal'], [2, 'ph-hand-heart'], [3, 'ph-motorcycle']] as [$i, $icon])
             @if($web['feature_'.$i.'_title'] || $web['feature_'.$i.'_text'])
             <div class="col-md-4 reveal">
                 <div class="feature-card">
-                    <div class="feature-icon"><i class="fas {{ $icon }}"></i></div>
+                    <div class="feature-icon"><i class="ph-duotone {{ $icon }}"></i></div>
                     <h3 class="fw-bold mb-2">{{ $web['feature_'.$i.'_title'] }}</h3>
                     <p class="muted mb-0">{{ $web['feature_'.$i.'_text'] }}</p>
                 </div>
@@ -203,7 +203,7 @@
         <div class="row justify-content-center mb-4 reveal">
             <div class="col-md-5">
                 <div class="input-group">
-                    <span class="input-group-text bg-transparent border-end-0 text-white"><i class="fas fa-search"></i></span>
+                    <span class="input-group-text bg-transparent border-end-0 text-white"><i class="ph-duotone ph-magnifying-glass"></i></span>
                     <input type="text" id="catalogSearch" class="form-control bg-transparent text-white border-start-0" placeholder="Buscar producto...">
                 </div>
             </div>
@@ -215,19 +215,19 @@
                     @if($product->imagen_url)
                         <img src="{{ $product->imagen_url }}" class="product-img" alt="{{ $product->descripcion }}" width="800" height="600" loading="lazy" decoding="async">
                     @else
-                        <div class="product-img-placeholder"><i class="fas fa-utensils"></i></div>
+                        <div class="product-img-placeholder"><i class="ph-duotone ph-fork-knife"></i></div>
                     @endif
                     <div class="p-3 d-flex flex-column flex-grow-1">
                         @if($product->category_id && isset($categoryNames[$product->category_id]))<div class="product-cat mb-1">{{ $categoryNames[$product->category_id] }}</div>@endif
                         <h3 class="h6 mb-1 fw-semibold text-white">{{ $product->descripcion }}</h3>
                         @if($web['show_prices'])<div class="product-price mt-1">S/ {{ number_format($product->precio, 2) }}</div>@endif
-                        @if($waNumber)<a href="https://wa.me/{{ $waNumber }}?text={{ urlencode('Hola, quiero pedir: ' . $product->descripcion) }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-dark-theme mt-3"><i class="fab fa-whatsapp me-1"></i> Pedir</a>@endif
+                        @if($waNumber)<a href="https://wa.me/{{ $waNumber }}?text={{ urlencode('Hola, quiero pedir: ' . $product->descripcion) }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-dark-theme mt-3"><i class="ph-duotone ph-whatsapp-logo me-1"></i> Pedir</a>@endif
                     </div>
                 </div>
             </div>
             @endforeach
         </div>
-        <div id="catalogEmpty" class="text-center muted py-4" style="display:none;"><i class="fas fa-search fa-2x mb-2 d-block"></i> No se encontraron productos.</div>
+        <div id="catalogEmpty" class="text-center muted py-4" style="display:none;"><i class="ph-duotone ph-magnifying-glass fa-2x mb-2 d-block"></i> No se encontraron productos.</div>
     </div>
 </section>
 @endif
@@ -253,15 +253,15 @@
             <div class="col-lg-5 reveal">
                 <div class="contact-card">
                     <div class="row g-3">
-                        @if($web['address'])<div class="col-12 d-flex"><i class="fas fa-location-dot"></i><span>{{ $web['address'] }}</span></div>@endif
-                        @if($web['phone'])<div class="col-12 d-flex"><i class="fas fa-phone"></i><a href="tel:{{ preg_replace('/[^\d+]/', '', $web['phone']) }}">{{ $web['phone'] }}</a></div>@endif
-                        @if($web['email'])<div class="col-12 d-flex"><i class="fas fa-envelope"></i><a href="mailto:{{ $web['email'] }}">{{ $web['email'] }}</a></div>@endif
-                        @if($waNumber)<div class="col-12 d-flex"><i class="fab fa-whatsapp"></i><a href="https://wa.me/{{ $waNumber }}" target="_blank" rel="noopener">WhatsApp</a></div>@endif
+                        @if($web['address'])<div class="col-12 d-flex"><i class="ph-duotone ph-map-pin"></i><span>{{ $web['address'] }}</span></div>@endif
+                        @if($web['phone'])<div class="col-12 d-flex"><i class="ph-duotone ph-phone"></i><a href="tel:{{ preg_replace('/[^\d+]/', '', $web['phone']) }}">{{ $web['phone'] }}</a></div>@endif
+                        @if($web['email'])<div class="col-12 d-flex"><i class="ph-duotone ph-envelope"></i><a href="mailto:{{ $web['email'] }}">{{ $web['email'] }}</a></div>@endif
+                        @if($waNumber)<div class="col-12 d-flex"><i class="ph-duotone ph-whatsapp-logo"></i><a href="https://wa.me/{{ $waNumber }}" target="_blank" rel="noopener">WhatsApp</a></div>@endif
                     </div>
                     <div class="d-flex gap-2 mt-4">
-                        @if($web['facebook'])<a href="{{ $web['facebook'] }}" target="_blank" rel="noopener" class="social-link"><i class="fab fa-facebook-f"></i></a>@endif
-                        @if($web['instagram'])<a href="{{ $web['instagram'] }}" target="_blank" rel="noopener" class="social-link"><i class="fab fa-instagram"></i></a>@endif
-                        @if($waNumber)<a href="https://wa.me/{{ $waNumber }}" target="_blank" rel="noopener" class="social-link"><i class="fab fa-whatsapp"></i></a>@endif
+                        @if($web['facebook'])<a href="{{ $web['facebook'] }}" target="_blank" rel="noopener" class="social-link"><i class="ph-duotone ph-facebook-logo"></i></a>@endif
+                        @if($web['instagram'])<a href="{{ $web['instagram'] }}" target="_blank" rel="noopener" class="social-link"><i class="ph-duotone ph-instagram-logo"></i></a>@endif
+                        @if($waNumber)<a href="https://wa.me/{{ $waNumber }}" target="_blank" rel="noopener" class="social-link"><i class="ph-duotone ph-whatsapp-logo"></i></a>@endif
                     </div>
                 </div>
             </div>
@@ -270,7 +270,7 @@
                     @if($web['address'])
                         <iframe src="https://www.google.com/maps?q={{ urlencode($web['address']) }}&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Ubicación"></iframe>
                     @else
-                        <div class="d-flex align-items-center justify-content-center h-100" style="background:var(--panel); color:var(--muted);"><div class="text-center"><i class="fas fa-map-location-dot fa-3x mb-2 d-block"></i><span>Configura tu dirección</span></div></div>
+                        <div class="d-flex align-items-center justify-content-center h-100" style="background:var(--panel); color:var(--muted);"><div class="text-center"><i class="ph-duotone ph-map-pin-line fa-3x mb-2 d-block"></i><span>Configura tu dirección</span></div></div>
                     @endif
                 </div>
             </div>
@@ -298,16 +298,16 @@
             <div class="col-lg-4">
                 <p class="mb-3 fw-bold">Contacto</p>
                 <div class="d-flex flex-column gap-1 small">
-                    @if($web['address'])<span><i class="fas fa-location-dot me-2"></i>{{ $web['address'] }}</span>@endif
-                    @if($web['phone'])<span><i class="fas fa-phone me-2"></i>{{ $web['phone'] }}</span>@endif
-                    @if($web['email'])<span><i class="fas fa-envelope me-2"></i>{{ $web['email'] }}</span>@endif
+                    @if($web['address'])<span><i class="ph-duotone ph-map-pin me-2"></i>{{ $web['address'] }}</span>@endif
+                    @if($web['phone'])<span><i class="ph-duotone ph-phone me-2"></i>{{ $web['phone'] }}</span>@endif
+                    @if($web['email'])<span><i class="ph-duotone ph-envelope me-2"></i>{{ $web['email'] }}</span>@endif
                 </div>
             </div>
         </div>
         <hr class="border-secondary opacity-25 my-4">
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 small">
             <span>&copy; {{ date('Y') }} {{ $brandName }}. Todos los derechos reservados.</span>
-            <a href="{{ route('login') }}"><i class="fas fa-lock me-1"></i> Acceso al sistema</a>
+            <a href="{{ route('login') }}"><i class="ph-duotone ph-lock me-1"></i> Acceso al sistema</a>
         </div>
     </div>
 </footer>
@@ -325,8 +325,8 @@
 </div>
 @endif
 
-@if($waNumber)<a href="https://wa.me/{{ $waNumber }}?text={{ urlencode('Hola, deseo hacer un pedido.') }}" class="wa-float" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>@endif
-<button type="button" class="to-top" id="toTop" aria-label="Volver arriba"><i class="fas fa-arrow-up"></i></button>
+@if($waNumber)<a href="https://wa.me/{{ $waNumber }}?text={{ urlencode('Hola, deseo hacer un pedido.') }}" class="wa-float" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="ph-duotone ph-whatsapp-logo"></i></a>@endif
+<button type="button" class="to-top" id="toTop" aria-label="Volver arriba"><i class="ph-duotone ph-arrow-up"></i></button>
 
 @include('website.partials.virtual-order-cta')
 

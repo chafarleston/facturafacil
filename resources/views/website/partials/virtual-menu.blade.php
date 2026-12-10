@@ -326,7 +326,7 @@
                         </div>
                         <div class="vm-card-body">
                             <div class="vm-item">
-                                <span class="vm-icon"><i class="fas fa-utensils"></i></span>
+                                <span class="vm-icon"><i class="ph-duotone ph-fork-knife"></i></span>
                                 <div class="vm-item-body">
                                     <span class="vm-role">Menú</span>
                                     <div class="vm-name">{{ $menu['main_name'] }}</div>
@@ -355,7 +355,7 @@
                         </div>
                         <div class="vm-card-body">
                             <div class="vm-item">
-                                <span class="vm-icon"><i class="fas fa-bowl-rice"></i></span>
+                                <span class="vm-icon"><i class="ph-duotone ph-bowl-food"></i></span>
                                 <div class="vm-item-body">
                                     <span class="vm-role">Entrada</span>
                                     <div class="vm-name">{{ $second['name'] }}</div>

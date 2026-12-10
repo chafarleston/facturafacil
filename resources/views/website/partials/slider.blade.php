@@ -49,7 +49,7 @@
                         @if($slide['text'])<p class="mb-2">{{ $slide['text'] }}</p>@endif
                         @if($web['show_autopedido'] ?? true)
                             <a href="/autopedido" class="btn btn-light btn-sm fw-semibold">
-                                <i class="fas fa-bag-shopping me-1"></i> Pedir en línea
+                                <i class="ph-duotone ph-shopping-bag me-1"></i> Pedir en línea
                             </a>
                         @endif
                     </div>
