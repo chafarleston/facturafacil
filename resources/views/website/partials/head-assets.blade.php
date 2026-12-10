@@ -85,4 +85,10 @@
 <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/all.min.css') }}">
 <link rel="preload" href="{{ asset('phosphor/duotone/Phosphor-Duotone.woff2') }}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ asset('phosphor/duotone/style.css') }}">
+<style>
+    /* En móvil, evita el desborde horizontal de filas con gutter grande (g-5). */
+    @media (max-width: 575.98px) {
+        .row.g-5 { --bs-gutter-x: 1.5rem; }
+    }
+</style>
 <script src="{{ asset('vendor/bootstrap/bootstrap.bundle.min.js') }}" defer></script>
