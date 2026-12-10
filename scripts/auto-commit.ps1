@@ -21,7 +21,7 @@ function Fail([string]$message) {
     throw $message
 }
 
-function Get-AutoCommitMessage([string[]]$Files) {
+function Get-AutoCommitMessage([string[]]$Files, [string]$CustomMessage = '') {
     $fileList = @($Files | Where-Object { $_ -ne '' })
     $hasDocs = @($fileList | Where-Object { $_ -match '\.md$' }).Count -gt 0
     $hasScripts = @($fileList | Where-Object { $_ -match '^(scripts/|commit_auto\.bat$)' }).Count -gt 0
@@ -38,7 +38,7 @@ function Get-AutoCommitMessage([string[]]$Files) {
     $hasWebsiteController = @($fileList | Where-Object { $_ -match '^app/Http/Controllers/WebsiteController\.php$' }).Count -gt 0
     $hasWebsiteConfig = @($fileList | Where-Object { $_ -match '^(app/Services/WebBrandingService\.php|config/services\.php)$' }).Count -gt 0
 
-    $subject = if ($hasWeb -or $hasPhosphor -or $hasWebsiteController -or $hasWebsiteConfig) {
+    $autoSubject = if ($hasWeb -or $hasPhosphor -or $hasWebsiteController -or $hasWebsiteConfig) {
         if ($hasProviderCredit) {
             'feat(web): agregar crédito del proveedor en el pie'
         } elseif ($hasPhosphor -and ($hasTemplates -or $hasLayoutShell)) {
@@ -72,23 +72,27 @@ function Get-AutoCommitMessage([string[]]$Files) {
         'chore: actualizar archivos del proyecto'
     }
 
-    $groups = @()
-    if ($hasTemplates) { $groups += 'plantillas web' }
-    if ($hasLayoutShell) { $groups += 'layouts web' }
-    if ($hasPhosphor) { $groups += 'iconos Phosphor' }
-    if ($hasProviderCredit) { $groups += 'pie de página' }
-    if ($hasHeadAssets) { $groups += 'assets/responsive' }
-    if ($hasWebsiteController -or $hasWebsiteConfig -or $hasWebsiteSettings) { $groups += 'configuración web' }
-    if ($hasMigrations) { $groups += 'migraciones' }
-    if ($hasTests) { $groups += 'pruebas' }
-    if ($hasDocs) { $groups += 'documentación' }
+    $subject = if (-not [string]::IsNullOrWhiteSpace($CustomMessage)) {
+        $CustomMessage.Trim()
+    } else {
+        $autoSubject
+    }
+
+    $descriptions = @()
+    if ($hasTemplates) { $descriptions += '- Se actualizan las plantillas de la página web.' }
+    if ($hasLayoutShell) { $descriptions += '- Se ajustan los layouts combinables y su comportamiento responsive.' }
+    if ($hasPhosphor) { $descriptions += '- Se agregan iconos Phosphor (duotone) y se reemplazan los de Font Awesome.' }
+    if ($hasProviderCredit) { $descriptions += '- Se agrega el crédito del proveedor en el pie de página.' }
+    if ($hasHeadAssets) { $descriptions += '- Se ajustan assets y el comportamiento responsive.' }
+    if ($hasWebsiteController -or $hasWebsiteConfig -or $hasWebsiteSettings) { $descriptions += '- Se actualiza la configuración/branding de la página web.' }
+    if ($hasMigrations) { $descriptions += '- Se agregan o actualizan migraciones de base de datos.' }
+    if ($hasTests) { $descriptions += '- Se actualizan las pruebas.' }
+    if ($hasDocs) { $descriptions += '- Se actualiza la documentación.' }
+    if ($hasScripts) { $descriptions += '- Se actualiza la automatización de commits.' }
+    if ($descriptions.Count -eq 0) { $descriptions += '- Se actualizan los archivos indicados.' }
 
     $detail = ($fileList | Select-Object -First 12 | ForEach-Object { "- $_" }) -join [Environment]::NewLine
-    $summary = if ($groups.Count -gt 0) {
-        'Cambios: ' + ($groups -join ', ') + [Environment]::NewLine + [Environment]::NewLine
-    } else {
-        ''
-    }
+    $summary = 'Descripción de cambios:' + [Environment]::NewLine + ($descriptions -join [Environment]::NewLine) + [Environment]::NewLine + [Environment]::NewLine
 
     return $subject + [Environment]::NewLine + [Environment]::NewLine + $summary + 'Archivos:' + [Environment]::NewLine + $detail
 }
@@ -183,7 +187,7 @@ try {
 
     if ($DryRun) {
         Write-Host 'Mensaje de commit previsto:' -ForegroundColor Cyan
-        Write-Host (Get-AutoCommitMessage $normalizedPaths)
+        Write-Host (Get-AutoCommitMessage $normalizedPaths $Message)
         Write-Host 'Simulación completada. No se modificó el índice ni se creó commit.' -ForegroundColor Yellow
         return
     }
@@ -205,11 +209,7 @@ try {
     Write-Host 'Archivos preparados:' -ForegroundColor Cyan
     $stagedFiles | ForEach-Object { Write-Host "  - $_" }
 
-    $finalMessage = if ([string]::IsNullOrWhiteSpace($Message)) {
-        Get-AutoCommitMessage $stagedFiles
-    } else {
-        $Message.Trim()
-    }
+    $finalMessage = Get-AutoCommitMessage $stagedFiles $Message
 
     Write-Host 'Mensaje de commit:' -ForegroundColor Cyan
     Write-Host $finalMessage

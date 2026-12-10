@@ -25,6 +25,7 @@
 - Para contexto de callers/callees/procesos: `node .gitnexus/run.cjs context <simbolo> --repo facturafacil`.
 - Para flujos de ejecucion: `node .gitnexus/run.cjs query "concepto" --repo facturafacil`.
 - **Antes de commitear**: `node .gitnexus/run.cjs detect-changes --repo facturafacil`; no commitear sin revisar el alcance.
+- **Descripción obligatoria en commits**: todo commit debe llevar asunto y una **descripción de los cambios** (no basta el asunto). `commit_auto.bat` añade automáticamente `Descripción de cambios:` + `Archivos:`; si se usa `-Message`, se toma como encabezado y se adjunta la descripción generada.
 - Si GitNexus no esta disponible o el indice no carga, avisarlo explicitamente y usar busqueda manual; nunca fingir que se uso.
 - Si `impact` devuelve riesgo HIGH/CRITICAL, advertirlo antes de editar y extremar pruebas/backup.
 - No editar archivos generados de `.gitnexus/` ni usar `find-and-replace` para renombrar simbolos.
@@ -45,7 +46,7 @@
 - `php artisan products:fetch-images` — descarga imágenes reales de **Wikimedia Commons** según la descripción (`App\Services\WikimediaImageFetcher`). Opciones: `--company=`, `--force`, `--limit=`, `--offset=`, `--sleep=`. Sin `--force` solo procesa productos sin imagen o con tarjeta generada (720×540) → idempotente y reanudable. Wikimedia limita ráfagas: el fetcher reintenta y conviene bajar `--sleep`/repetir pasadas; el proceso puede tardar (cada descarga ~2 s).
 - `php artisan categories:fetch-images` — igual para las categorías (según nombre).
 - `php artisan cache:clear && php artisan view:clear && php artisan route:clear` — full cache flush (do this after any route/view change)
-- `commit_auto.bat -Paths "archivo1","archivo2"` — commit seguro solo de las rutas indicadas; genera automáticamente el mensaje según los archivos, bloquea `.env`, `storage`, `vendor`, `node_modules`, `public/build`, `.gitnexus` y rutas ignoradas; ejecuta `git diff --check`, `php -l` y `detect-changes` de GitNexus; hace **push automático** a la rama actual. Opciones: `-Message "mensaje"` para sobrescribir el mensaje, `-DryRun` para simular y `-SkipGitNexus` solo tras revisar el alcance; `-NoPush` para no publicar.
+- `commit_auto.bat -Paths "archivo1","archivo2"` — commit seguro solo de las rutas indicadas; genera automáticamente el asunto y la descripción de cambios según los archivos, bloquea `.env`, `storage`, `vendor`, `node_modules`, `public/build`, `.gitnexus` y rutas ignoradas; ejecuta `git diff --check`, `php -l` y `detect-changes` de GitNexus; hace **push automático** a la rama actual. Opciones: `-Message "encabezado"` para fijar el encabezado (se añade la descripción generada), `-DryRun` para simular y `-SkipGitNexus` solo tras revisar el alcance; `-NoPush` para no publicar.
 - `php -l path/to/file.php` — PHP syntax check (no linter configured)
 - `npm run test:e2e` — pruebas E2E con Playwright/Chromium; levanta `php artisan serve` en `127.0.0.1:8001` y usa `playwright.config.js`
 - `php artisan db:seed --class=E2ETestSeeder` — crea/restablece usuarios `e2e.a@example.com` y `e2e.b@example.com`, piso `E2E` y mesa `E2E Mesa` para las pruebas E2E; solo local/testing
