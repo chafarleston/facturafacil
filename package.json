@@ -5,10 +5,7 @@
     "scripts": {
         "build": "vite build",
         "dev": "vite",
-        "test:e2e": "playwright test",
-        "cr:install": "npm --prefix facturaelectronica-cr install",
-        "cr:start": "npm --prefix facturaelectronica-cr start",
-        "cr:test": "npm --prefix facturaelectronica-cr test"
+        "test:e2e": "playwright test"
     },
     "devDependencies": {
         "@playwright/test": "^1.65.2",

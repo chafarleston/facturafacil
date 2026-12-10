@@ -29,6 +29,7 @@
 - Si `impact` devuelve riesgo HIGH/CRITICAL, advertirlo antes de editar y extremar pruebas/backup.
 - No editar archivos generados de `.gitnexus/` ni usar `find-and-replace` para renombrar simbolos.
 - **Pendientes de pedidos perdidos**: la hoja de ruta y pruebas queda en `PENDIENTES_PEDIDOS_PERDIDOS.md`; revisarla antes de retomar el tema.
+- **Pendientes de facturación CR/SUNAT**: el diseño para elegir backend (SUNAT Perú / Costa Rica) queda en `PENDIENTES_FACTURACION_CR_SUNAT.md`; revisarlo antes de retomar (cambio delicado, con GitNexus/impact y feature flag).
 
 ## Commands
 - `php artisan serve` — dev server
