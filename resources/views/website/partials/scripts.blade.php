@@ -84,4 +84,22 @@ if (window.bootstrap) {
         });
     });
 }
+
+// Carga el mapa de Google solo al hacer clic para evitar peticiones externas en la carga inicial.
+(function () {
+    document.querySelectorAll('.js-load-map').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var wrap = btn.closest('[data-map-embed]');
+            if (!wrap) return;
+            var iframe = document.createElement('iframe');
+            iframe.src = wrap.getAttribute('data-map-embed');
+            iframe.loading = 'lazy';
+            iframe.referrerPolicy = 'no-referrer-when-downgrade';
+            iframe.title = 'Ubicación';
+            iframe.style.cssText = 'width:100%;height:100%;min-height:320px;border:0;';
+            wrap.innerHTML = '';
+            wrap.appendChild(iframe);
+        });
+    });
+})();
 });

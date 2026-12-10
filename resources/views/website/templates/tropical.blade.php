@@ -268,7 +268,7 @@
             <div class="col-lg-7 reveal">
                 <div class="map-wrap h-100">
                     @if($web['address'])
-                        <iframe src="https://www.google.com/maps?q={{ urlencode($web['address']) }}&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Ubicación"></iframe>
+                        @include('website.partials.contact-map')
                     @else
                         <div class="d-flex align-items-center justify-content-center h-100" style="background:#f2f6f4; color:#9fb3ad;"><div class="text-center"><i class="ph-duotone ph-map-pin-line fa-3x mb-2 d-block"></i><span>Configura tu dirección</span></div></div>
                     @endif
