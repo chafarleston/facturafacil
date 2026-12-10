@@ -327,7 +327,7 @@
         </div>
         <hr class="border-secondary opacity-25 my-4">
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 small">
-            <span>&copy; {{ date('Y') }} {{ $brandName }}. Todos los derechos reservados.</span>
+            <span>&copy; {{ date('Y') }} {{ $brandName }}. Todos los derechos reservados.@include('website.partials.provider-credit')</span>
             <a href="{{ route('login') }}"><i class="ph-duotone ph-lock me-1"></i> Acceso al sistema</a>
         </div>
     </div>

@@ -301,7 +301,7 @@
 <footer class="py-4">
     <div class="container">
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 small">
-            <span>&copy; {{ date('Y') }} {{ $brandName }}. {{ $web['footer_text'] }}</span>
+            <span>&copy; {{ date('Y') }} {{ $brandName }}. {{ $web['footer_text'] }}@include('website.partials.provider-credit')</span>
             <div class="d-flex gap-3">
                 @if($web['facebook'])<a href="{{ $web['facebook'] }}" target="_blank" rel="noopener">Facebook</a>@endif
                 @if($web['instagram'])<a href="{{ $web['instagram'] }}" target="_blank" rel="noopener">Instagram</a>@endif
