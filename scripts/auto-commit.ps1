@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [string]$Message = '',
 
@@ -28,8 +28,35 @@ function Get-AutoCommitMessage([string[]]$Files) {
     $hasTests = @($fileList | Where-Object { $_ -match '^tests/' }).Count -gt 0
     $hasMigrations = @($fileList | Where-Object { $_ -match '^database/migrations/' }).Count -gt 0
     $hasApp = @($fileList | Where-Object { $_ -match '^(app/|resources/|routes/|config/|database/seeders/)' }).Count -gt 0
+    $hasWeb = @($fileList | Where-Object { $_ -match '^resources/views/website/' }).Count -gt 0
+    $hasTemplates = @($fileList | Where-Object { $_ -match '^resources/views/website/templates/' }).Count -gt 0
+    $hasLayoutShell = @($fileList | Where-Object { $_ -match 'layout-shell' }).Count -gt 0
+    $hasPhosphor = @($fileList | Where-Object { $_ -match '^public/phosphor/' }).Count -gt 0
+    $hasProviderCredit = @($fileList | Where-Object { $_ -match 'provider-credit' }).Count -gt 0
+    $hasHeadAssets = @($fileList | Where-Object { $_ -match 'head-assets' }).Count -gt 0
+    $hasWebsiteSettings = @($fileList | Where-Object { $_ -match '^resources/views/website/settings\.blade\.php$' }).Count -gt 0
+    $hasWebsiteController = @($fileList | Where-Object { $_ -match '^app/Http/Controllers/WebsiteController\.php$' }).Count -gt 0
+    $hasWebsiteConfig = @($fileList | Where-Object { $_ -match '^(app/Services/WebBrandingService\.php|config/services\.php)$' }).Count -gt 0
 
-    $subject = if ($hasDocs -and $hasScripts -and -not $hasApp -and -not $hasTests -and -not $hasMigrations) {
+    $subject = if ($hasWeb -or $hasPhosphor -or $hasWebsiteController -or $hasWebsiteConfig) {
+        if ($hasProviderCredit) {
+            'feat(web): agregar crédito del proveedor en el pie'
+        } elseif ($hasPhosphor -and ($hasTemplates -or $hasLayoutShell)) {
+            'feat(web): layouts combinables e iconos Phosphor'
+        } elseif ($hasPhosphor) {
+            'feat(web): agregar iconos Phosphor (duotone)'
+        } elseif ($hasLayoutShell) {
+            'fix(web): ajustar layout y responsive'
+        } elseif ($hasHeadAssets) {
+            'fix(web): ajustar responsive y assets'
+        } elseif ($hasWebsiteController -or $hasWebsiteConfig -or $hasWebsiteSettings) {
+            'feat(web): actualizar configuración de la página web'
+        } elseif ($hasTemplates) {
+            'feat(web): actualizar plantillas de la página web'
+        } else {
+            'feat(web): actualizar página web'
+        }
+    } elseif ($hasDocs -and $hasScripts -and -not $hasApp -and -not $hasTests -and -not $hasMigrations) {
         'docs: actualizar documentación y automatización'
     } elseif ($hasDocs -and -not $hasApp -and -not $hasTests -and -not $hasMigrations) {
         'docs: actualizar documentación'
@@ -37,15 +64,33 @@ function Get-AutoCommitMessage([string[]]$Files) {
         'test: actualizar pruebas'
     } elseif ($hasMigrations -and -not $hasApp) {
         'feat(db): agregar o actualizar migraciones'
+    } elseif ($hasScripts -and -not $hasApp -and -not $hasTests -and -not $hasMigrations) {
+        'chore: actualizar automatización de commits'
     } elseif ($hasApp) {
         'feat: actualizar módulos del sistema'
     } else {
         'chore: actualizar archivos del proyecto'
     }
 
-    $detail = ($fileList | Select-Object -First 12 | ForEach-Object { "- $_" }) -join [Environment]::NewLine
+    $groups = @()
+    if ($hasTemplates) { $groups += 'plantillas web' }
+    if ($hasLayoutShell) { $groups += 'layouts web' }
+    if ($hasPhosphor) { $groups += 'iconos Phosphor' }
+    if ($hasProviderCredit) { $groups += 'pie de página' }
+    if ($hasHeadAssets) { $groups += 'assets/responsive' }
+    if ($hasWebsiteController -or $hasWebsiteConfig -or $hasWebsiteSettings) { $groups += 'configuración web' }
+    if ($hasMigrations) { $groups += 'migraciones' }
+    if ($hasTests) { $groups += 'pruebas' }
+    if ($hasDocs) { $groups += 'documentación' }
 
-    return $subject + [Environment]::NewLine + [Environment]::NewLine + 'Archivos:' + [Environment]::NewLine + $detail
+    $detail = ($fileList | Select-Object -First 12 | ForEach-Object { "- $_" }) -join [Environment]::NewLine
+    $summary = if ($groups.Count -gt 0) {
+        'Cambios: ' + ($groups -join ', ') + [Environment]::NewLine + [Environment]::NewLine
+    } else {
+        ''
+    }
+
+    return $subject + [Environment]::NewLine + [Environment]::NewLine + $summary + 'Archivos:' + [Environment]::NewLine + $detail
 }
 
 Push-Location $root
