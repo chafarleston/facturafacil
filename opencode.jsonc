@@ -1,0 +1,5 @@
+{
+  // Configuración del proyecto para opencode.
+  // Guardada antes de actualizar opencode 1.19.6 → 2.5.1.
+  "$schema": "https://opencode.ai/config.json"
+}
