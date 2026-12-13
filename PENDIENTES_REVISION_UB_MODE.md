@@ -208,7 +208,7 @@ No existen pruebas para:
 - [ ] Documentar que las boletas no llevan `AddressTypeCode` en el Resumen Diario y que la sucursal se identifica por la serie.
 - [ ] Confirmar que el certificado y las credenciales beta del entorno local no se confundan con producción (`soap_type_id = '01'` vs `'02'`).
 - [x] **Guías de remisión:** UBL 2022, `Direction.setCodLocal()`/`setRuc()` del punto de partida, regla 3617 (`fecEntregaBienes`) y separación público/privado (3354). XML firmado verificado.
-- [x] Envío de prueba aceptado por el servicio **Nubefact** (SUNAT no tiene beta de GRE): ticket `test-d19b7e6f-3460-478b-bb67-a4bd7ea031ef`, `codRespuesta 0`, CDR generado.
+- [x] Envío de prueba aceptado por el servicio **Nubefact** (SUNAT no tiene beta de GRE) con el certificado demo RUC `20000000001` (`LLAMA-PE-CERTIFICADO-DEMO-20000000001.pfx`): ticket `test-1772a862-6c8b-481f-abab-a31110ad3bf3`, `codRespuesta 0`, CDR generado.
 - [ ] Probar con las credenciales GRE reales del cliente en producción (RUC/certificado reales) y revisar el CDR; no dejar `GRE_*` de pruebas en producción.
 - [ ] Evaluar un campo explícito "fecha de entrega al transportista" en el formulario: hoy se usa `fecha_traslado` o emisión +1 día.
 
