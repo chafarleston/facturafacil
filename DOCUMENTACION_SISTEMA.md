@@ -2847,8 +2847,8 @@ Exportación:
 | `php artisan customers:sync-sunat-status` | Sincroniza el estado SUNAT de clientes con el padrón |
 | `php artisan sunat:check-summaries` | Consulta estado de resúmenes diarios pendientes |
 | `php artisan sunat:send-daily-summary` | Agrupa y envía boletas del día en un Resumen Diario |
-| `php artisan sunat:retry-pending` | Reenvía todas las facturas/boletas pendientes |
-| `php artisan sunat:retry-pending --pending-only` | Reenvía solo PENDIENTE/ERROR (excluye RECHAZADO) y solo documentos dentro del plazo de 3 días; lo usa el ciclo diario de 10:05 |
+| `php artisan sunat:retry-pending` | Reenvía facturas/boletas PENDIENTE/ERROR (los RECHAZADO no se reintentan aquí) |
+| `php artisan sunat:retry-pending --include-rejected` | Incluye también los RECHAZADO (solo manual) y solo documentos dentro del plazo de 3 días |
 | `php artisan sunat:retry-pending --type=01` | Reenvía solo facturas pendientes |
 | `php artisan sunat:retry-pending --type=03` | Reenvía solo boletas pendientes |
 | `php artisan config:clear` | Limpia cache de configuración |
@@ -4048,7 +4048,7 @@ Tareas registradas en `routes/console.php`:
 | `0 9 * * *` | `sunat:send-daily-summary` | Resumen Diario de boletas PENDIENTES de días previos (09:00) |
 | `0 12 * * *` | `sunat:send-daily-summary` | Reintento del Resumen Diario (12:00) |
 | `0 10 * * *` | `sunat:send-daily-summary` | Red de seguridad: Resumen Diario de pendientes de días previos (10:00) |
-| `5 10 * * *` | `sunat:retry-pending --pending-only` | Reenvía facturas/notas y boletas que sigan PENDIENTE/ERROR (10:05); solo documentos dentro del plazo de 3 días y no reintenta RECHAZADO |
+| `5 10 * * *` | `sunat:retry-pending` | Reenvía facturas/notas y boletas que sigan PENDIENTE/ERROR (10:05); solo documentos dentro del plazo de 3 días; los RECHAZADO no se reintentan aquí |
 | `5 9 * * *` / `20 9 * * *` | `sunat:check-summaries` | Consultar estado de tickets tras el envío matutino |
 | `5 12 * * *` / `20 12 * * *` | `sunat:check-summaries` | Consultar estado de tickets tras el reintento |
 | `6 12 * * *` | `sunat:verify-unresolved` | Si quedan boletas PENDIENTES de días previos → **alerta** |
@@ -4083,7 +4083,7 @@ Ejecutar con `php artisan schedule:work` (o el `scheduler.vbs`).
 **Facturas (01)** — envío **inmediato y sincrónico** al generarse:
 - En `PosController::store`, `RestaurantController::createInvoiceFromItems` (cobro/fusión cabecera) y `InvoiceController::store` (comprobante manual) se llama a `GreenterService::sendInvoice` en el mismo request.
 - **Reserva de estado**: antes del SOAP se marca `ENVIADO` (transitorio); éxito → `ACEPTADO`, rechazo SUNAT → `RECHAZADO`, excepción → vuelve a `PENDIENTE` con el error. `default_socket_timeout` ≈ 12 s para que SUNAT caída no congele la venta.
-- Si no se envió, queda `PENDIENTE`. El ciclo automático diario (**10:00** Resumen Diario y **10:05** `sunat:retry-pending --pending-only`) la reenvía cuando haya conexión; para los `RECHAZADO` el reintento sigue siendo manual (botón en Comprobantes / `sunat:retry-pending`).
+- Si no se envió, queda `PENDIENTE`. El ciclo automático diario (**10:00** Resumen Diario y **10:05** `sunat:retry-pending`) la reenvía cuando haya conexión; los `RECHAZADO` **no entran** al reintento automático ni al masivo: se reenvían individualmente desde el comprobante (manual).
 - **Plazo SUNAT de 3 días**: `Invoice::DIAS_PLAZO_ENVIO = 3` contando la fecha de emisión (día 1 = emisión). El Resumen Diario, `sunat:retry-pending` y el reintento masivo del panel solo toman documentos dentro del plazo (`scopeDentroDelPlazoEnvio`); fuera del plazo `sendInvoice`/`sendBoletaToSummary` responden `FUERA_DE_PLAZO` y el documento queda `PENDIENTE` para revisión.
 - **Sin internet** la venta no se pierde: la factura se crea, numera e imprime igual; el envío falla y queda `PENDIENTE` hasta el siguiente ciclo automático (o reintento manual). No se marca como rechazada.
 - La ventana de resultado del POS (`pos.success`) muestra "Factura enviada ✅" o "NO enviada ❌ (error) — reenvíela desde Comprobantes".

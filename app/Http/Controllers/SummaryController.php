@@ -110,8 +110,13 @@ class SummaryController extends Controller
     {
         $this->authorize('permission', 'send_sunat');
 
-        $base = \App\Models\Invoice::whereIn('sunat_estado', ['PENDIENTE', 'ERROR', 'RECHAZADO'])
+        $base = \App\Models\Invoice::whereIn('sunat_estado', ['PENDIENTE', 'ERROR'])
             ->whereIn('tipo_documento', ['01', '03', '07', '08']);
+
+        // Los RECHAZADO no entran al reintento masivo (se reenvían individualmente desde el comprobante).
+        $rechazados = \App\Models\Invoice::where('sunat_estado', 'RECHAZADO')
+            ->whereIn('tipo_documento', ['01', '03', '07', '08'])
+            ->count();
 
         // SUNAT: solo 3 días calendario desde la fecha de emisión (incluida).
         $omitidos = (clone $base)
@@ -123,7 +128,8 @@ class SummaryController extends Controller
         if ($invoices->isEmpty()) {
             return redirect()->route('sunat-summaries.index')
                 ->with('info', 'No hay documentos pendientes dentro del plazo de 3 días'
-                    . ($omitidos > 0 ? " ({$omitidos} fuera del plazo)" : ''));
+                    . ($omitidos > 0 ? " ({$omitidos} fuera del plazo)" : '')
+                    . ($rechazados > 0 ? " | {$rechazados} rechazado(s) se reenvían desde el comprobante" : ''));
         }
 
         $sent = 0;
@@ -150,6 +156,9 @@ class SummaryController extends Controller
         $msg = "{$sent} enviado(s), {$errors} con error(es)";
         if ($omitidos > 0) {
             $msg .= " | {$omitidos} omitido(s) por estar fuera del plazo de 3 días";
+        }
+        if ($rechazados > 0) {
+            $msg .= " | {$rechazados} rechazado(s) no se reintentan aquí: reenvíelos desde el comprobante";
         }
         if (!empty($messages)) {
             $msg .= ' | ' . implode(' | ', array_slice($messages, 0, 3));

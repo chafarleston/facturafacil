@@ -11,17 +11,18 @@ class RetryPendingInvoices extends Command
 {
     protected $signature = 'sunat:retry-pending
         {--type=all : Tipo de documento (01=factura, 03=boleta, all=todos)}
-        {--pending-only : Reintentar solo PENDIENTE/ERROR (excluye RECHAZADO)}';
+        {--include-rejected : Incluir también los RECHAZADO (solo manual)}';
     protected $description = 'Reenvía facturas/boletas pendientes a SUNAT';
 
     public function handle()
     {
         $type = $this->option('type');
 
-        // El ciclo automático usa --pending-only para no reintentar rechazados a diario.
-        $estados = $this->option('pending-only')
-            ? ['PENDIENTE', 'ERROR']
-            : ['PENDIENTE', 'ERROR', 'RECHAZADO'];
+        // Por defecto no se reintentan los RECHAZADO por SUNAT (error de datos/config).
+        $estados = ['PENDIENTE', 'ERROR'];
+        if ($this->option('include-rejected')) {
+            $estados[] = 'RECHAZADO';
+        }
 
         $query = Invoice::whereIn('sunat_estado', $estados)
             ->whereIn('tipo_documento', ['01', '03', '07', '08']);
