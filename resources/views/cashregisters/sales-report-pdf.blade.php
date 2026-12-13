@@ -29,6 +29,10 @@
         <div>RUC: {{ $company->ruc }}</div>
         <div class="titulo">REPORTE DE VENTAS</div>
         <div>Del {{ \Carbon\Carbon::parse($inicio)->format('d/m/Y') }} al {{ \Carbon\Carbon::parse($fin)->format('d/m/Y') }}</div>
+        <div>
+            Filtros: Tipo: {{ $tipoDocumento ?: 'Todos' }} | Pago: {{ $metodoPago ?: 'Todos' }}
+            @if($cashregister) | Caja #{{ $cashregister->id }} @endif
+        </div>
         <div>Generado: {{ now()->format('d/m/Y H:i') }}</div>
     </div>
 

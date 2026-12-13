@@ -564,6 +564,9 @@ class CashRegisterController extends Controller
         $request->validate([
             'fecha_inicio' => 'nullable|date',
             'fecha_fin' => 'nullable|date',
+            'tipo_documento' => 'nullable|in:01,03,NV',
+            'metodo_pago' => 'nullable|in:EFECTIVO,TARJETA,YAPE,PLIN,TRANSFERENCIA',
+            'cashregister_id' => 'nullable|integer',
         ]);
 
         $inicio = $request->filled('fecha_inicio') ? $request->fecha_inicio : now()->startOfMonth()->toDateString();
@@ -575,19 +578,57 @@ class CashRegisterController extends Controller
 
         $company = \App\Models\Company::getMainCompany();
 
-        $invoices = Invoice::with('customer')
+        $tipoSeleccionado = $request->get('tipo_documento');
+        $tipos = in_array($tipoSeleccionado, ['01', '03', 'NV'], true) ? [$tipoSeleccionado] : ['01', '03', 'NV'];
+
+        $metodoSeleccionado = strtoupper((string) $request->get('metodo_pago'));
+        $metodosValidos = ['EFECTIVO', 'TARJETA', 'YAPE', 'PLIN', 'TRANSFERENCIA'];
+        if (!in_array($metodoSeleccionado, $metodosValidos, true)) {
+            $metodoSeleccionado = '';
+        }
+
+        $cashregister = null;
+        if ($request->filled('cashregister_id')) {
+            $cashregister = CashRegister::where('company_id', $company->id)->find($request->cashregister_id);
+        }
+
+        $query = Invoice::with('customer')
             ->where('company_id', $company->id)
-            ->whereBetween('fecha_emision', [$inicio, $fin])
-            ->whereIn('tipo_documento', ['01', '03', 'NV'])
+            ->whereIn('tipo_documento', $tipos)
             ->where(function ($query) {
                 $query->whereNull('sunat_estado')->orWhere('sunat_estado', '!=', 'ANULADO');
             })
             ->where(function ($query) {
                 $query->where('exclude_from_totals', false)->orWhereNull('exclude_from_totals');
-            })
-            ->orderBy('fecha_emision')
-            ->orderBy('id')
-            ->get();
+            });
+
+        if ($cashregister) {
+            // Misma ventana que usa el cierre de caja: apertura a cierre (o ahora si sigue abierta).
+            $apertura = $cashregister->fecha_apertura instanceof \Carbon\Carbon
+                ? $cashregister->fecha_apertura
+                : \Carbon\Carbon::parse($cashregister->fecha_apertura);
+            $cierre = $cashregister->fecha_cierre
+                ? ($cashregister->fecha_cierre instanceof \Carbon\Carbon
+                    ? $cashregister->fecha_cierre
+                    : \Carbon\Carbon::parse($cashregister->fecha_cierre))
+                : now();
+
+            $inicio = $apertura->toDateString();
+            $fin = $cierre->toDateString();
+
+            $query->whereRaw("CONCAT(fecha_emision, ' ', COALESCE(hora_emision, '00:00:00')) BETWEEN ? AND ?", [
+                $apertura->format('Y-m-d H:i:s'),
+                $cierre->format('Y-m-d H:i:s'),
+            ]);
+        } else {
+            $query->whereBetween('fecha_emision', [$inicio, $fin]);
+        }
+
+        if ($metodoSeleccionado !== '') {
+            $query->where('metodo_pago', 'like', '%' . $metodoSeleccionado . '%');
+        }
+
+        $invoices = $query->orderBy('fecha_emision')->orderBy('id')->get();
 
         $porTipo = $invoices->groupBy('tipo_documento')->map(function ($group, $tipo) {
             return [
@@ -617,6 +658,14 @@ class CashRegisterController extends Controller
             'porTipo' => $porTipo,
             'porPago' => $porPago,
             'company' => $company,
+            'tipoDocumento' => $tipoSeleccionado ?: '',
+            'metodoPago' => $metodoSeleccionado,
+            'cashregister' => $cashregister,
+            'cajas' => CashRegister::where('company_id', $company->id)
+                ->with('user:id,name')
+                ->orderByDesc('fecha_apertura')
+                ->limit(100)
+                ->get(),
         ];
     }
 
@@ -629,6 +678,13 @@ class CashRegisterController extends Controller
         $sheet->setCellValue('A1', 'REPORTE DE VENTAS');
         $sheet->setCellValue('A2', 'Del ' . $data['inicio'] . ' al ' . $data['fin']);
         $sheet->setCellValue('A3', $data['company']->nombre_comercial ?? $data['company']->razon_social);
+
+        $filtros = 'Filtros: Tipo: ' . ($data['tipoDocumento'] ?: 'Todos')
+            . ' | Pago: ' . ($data['metodoPago'] ?: 'Todos');
+        if ($data['cashregister']) {
+            $filtros .= ' | Caja #' . $data['cashregister']->id;
+        }
+        $sheet->setCellValue('A4', $filtros);
 
         $rows = [[
             'Fecha', 'Hora', 'Tipo', 'Serie', 'Número', 'Cliente', 'Documento',

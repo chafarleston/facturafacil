@@ -3,6 +3,15 @@
 @section('page_title', 'Reporte de Ventas')
 
 @section('content')
+@php
+    $filtrosUrl = array_filter([
+        'fecha_inicio' => $inicio,
+        'fecha_fin' => $fin,
+        'tipo_documento' => $tipoDocumento,
+        'metodo_pago' => $metodoPago,
+        'cashregister_id' => $cashregister->id ?? null,
+    ]);
+@endphp
 <div class="card card-primary">
     <div class="card-header">
         <h3 class="card-title"><i class="fas fa-filter"></i> Filtros</h3>
@@ -13,21 +22,59 @@
                 <div class="col-md-3">
                     <div class="form-group mb-md-0">
                         <label>Fecha de inicio</label>
-                        <input type="date" name="fecha_inicio" value="{{ $inicio }}" class="form-control" required>
+                        <input type="date" name="fecha_inicio" value="{{ $inicio }}" class="form-control">
                     </div>
                 </div>
                 <div class="col-md-3">
                     <div class="form-group mb-md-0">
                         <label>Fecha final</label>
-                        <input type="date" name="fecha_fin" value="{{ $fin }}" class="form-control" required>
+                        <input type="date" name="fecha_fin" value="{{ $fin }}" class="form-control">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group mb-md-0">
+                        <label>Tipo de documento</label>
+                        <select name="tipo_documento" class="form-control">
+                            <option value="">Todos</option>
+                            <option value="01" {{ $tipoDocumento === '01' ? 'selected' : '' }}>Factura</option>
+                            <option value="03" {{ $tipoDocumento === '03' ? 'selected' : '' }}>Boleta</option>
+                            <option value="NV" {{ $tipoDocumento === 'NV' ? 'selected' : '' }}>Nota de Venta</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group mb-md-0">
+                        <label>Método de pago</label>
+                        <select name="metodo_pago" class="form-control">
+                            <option value="">Todos</option>
+                            @foreach(['EFECTIVO', 'TARJETA', 'YAPE', 'PLIN', 'TRANSFERENCIA'] as $metodo)
+                            <option value="{{ $metodo }}" {{ $metodoPago === $metodo ? 'selected' : '' }}>{{ $metodo }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="row mt-2">
+                <div class="col-md-6">
+                    <div class="form-group mb-md-0">
+                        <label>Caja</label>
+                        <select name="cashregister_id" class="form-control">
+                            <option value="">Todas las cajas</option>
+                            @foreach($cajas as $caja)
+                            <option value="{{ $caja->id }}" {{ (string) ($cashregister->id ?? '') === (string) $caja->id ? 'selected' : '' }}>
+                                #{{ $caja->id }} - {{ $caja->fecha_apertura?->format('d/m/Y H:i') }} ({{ $caja->estado }})
+                            </option>
+                            @endforeach
+                        </select>
+                        <small class="text-muted">Si eliges una caja, se usan sus fechas de apertura y cierre.</small>
                     </div>
                 </div>
                 <div class="col-md-6 d-flex align-items-end">
                     <button type="submit" class="btn btn-primary mr-2"><i class="fas fa-search"></i> Filtrar</button>
-                    <a href="{{ route('cashregisters.salesReport.pdf', ['fecha_inicio' => $inicio, 'fecha_fin' => $fin]) }}" class="btn btn-danger mr-2">
+                    <a href="{{ route('cashregisters.salesReport.pdf', $filtrosUrl) }}" class="btn btn-danger mr-2">
                         <i class="fas fa-file-pdf"></i> PDF
                     </a>
-                    <a href="{{ route('cashregisters.salesReport.excel', ['fecha_inicio' => $inicio, 'fecha_fin' => $fin]) }}" class="btn btn-success">
+                    <a href="{{ route('cashregisters.salesReport.excel', $filtrosUrl) }}" class="btn btn-success">
                         <i class="fas fa-file-excel"></i> Excel
                     </a>
                 </div>
@@ -35,6 +82,14 @@
         </div>
     </form>
 </div>
+
+@if($cashregister)
+<div class="alert alert-info">
+    <i class="fas fa-cash-register"></i> Mostrando ventas de la caja <strong>#{{ $cashregister->id }}</strong>
+    ({{ $cashregister->fecha_apertura?->format('d/m/Y H:i') }} -
+    {{ $cashregister->fecha_cierre?->format('d/m/Y H:i') ?? 'Abierta' }}).
+</div>
+@endif
 
 <div class="row">
     <div class="col-lg-3 col-6">
