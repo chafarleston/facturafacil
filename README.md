@@ -13,7 +13,7 @@ Sistema integral de facturación electrónica SUNAT (Perú) con módulo completo
 - PDF en formato A4 y Ticket 80mm con código QR (generados bajo demanda)
 - Descarga de XML firmado y CDR
 - Series configurables y editables; se crean por defecto (incluye guías `T001`, retención `R001` y percepción `P001`)
-- Código de establecimiento SUNAT configurable por empresa (`0000` domicilio fiscal; `0001+` sucursales; aplica a facturas, notas y guías)
+- Código de establecimiento SUNAT configurable por empresa (`0000` domicilio fiscal; `0001+` sucursales; aplica a facturas y notas; en boletas se usa la serie y en guías queda pendiente la plantilla 2022)
 - **Integración pro51**: modo híbrido que permite elegir entre facturación propia (Greenter) o externa (pro51) por empresa. Incluye sincronización de productos, series y cola de reintentos.
 
 ### POS (Punto de Venta)

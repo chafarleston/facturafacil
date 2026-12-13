@@ -4373,7 +4373,7 @@ Incluye:
 
 - Campo `companies.codigo_establecimiento` (4 dígitos, default `0000`), editable en Empresa (crear/editar).
 - `Company::codigoEstablecimientoSunat()` normaliza el valor (rellena con ceros) y lo usan `GreenterService`, `SummaryService` y `SpecialDocumentService` en `cbc:AddressTypeCode`.
-- Se envía en **facturas, notas de crédito/débito y guías de remisión**. **El Resumen Diario de boletas no incluye ese campo** (el esquema SUNAT no lo tiene); para sucursales, las boletas se distinguen por la **serie** (`B001`, `B002`...), que debe estar registrada por establecimiento.
+- Se envía en **facturas y notas de crédito/débito**. **No** se envía en boletas (Resumen Diario: el esquema SUNAT no lo tiene), bajas, retenciones/percepciones ni guías: las guías usan la plantilla legacy `despatch.xml.twig` y `SpecialDocumentService` no setea `Direction::setCodLocal()`. Para guías habría que migrar a la plantilla 2022 (`setVersion('2022')`), setear `Direction.codLocal`/`Ruc` del punto de partida y probar en beta. Para sucursales, las boletas se distinguen por la **serie** (`B001`, `B002`...), registrada por establecimiento.
 - `0000` = domicilio fiscal. Cualquier otro código debe corresponder a un establecimiento registrado en SUNAT; de lo contrario el comprobante puede ser rechazado.
 - Prueba real en beta: factura `F001-2` aceptada con `<cbc:AddressTypeCode>0001</cbc:AddressTypeCode>`; boleta por resumen aceptada (sin ese campo). Los comprobantes de prueba se eliminaron.
 

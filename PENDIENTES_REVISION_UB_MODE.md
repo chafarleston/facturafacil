@@ -207,6 +207,7 @@ No existen pruebas para:
 - [ ] Validar en SUNAT beta cada código de sucursal antes de producción; un código no registrado puede rechazar el comprobante.
 - [ ] Documentar que las boletas no llevan `AddressTypeCode` en el Resumen Diario y que la sucursal se identifica por la serie.
 - [ ] Confirmar que el certificado y las credenciales beta del entorno local no se confundan con producción (`soap_type_id = '01'` vs `'02'`).
+- [ ] **Guías de remisión:** hoy usan la plantilla legacy `despatch.xml.twig`, que no incluye `AddressTypeCode`; `SpecialDocumentService::sendDespatch` tampoco setea `Direction::setCodLocal()`/`setRuc()`. Para enviar el código del punto de partida hay que migrar a la plantilla 2022 (`setVersion('2022')`), setear ambos campos y probar la guía en SUNAT beta antes de producción.
 
 ### SUNAT beta (entorno local)
 
