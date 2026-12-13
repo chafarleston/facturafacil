@@ -1,0 +1,183 @@
+@extends('layouts.admin')
+@section('title', 'Reporte de Ventas')
+@section('page_title', 'Reporte de Ventas')
+
+@section('content')
+<div class="card card-primary">
+    <div class="card-header">
+        <h3 class="card-title"><i class="fas fa-filter"></i> Filtros</h3>
+    </div>
+    <form method="GET" action="{{ route('cashregisters.salesReport') }}">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-group mb-md-0">
+                        <label>Fecha de inicio</label>
+                        <input type="date" name="fecha_inicio" value="{{ $inicio }}" class="form-control" required>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group mb-md-0">
+                        <label>Fecha final</label>
+                        <input type="date" name="fecha_fin" value="{{ $fin }}" class="form-control" required>
+                    </div>
+                </div>
+                <div class="col-md-6 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary mr-2"><i class="fas fa-search"></i> Filtrar</button>
+                    <a href="{{ route('cashregisters.salesReport.pdf', ['fecha_inicio' => $inicio, 'fecha_fin' => $fin]) }}" class="btn btn-danger mr-2">
+                        <i class="fas fa-file-pdf"></i> PDF
+                    </a>
+                    <a href="{{ route('cashregisters.salesReport.excel', ['fecha_inicio' => $inicio, 'fecha_fin' => $fin]) }}" class="btn btn-success">
+                        <i class="fas fa-file-excel"></i> Excel
+                    </a>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="row">
+    <div class="col-lg-3 col-6">
+        <div class="small-box bg-info">
+            <div class="inner">
+                <h3>S/ {{ number_format($totalVentas, 2) }}</h3>
+                <p>Total vendido</p>
+            </div>
+            <div class="icon"><i class="fas fa-cash-register"></i></div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-6">
+        <div class="small-box bg-success">
+            <div class="inner">
+                <h3>{{ $cantidad }}</h3>
+                <p>Comprobantes</p>
+            </div>
+            <div class="icon"><i class="fas fa-file-invoice"></i></div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-6">
+        <div class="small-box bg-warning">
+            <div class="inner">
+                <h3>S/ {{ number_format($totalGravado, 2) }}</h3>
+                <p>Gravado</p>
+            </div>
+            <div class="icon"><i class="fas fa-coins"></i></div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-6">
+        <div class="small-box bg-danger">
+            <div class="inner">
+                <h3>S/ {{ number_format($totalIgv, 2) }}</h3>
+                <p>IGV</p>
+            </div>
+            <div class="icon"><i class="fas fa-percent"></i></div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card card-outline card-info">
+            <div class="card-header"><h3 class="card-title">Por tipo de documento</h3></div>
+            <div class="card-body p-0">
+                <table class="table table-sm mb-0">
+                    <thead>
+                        <tr><th>Tipo</th><th class="text-right">Cantidad</th><th class="text-right">Total</th></tr>
+                    </thead>
+                    <tbody>
+                        @forelse($porTipo as $item)
+                        <tr>
+                            <td>{{ ['01' => 'Factura', '03' => 'Boleta', 'NV' => 'Nota de Venta'][$item['tipo']] ?? $item['tipo'] }}</td>
+                            <td class="text-right">{{ $item['cantidad'] }}</td>
+                            <td class="text-right">S/ {{ number_format($item['total'], 2) }}</td>
+                        </tr>
+                        @empty
+                        <tr><td colspan="3" class="text-center text-muted">Sin datos</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card card-outline card-success">
+            <div class="card-header"><h3 class="card-title">Por método de pago</h3></div>
+            <div class="card-body p-0">
+                <table class="table table-sm mb-0">
+                    <thead>
+                        <tr><th>Método</th><th class="text-right">Cantidad</th><th class="text-right">Total</th></tr>
+                    </thead>
+                    <tbody>
+                        @forelse($porPago as $item)
+                        <tr>
+                            <td>{{ $item['metodo'] }}</td>
+                            <td class="text-right">{{ $item['cantidad'] }}</td>
+                            <td class="text-right">S/ {{ number_format($item['total'], 2) }}</td>
+                        </tr>
+                        @empty
+                        <tr><td colspan="3" class="text-center text-muted">Sin datos</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Detalle de ventas ({{ $cantidad }})</h3>
+    </div>
+    <div class="card-body table-responsive p-0">
+        <table class="table table-sm table-hover text-nowrap mb-0">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Hora</th>
+                    <th>Tipo</th>
+                    <th>Serie / Número</th>
+                    <th>Cliente</th>
+                    <th>Documento</th>
+                    <th>Pago</th>
+                    <th class="text-right">Gravado</th>
+                    <th class="text-right">IGV</th>
+                    <th class="text-right">Total</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($invoices as $invoice)
+                <tr>
+                    <td>{{ \Carbon\Carbon::parse($invoice->fecha_emision)->format('d/m/Y') }}</td>
+                    <td>{{ $invoice->hora_emision ?: '-' }}</td>
+                    <td>{{ $invoice->document_type_name }}</td>
+                    <td>{{ $invoice->full_number }}</td>
+                    <td>{{ $invoice->customer->nombre ?? 'CLIENTES VARIOS' }}</td>
+                    <td>{{ $invoice->customer->documento_numero ?? '88888888' }}</td>
+                    <td>{{ $invoice->metodo_pago ?: 'NO ESPECIFICADO' }}</td>
+                    <td class="text-right">{{ number_format($invoice->gravado, 2) }}</td>
+                    <td class="text-right">{{ number_format($invoice->igv, 2) }}</td>
+                    <td class="text-right">{{ number_format($invoice->total, 2) }}</td>
+                    <td>
+                        <span class="badge badge-{{ in_array($invoice->sunat_estado, ['ACEPTADO']) ? 'success' : (in_array($invoice->sunat_estado, ['RECHAZADO', 'ANULADO']) ? 'danger' : 'warning') }}">
+                            {{ $invoice->sunat_estado ?: 'PENDIENTE' }}
+                        </span>
+                    </td>
+                </tr>
+                @empty
+                <tr><td colspan="11" class="text-center text-muted py-4">No hay ventas en el rango seleccionado.</td></tr>
+                @endforelse
+            </tbody>
+            <tfoot>
+                <tr class="font-weight-bold">
+                    <td colspan="7" class="text-right">TOTALES</td>
+                    <td class="text-right">{{ number_format($totalGravado, 2) }}</td>
+                    <td class="text-right">{{ number_format($totalIgv, 2) }}</td>
+                    <td class="text-right">{{ number_format($totalVentas, 2) }}</td>
+                    <td></td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+@endsection

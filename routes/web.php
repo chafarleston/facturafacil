@@ -144,6 +144,9 @@ Route::middleware(['auth', \App\Http\Middleware\RestaurantAccess::class])->group
     });
 
 // Caja: accesible por permisos (view_cashregisters / open_cashregister / close_cashregister)
+Route::get('/cashregisters/sales-report', [CashRegisterController::class, 'salesReport'])->name('cashregisters.salesReport');
+Route::get('/cashregisters/sales-report/pdf', [CashRegisterController::class, 'salesReportPdf'])->name('cashregisters.salesReport.pdf');
+Route::get('/cashregisters/sales-report/excel', [CashRegisterController::class, 'salesReportExcel'])->name('cashregisters.salesReport.excel');
 Route::resource('cashregisters', CashRegisterController::class)->only(['index', 'show']);
 Route::get('/cashregisters/{cashregister}/pdf', [CashRegisterController::class, 'pdf'])->name('cashregisters.pdf');
 Route::get('/cashregisters/{cashregister}/ticket', [CashRegisterController::class, 'ticketPdf'])->name('cashregisters.ticket');

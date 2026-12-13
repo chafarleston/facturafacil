@@ -265,6 +265,9 @@ $__kdsActive = \App\Models\Company::orderMode() === 'kds';
                 <li class="nav-item">
                   <a href="{{ route('cashregisters.index') }}" class="nav-link"><i class="far fa-circle nav-icon"></i><p>Caja</p></a>
                 </li>
+                <li class="nav-item">
+                  <a href="{{ route('cashregisters.salesReport') }}" class="nav-link {{ request()->routeIs('cashregisters.salesReport*') ? 'active' : '' }}"><i class="far fa-circle nav-icon"></i><p>Reporte de Ventas</p></a>
+                </li>
                 @can('permission', 'manage_cash_movements')
                 <li class="nav-item">
                   <a href="{{ route('cash-movements.index') }}" class="nav-link"><i class="far fa-circle nav-icon"></i><p>Ingresos y Gastos</p></a>

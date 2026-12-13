@@ -515,6 +515,168 @@ class CashRegisterController extends Controller
             ->header('Content-Disposition', 'attachment; filename="' . $filename . '"');
     }
 
+    public function salesReport(Request $request)
+    {
+        $this->authorize('permission', 'view_cashregisters');
+        $data = $this->buildSalesReport($request);
+
+        return view('cashregisters.sales-report', $data);
+    }
+
+    public function salesReportPdf(Request $request)
+    {
+        $this->authorize('permission', 'view_cashregisters');
+        $data = $this->buildSalesReport($request);
+
+        $pdf = new \Mpdf\Mpdf([
+            'mode' => 'utf-8',
+            'format' => 'A4-L',
+            'margin_top' => 10,
+            'margin_bottom' => 15,
+        ]);
+
+        $pdf->WriteHTML(view('cashregisters.sales-report-pdf', $data)->render());
+
+        $filename = 'reporte-ventas-' . $data['inicio'] . '_a_' . $data['fin'] . '.pdf';
+
+        return response($pdf->Output($filename, 'S'), 200)
+            ->header('Content-Type', 'application/pdf')
+            ->header('Content-Disposition', 'attachment; filename="' . $filename . '"');
+    }
+
+    public function salesReportExcel(Request $request)
+    {
+        $this->authorize('permission', 'view_cashregisters');
+        $data = $this->buildSalesReport($request);
+
+        $spreadsheet = $this->buildSalesReportSpreadsheet($data);
+        $writer = \PhpOffice\PhpSpreadsheet\IOFactory::createWriter($spreadsheet, 'Xlsx');
+        $temp = tempnam(sys_get_temp_dir(), 'ventas');
+        $writer->save($temp);
+
+        $filename = 'reporte-ventas-' . $data['inicio'] . '_a_' . $data['fin'] . '.xlsx';
+
+        return response()->download($temp, $filename)->deleteFileAfterSend(true);
+    }
+
+    private function buildSalesReport(Request $request): array
+    {
+        $request->validate([
+            'fecha_inicio' => 'nullable|date',
+            'fecha_fin' => 'nullable|date',
+        ]);
+
+        $inicio = $request->filled('fecha_inicio') ? $request->fecha_inicio : now()->startOfMonth()->toDateString();
+        $fin = $request->filled('fecha_fin') ? $request->fecha_fin : now()->toDateString();
+
+        if ($inicio > $fin) {
+            [$inicio, $fin] = [$fin, $inicio];
+        }
+
+        $company = \App\Models\Company::getMainCompany();
+
+        $invoices = Invoice::with('customer')
+            ->where('company_id', $company->id)
+            ->whereBetween('fecha_emision', [$inicio, $fin])
+            ->whereIn('tipo_documento', ['01', '03', 'NV'])
+            ->where(function ($query) {
+                $query->whereNull('sunat_estado')->orWhere('sunat_estado', '!=', 'ANULADO');
+            })
+            ->where(function ($query) {
+                $query->where('exclude_from_totals', false)->orWhereNull('exclude_from_totals');
+            })
+            ->orderBy('fecha_emision')
+            ->orderBy('id')
+            ->get();
+
+        $porTipo = $invoices->groupBy('tipo_documento')->map(function ($group, $tipo) {
+            return [
+                'tipo' => $tipo,
+                'cantidad' => $group->count(),
+                'total' => round($group->sum('total'), 2),
+            ];
+        })->values();
+
+        $porPago = $invoices->groupBy(fn ($invoice) => $invoice->metodo_pago ?: 'NO ESPECIFICADO')
+            ->map(function ($group, $metodo) {
+                return [
+                    'metodo' => $metodo,
+                    'cantidad' => $group->count(),
+                    'total' => round($group->sum('total'), 2),
+                ];
+            })->values();
+
+        return [
+            'inicio' => $inicio,
+            'fin' => $fin,
+            'invoices' => $invoices,
+            'cantidad' => $invoices->count(),
+            'totalGravado' => round($invoices->sum('gravado'), 2),
+            'totalIgv' => round($invoices->sum('igv'), 2),
+            'totalVentas' => round($invoices->sum('total'), 2),
+            'porTipo' => $porTipo,
+            'porPago' => $porPago,
+            'company' => $company,
+        ];
+    }
+
+    private function buildSalesReportSpreadsheet(array $data)
+    {
+        $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle('Ventas');
+
+        $sheet->setCellValue('A1', 'REPORTE DE VENTAS');
+        $sheet->setCellValue('A2', 'Del ' . $data['inicio'] . ' al ' . $data['fin']);
+        $sheet->setCellValue('A3', $data['company']->nombre_comercial ?? $data['company']->razon_social);
+
+        $rows = [[
+            'Fecha', 'Hora', 'Tipo', 'Serie', 'Número', 'Cliente', 'Documento',
+            'Método de pago', 'Gravado', 'IGV', 'Total', 'Estado SUNAT',
+        ]];
+
+        foreach ($data['invoices'] as $invoice) {
+            $rows[] = [
+                $invoice->fecha_emision,
+                $invoice->hora_emision,
+                $invoice->document_type_name,
+                $invoice->serie,
+                $invoice->numero,
+                $invoice->customer->nombre ?? 'CLIENTES VARIOS',
+                $invoice->customer->documento_numero ?? '88888888',
+                $invoice->metodo_pago ?: 'NO ESPECIFICADO',
+                (float) $invoice->gravado,
+                (float) $invoice->igv,
+                (float) $invoice->total,
+                $invoice->sunat_estado,
+            ];
+        }
+
+        $sheet->fromArray($rows, null, 'A5');
+
+        $totalRow = 5 + count($rows);
+        $sheet->setCellValue('H' . $totalRow, 'TOTALES');
+        $sheet->setCellValue('I' . $totalRow, $data['totalGravado']);
+        $sheet->setCellValue('J' . $totalRow, $data['totalIgv']);
+        $sheet->setCellValue('K' . $totalRow, $data['totalVentas']);
+
+        // Encabezados y totales en negrita; montos con dos decimales.
+        $sheet->getStyle('A5:L5')->getFont()->setBold(true);
+        $sheet->getStyle('H' . $totalRow . ':K' . $totalRow)->getFont()->setBold(true);
+        $sheet->getStyle('I' . $totalRow . ':K' . $totalRow)->getNumberFormat()->setFormatCode('#,##0.00');
+
+        $lastDataRow = $totalRow - 1;
+        if ($lastDataRow >= 6) {
+            $sheet->getStyle('I6:K' . $lastDataRow)->getNumberFormat()->setFormatCode('#,##0.00');
+        }
+
+        foreach (range('A', 'L') as $col) {
+            $sheet->getColumnDimension($col)->setAutoSize(true);
+        }
+
+        return $spreadsheet;
+    }
+
     public function printCaja(CashRegister $cashregister)
     {
         $this->authorize('permission', 'view_cashregisters');
