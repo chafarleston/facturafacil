@@ -65,17 +65,45 @@ class SerieController extends Controller
     public function update(Request $request, Serie $serie)
     {
         $validated = $request->validate([
-            'numero_inicio' => 'required|integer|min:0',
+            'serie' => ['required', 'max:4', 'min:2', 'regex:/^[A-Z]{1,2}\d{2,3}$/'],
+            'numero_inicio' => 'required|integer|min:1',
+        ], [
+            'serie.required' => 'La serie es requerida',
+            'serie.max' => 'La serie debe tener máximo 4 caracteres',
+            'serie.regex' => 'Formato inválido. Use: F001, F002, F100, B001, NV01, FC01, BC01, FD01, BD01',
+            'numero_inicio.min' => 'El número de inicio debe ser mayor a 0',
         ]);
 
-        $newStart = $validated['numero_inicio'];
-        if ($newStart > $serie->numero_actual + 1) {
-            $serie->numero_actual = $newStart - 1;
-        } elseif ($newStart <= $serie->numero_actual) {
-            $diff = $serie->numero_actual - $newStart + 1;
-            $serie->numero_actual = $newStart - 1;
+        $nuevaSerie = strtoupper($validated['serie']);
+
+        if ($nuevaSerie !== $serie->serie) {
+            // No se renombra una serie con comprobantes: SUNAT ya los tiene con el código anterior.
+            $tieneComprobantes = \App\Models\Invoice::where('company_id', $serie->company_id)
+                ->where('tipo_documento', $serie->tipo_documento)
+                ->where('serie', $serie->serie)
+                ->exists();
+
+            if ($tieneComprobantes) {
+                return back()->withErrors([
+                    'serie' => 'No se puede cambiar la serie porque ya tiene comprobantes emitidos. Cree una serie nueva.',
+                ])->withInput();
+            }
+
+            $duplicada = Serie::where('company_id', $serie->company_id)
+                ->where('tipo_documento', $serie->tipo_documento)
+                ->where('serie', $nuevaSerie)
+                ->where('id', '!=', $serie->id)
+                ->exists();
+
+            if ($duplicada) {
+                return back()->withErrors([
+                    'serie' => 'Ya existe una serie con ese número para este tipo de documento.',
+                ])->withInput();
+            }
         }
 
+        $serie->serie = $nuevaSerie;
+        $serie->numero_actual = $validated['numero_inicio'] - 1;
         $serie->save();
 
         return redirect()->route('series.index')->with('success', 'Serie actualizada correctamente');

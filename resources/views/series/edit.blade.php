@@ -21,7 +21,11 @@
                 <div class="col-md-4">
                     <div class="form-group">
                         <label>Serie</label>
-                        <input type="text" class="form-control" value="{{ $serie->serie }}" readonly>
+                        <input type="text" name="serie" class="form-control @error('serie') is-invalid @enderror" value="{{ old('serie', $serie->serie) }}" maxlength="4" required oninput="this.value=this.value.toUpperCase()">
+                        @error('serie')
+                        <span class="text-danger small">{{ $message }}</span>
+                        @enderror
+                        <small class="text-muted">F001, F002, F100, B001, NV01, FC01, FD01...</small>
                     </div>
                 </div>
                 <div class="col-md-4">
@@ -35,6 +39,9 @@
                 <label>Reiniciar desde número</label>
                 <input type="number" name="numero_inicio" class="form-control" value="{{ $serie->numero_actual + 1 }}" min="1" required>
                 <small class="text-muted">El próximo documento comenzará desde este número</small>
+            </div>
+            <div class="alert alert-info py-2 mb-0">
+                <i class="fas fa-info-circle"></i> Si la serie ya tiene comprobantes emitidos, no se puede cambiar el código. En ese caso, cree una serie nueva.
             </div>
         </div>
         <div class="card-footer">
