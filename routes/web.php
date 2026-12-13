@@ -189,6 +189,7 @@ Route::post('/precuadre/toggle', [PrecuadreSettingController::class, 'toggle'])-
     Route::get('/invoices/{invoice}/generate-despatch', [\App\Http\Controllers\DocumentController::class, 'createFromInvoice'])->name('invoices.generateDespatch');
     Route::get('/sunat-summaries', [\App\Http\Controllers\SummaryController::class, 'index'])->name('sunat-summaries.index');
     Route::post('/sunat-summaries/check-all', [\App\Http\Controllers\SummaryController::class, 'checkAllPending'])->name('sunat-summaries.checkAll');
+    Route::get('/sunat-summaries/{summary}/cdr', [\App\Http\Controllers\SummaryController::class, 'downloadCdr'])->name('sunat-summaries.cdr');
     Route::post('/sunat-summaries/{summary}/check', [\App\Http\Controllers\SummaryController::class, 'checkStatus'])->name('sunat-summaries.check');
     Route::post('/sunat-summaries/send-daily', [\App\Http\Controllers\SummaryController::class, 'sendDaily'])->name('sunat-summaries.sendDaily');
     Route::post('/sunat-summaries/retry-pending', [\App\Http\Controllers\SummaryController::class, 'retryPending'])->name('sunat-summaries.retryPending');
@@ -196,6 +197,7 @@ Route::post('/precuadre/toggle', [PrecuadreSettingController::class, 'toggle'])-
     Route::get('/documents/{tipo}/create', [\App\Http\Controllers\DocumentController::class, 'create'])->name('documents.create');
     Route::post('/documents/{tipo}', [\App\Http\Controllers\DocumentController::class, 'store'])->name('documents.store');
     Route::get('/documents/{tipo}/{document}', [\App\Http\Controllers\DocumentController::class, 'show'])->name('documents.show');
+    Route::get('/documents/{tipo}/{document}/cdr', [\App\Http\Controllers\DocumentController::class, 'downloadCdr'])->name('documents.cdr');
     Route::post('/documents/{tipo}/{document}/send', [\App\Http\Controllers\DocumentController::class, 'send'])->name('documents.send');
     Route::get('/api/invoice-data/{id}', [\App\Http\Controllers\DocumentController::class, 'getInvoiceData'])->name('api.invoice.data');
     

@@ -214,6 +214,11 @@ No existen pruebas para:
 - [ ] Probar con las credenciales GRE reales del cliente en producción (RUC/certificado reales) y revisar el CDR; no dejar `GRE_*` de pruebas en producción.
 - [ ] Evaluar un campo explícito "fecha de entrega al transportista" en el formulario: hoy se usa `fecha_traslado` o emisión +1 día.
 
+### CDR y descargas
+
+- [x] CDR de facturas, resúmenes y guías persistidos (`invoices.cdr_path`, `summary_documents.cdr_path`, `special_documents.cdr_path`).
+- [x] Descargas unificadas: `/invoices/{id}/cdr`, `/sunat-summaries/{id}/cdr`, `/documents/{tipo}/{id}/cdr`.
+
 ### SUNAT beta (entorno local)
 
 - [x] Factura aceptada con `AddressTypeCode=0001`.

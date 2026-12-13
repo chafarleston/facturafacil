@@ -373,18 +373,20 @@ $company = Company::getMainCompany();
 
             if ($result->isSuccess()) {
                 $cdrZip = $result->getCdrZip();
+                $cdrPath = null;
                 if ($cdrZip) {
                     $cdrFileName = 'R-' . $company->ruc . '-SUMMARY-' . $ticket . '.zip';
                     $cdrPath = 'sunat/' . $cdrFileName;
                     \Storage::put($cdrPath, $cdrZip);
                 }
 
-                // Update invoice status to ACEPTADO
+                // Update invoice status to ACEPTADO (y enlazar el CDR del resumen)
                 InvoiceModel::where('sunat_code', $ticket)
                     ->where('sunat_estado', 'ENVIADO')
                     ->update([
                         'sunat_estado' => 'ACEPTADO',
                         'sunat_description' => 'ACEPTADO VÍA RESUMEN DIARIO',
+                        'cdr_path' => $cdrPath,
                     ]);
 
                 // Update summary document
@@ -392,6 +394,7 @@ $company = Company::getMainCompany();
                     ->update([
                         'sunat_estado' => 'ACEPTADO',
                         'sunat_fecha' => now(),
+                        'cdr_path' => $cdrPath,
                     ]);
 
                 return ['success' => true, 'description' => 'Documento aceptado por SUNAT'];

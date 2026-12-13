@@ -4399,6 +4399,14 @@ Incluye:
 - Hosts GRE: `services.gre.beta` (Nubefact) y `services.gre.prod` (SUNAT); se eligen por `soap_type_id`, no por `.env`. En Producción se usan SUNAT y las credenciales reales de la empresa.
 - No usar estas credenciales en producción; para el cliente real se configuran su RUC, SOL y certificado en Empresa.
 
+### 35.5 CDR y descargas
+
+- **Facturas:** el CDR se guarda en `storage/app/sunat/R-{RUC}-{tipo}-{serie}-{numero}.zip` y su ruta en `invoices.cdr_path`.
+- **Resúmenes (boletas/NC/ND):** `storage/app/sunat/R-{RUC}-SUMMARY-{ticket}.zip`; `checkTicketStatus()` guarda la ruta en `summary_documents.cdr_path` y también la enlaza a las boletas del ticket.
+- **Guías:** `checkDespatchTicket()` consulta `consultarEnvio`, guarda `arcCdr` en `storage/app/sunat/R-{RUC}-09-{serie}-{numero}.zip` y actualiza `special_documents.cdr_path` y el estado.
+- **Descargas:** `/invoices/{id}/cdr`, `/sunat-summaries/{id}/cdr` y `/documents/{tipo}/{id}/cdr`.
+- **XML:** `invoices.xml_firmado` y `special_documents.xml_content` (BD). **PDF:** generado bajo demanda con mPDF; no se almacena.
+
 ---
 
 ## Anexo: Códigos de Error SUNAT

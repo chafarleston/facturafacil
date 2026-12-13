@@ -57,6 +57,24 @@ class SummaryController extends Controller
         }
     }
 
+    public function downloadCdr(SummaryDocument $summary)
+    {
+        $this->authorize('permission', 'send_sunat');
+
+        if (!$summary->cdr_path || !\Storage::exists($summary->cdr_path)) {
+            if ($summary->ticket && $summary->sunat_estado === 'ENVIADO') {
+                (new SummaryService())->checkTicketStatus($summary->ticket);
+                $summary->refresh();
+            }
+        }
+
+        if ($summary->cdr_path && \Storage::exists($summary->cdr_path)) {
+            return \Storage::download($summary->cdr_path);
+        }
+
+        return back()->with('error', 'CDR no disponible para este resumen.');
+    }
+
     public function checkAllPending()
     {
         $this->authorize('permission', 'send_sunat');

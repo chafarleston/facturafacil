@@ -91,6 +91,11 @@
                             @else
                             <span class="text-muted">—</span>
                             @endif
+                            @if($summary->cdr_path)
+                            <a href="{{ route('sunat-summaries.cdr', $summary) }}" class="btn btn-success btn-xs" title="Descargar CDR">
+                                <i class="fas fa-download"></i> CDR
+                            </a>
+                            @endif
                         </td>
                     </tr>
                     @empty
@@ -155,6 +160,9 @@
                     <td>{{ $inv->updated_at ? $inv->updated_at->format('d/m H:i') : '—' }}</td>
                     <td>
                         <a href="{{ route('invoices.show', $inv) }}" class="btn btn-info btn-xs"><i class="fas fa-eye"></i></a>
+                        @if($inv->cdr_path || ($inv->tipo_documento === '03' && $inv->sunat_code))
+                        <a href="{{ route('invoices.downloadCdr', $inv) }}" class="btn btn-success btn-xs" title="Descargar CDR"><i class="fas fa-download"></i></a>
+                        @endif
                         @if(in_array($inv->sunat_estado, ['PENDIENTE', 'RECHAZADO']) && $inv->tipo_documento != 'NV')
                         <a href="{{ route('invoices.send', $inv) }}" class="btn btn-success btn-xs" title="Enviar a SUNAT"><i class="fas fa-paper-plane"></i></a>
                         @endif

@@ -198,6 +198,27 @@ class DocumentController extends Controller
         return view('documents.show', compact('document', 'title', 'tipo'));
     }
 
+    public function downloadCdr($tipo, SpecialDocument $document)
+    {
+        $this->authorize('permission', 'send_sunat');
+
+        if (!$document->cdr_path || !\Storage::exists($document->cdr_path)) {
+            if ($document->tipo_documento === '09' && $document->ticket) {
+                $result = app(SpecialDocumentService::class)->checkDespatchTicket($document);
+                $document->refresh();
+                if (!$document->cdr_path) {
+                    return back()->with('error', $result['description'] ?? 'CDR no disponible.');
+                }
+            }
+        }
+
+        if ($document->cdr_path && \Storage::exists($document->cdr_path)) {
+            return \Storage::download($document->cdr_path);
+        }
+
+        return back()->with('error', 'CDR no disponible para este documento.');
+    }
+
     public function send($tipo, SpecialDocument $document, SpecialDocumentService $service)
     {
         $this->authorize('permission', 'send_sunat');

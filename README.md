@@ -12,6 +12,7 @@ Sistema integral de facturación electrónica SUNAT (Perú) con módulo completo
 - Firma digital con certificado **PEM-first** (busca `{ruc}_certificate.pem`; fallback a `.p12/.pfx` con contraseña)
 - PDF en formato A4 y Ticket 80mm con código QR (generados bajo demanda)
 - Descarga de XML firmado y CDR
+- CDR descargable por comprobante, resumen diario y guía; XML firmado en base de datos y PDF generado bajo demanda
 - Series configurables y editables; se crean por defecto (incluye guías `T001`, retención `R001` y percepción `P001`)
 - Código de establecimiento SUNAT configurable por empresa (`0000` domicilio fiscal; `0001+` sucursales; aplica a facturas, notas y guías UBL 2022; en boletas se usa la serie; guías probadas con el servicio Nubefact y pendientes de validar en producción con credenciales GRE reales)
 - **Integración pro51**: modo híbrido que permite elegir entre facturación propia (Greenter) o externa (pro51) por empresa. Incluye sincronización de productos, series y cola de reintentos.

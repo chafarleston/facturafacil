@@ -229,16 +229,9 @@ class SpecialDocumentService
 
             $despatch = $this->buildDespatch($doc, $company);
 
-            // Beta usa el simulador Nubefact; Producción usa SUNAT y las credenciales de la empresa.
-            $esBeta = (string) $company->soap_type_id === '01';
-            $greCfg = $esBeta ? config('services.gre.beta') : config('services.gre.prod');
-            $greUser = trim((string) ($esBeta ? ($greCfg['username'] ?? '') : ($company->soap_username ?? '')));
-            $grePassword = (string) ($esBeta ? ($greCfg['password'] ?? '') : ($company->soap_password ?? ''));
-            $authHost = $greCfg['auth_host'] ?? ($esBeta ? 'https://gre-test.nubefact.com/v1' : 'https://api-seguridad.sunat.gob.pe/v1');
-            $apiHost = $greCfg['api_host'] ?? ($esBeta ? 'https://gre-test.nubefact.com/v1' : 'https://api-cpe.sunat.gob.pe/v1');
-            $greScope = $greCfg['scope'] ?? 'https://api-cpe.sunat.gob.pe';
+            $creds = $this->greCredentials($company);
 
-            if (!$company->gre_client_id || !$company->gre_client_secret || $greUser === '' || $grePassword === '') {
+            if (!$creds['client_id'] || !$creds['client_secret'] || $creds['user'] === '' || $creds['password'] === '') {
                 return [
                     'success' => false,
                     'description' => 'Configure las credenciales GRE: usuario, clave, Client ID y Client Secret.',
@@ -257,31 +250,11 @@ class SpecialDocumentService
                 return ['success' => false, 'description' => 'No se pudo generar el ZIP de la guía.'];
             }
 
-            $apiUser = str_starts_with($greUser, (string) $company->ruc)
-                ? $greUser
-                : $company->ruc . $greUser;
-
-            $authConfig = GreConfiguration::getDefaultConfiguration();
-            $authConfig->setHost($authHost);
-
-            $authApi = new AuthApi(new \GuzzleHttp\Client(), $authConfig);
-            $tokenResult = $authApi->getToken(
-                'password',
-                $greScope,
-                $company->gre_client_id,
-                $company->gre_client_secret,
-                $apiUser,
-                $grePassword
-            );
-
-            $token = $tokenResult->getAccessToken();
-            if (!$token) {
-                return ['success' => false, 'description' => 'SUNAT GRE no devolvió un token de acceso.'];
+            try {
+                $api = $this->greApi($company, $creds);
+            } catch (\Throwable $e) {
+                return ['success' => false, 'description' => $e->getMessage()];
             }
-
-            $config = GreConfiguration::getDefaultConfiguration()->setAccessToken($token);
-            $config->setHost($apiHost);
-            $api = new CpeApi(new \GuzzleHttp\Client(), $config);
 
             $archivo = (new CpeDocumentArchivo())
                 ->setNomArchivo($fileBase . '.zip')
@@ -315,6 +288,110 @@ class SpecialDocumentService
                 'sunat_code' => 'GRE_ERROR',
                 'sunat_description' => $e->getMessage(),
             ]);
+            return ['success' => false, 'description' => $e->getMessage()];
+        }
+    }
+
+    // Credenciales GRE según el entorno (Beta=Nubefact, Producción=SUNAT).
+    private function greCredentials(Company $company): array
+    {
+        $esBeta = (string) $company->soap_type_id === '01';
+        $cfg = $esBeta ? config('services.gre.beta') : config('services.gre.prod');
+        $user = trim((string) ($esBeta ? ($cfg['username'] ?? '') : ($company->soap_username ?? '')));
+        $password = (string) ($esBeta ? ($cfg['password'] ?? '') : ($company->soap_password ?? ''));
+
+        return [
+            'client_id' => $company->gre_client_id,
+            'client_secret' => $company->gre_client_secret,
+            'user' => $user,
+            'password' => $password,
+            'api_user' => str_starts_with($user, (string) $company->ruc) ? $user : $company->ruc . $user,
+            'auth_host' => $cfg['auth_host'] ?? ($esBeta ? 'https://gre-test.nubefact.com/v1' : 'https://api-seguridad.sunat.gob.pe/v1'),
+            'api_host' => $cfg['api_host'] ?? ($esBeta ? 'https://gre-test.nubefact.com/v1' : 'https://api-cpe.sunat.gob.pe/v1'),
+            'scope' => $cfg['scope'] ?? 'https://api-cpe.sunat.gob.pe',
+        ];
+    }
+
+    private function greApi(Company $company, ?array $creds = null): CpeApi
+    {
+        $creds = $creds ?? $this->greCredentials($company);
+
+        $authConfig = GreConfiguration::getDefaultConfiguration();
+        $authConfig->setHost($creds['auth_host']);
+
+        $authApi = new AuthApi(new \GuzzleHttp\Client(), $authConfig);
+        $tokenResult = $authApi->getToken(
+            'password',
+            $creds['scope'],
+            $creds['client_id'],
+            $creds['client_secret'],
+            $creds['api_user'],
+            $creds['password']
+        );
+
+        $token = $tokenResult->getAccessToken();
+        if (!$token) {
+            throw new \Exception('SUNAT GRE no devolvió un token de acceso.');
+        }
+
+        $config = GreConfiguration::getDefaultConfiguration()->setAccessToken($token);
+        $config->setHost($creds['api_host']);
+
+        return new CpeApi(new \GuzzleHttp\Client(), $config);
+    }
+
+    // Consulta el ticket GRE y guarda el CDR si SUNAT lo devuelve.
+    public function checkDespatchTicket(SpecialDocument $doc): array
+    {
+        $company = Company::getMainCompany();
+        if (!$company) {
+            return ['success' => false, 'description' => 'No hay empresa principal'];
+        }
+        if (!$doc->ticket) {
+            return ['success' => false, 'description' => 'La guía no tiene ticket GRE.'];
+        }
+
+        try {
+            $api = $this->greApi($company);
+            $status = $api->consultarEnvio($doc->ticket);
+            $codigo = (string) $status->getCodRespuesta();
+            $arcCdr = $status->getArcCdr();
+
+            $cdrPath = null;
+            if ($arcCdr) {
+                $filename = 'R-' . $company->ruc . '-09-' . $doc->serie . '-' . str_pad($doc->numero, 8, '0', STR_PAD_LEFT) . '.zip';
+                $cdrPath = 'sunat/' . $filename;
+                \Storage::put($cdrPath, base64_decode($arcCdr));
+            }
+
+            $estado = match ($codigo) {
+                '0' => 'ACEPTADO',
+                '98' => 'ENVIADO',
+                default => 'RECHAZADO',
+            };
+
+            $error = null;
+            $errorObj = $status->getError();
+            if ($errorObj && method_exists($errorObj, 'getDesError')) {
+                $error = $errorObj->getDesError();
+            }
+
+            $doc->update([
+                'sunat_estado' => $estado,
+                'sunat_code' => $codigo,
+                'sunat_description' => $estado === 'ACEPTADO' ? 'ACEPTADO POR GRE' : ($error ?: ('GRE: ' . $codigo)),
+                'cdr_path' => $cdrPath ?: $doc->cdr_path,
+            ]);
+
+            return [
+                'success' => $estado === 'ACEPTADO',
+                'code' => $codigo,
+                'description' => $estado === 'ACEPTADO' ? 'Guía aceptada por GRE' : ($error ?: ('Estado GRE: ' . $codigo)),
+                'cdr_path' => $cdrPath,
+                'status' => $status,
+            ];
+        } catch (\Throwable $e) {
+            Log::error('GRE consultar error: ' . $e->getMessage());
             return ['success' => false, 'description' => $e->getMessage()];
         }
     }

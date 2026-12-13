@@ -379,7 +379,13 @@ class InvoiceController extends Controller
         $this->authorize('permission', 'view_invoices');
         // Check database cdr_path
         $cdrPath = $invoice->cdr_path;
-        
+
+        // Boletas: el CDR pertenece al Resumen Diario (mismo ticket)
+        if (!$cdrPath && $invoice->sunat_code) {
+            $summary = \App\Models\SummaryDocument::where('ticket', $invoice->sunat_code)->first();
+            $cdrPath = $summary?->cdr_path;
+        }
+
         // If not in DB, check common locations
         if (!$cdrPath) {
             $filename = $invoice->serie . '-' . str_pad($invoice->numero, 8, '0', STR_PAD_LEFT);

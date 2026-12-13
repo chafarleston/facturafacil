@@ -12,7 +12,7 @@ class SummaryDocument extends Model
     protected $fillable = [
         'company_id', 'fecha_emision', 'fecha_operacion', 'correlativo',
         'cantidad_documentos', 'ticket', 'sunat_estado',
-        'sunat_response', 'sunat_fecha'
+        'sunat_response', 'cdr_path', 'sunat_fecha'
     ];
 
     protected $casts = [

@@ -93,6 +93,16 @@
             </div>
         </div>
         @endif
+
+        @if($document->cdr_path || ($tipo === 'T' && $document->ticket))
+        <div class="card">
+            <div class="card-body text-center">
+                <a href="{{ route('documents.cdr', [$tipo, $document]) }}" class="btn btn-success">
+                    <i class="fas fa-download"></i> Descargar CDR
+                </a>
+            </div>
+        </div>
+        @endif
     </div>
 </div>
 @endsection
