@@ -4373,7 +4373,7 @@ Incluye:
 
 - Campo `companies.codigo_establecimiento` (4 dígitos, default `0000`), editable en Empresa (crear/editar).
 - `Company::codigoEstablecimientoSunat()` normaliza el valor (rellena con ceros) y lo usan `GreenterService`, `SummaryService` y `SpecialDocumentService` en `cbc:AddressTypeCode`.
-- Se envía en **facturas y notas de crédito/débito**. En **guías de remisión** se usa UBL 2022 y se setea `Direction.codLocal`/`Ruc` del punto de partida; el XML firmado incluye `AddressTypeCode`. **No** se envía en boletas (Resumen Diario: el esquema SUNAT no lo tiene), bajas, retenciones/percepciones. El envío GRE de guías requiere `gre_client_id`/`gre_client_secret` (API CPE) y debe probarse en beta. Para sucursales, las boletas se distinguen por la **serie** (`B001`, `B002`...), registrada por establecimiento.
+- Se envía en **facturas y notas de crédito/débito**. En **guías de remisión** se usa UBL 2022 y se setea `Direction.codLocal`/`Ruc` del punto de partida; el XML firmado incluye `AddressTypeCode`. **No** se envía en boletas (Resumen Diario: el esquema SUNAT no lo tiene), bajas, retenciones/percepciones. El envío GRE usa `gre_client_id`/`gre_client_secret` y hosts configurables (`GRE_AUTH_HOST`/`GRE_API_HOST`); se probó con Nubefact (SUNAT no tiene beta de GRE) y la guía fue aceptada. En transporte público (01) se omite vehículo/chofer y se envía `fecEntregaBienes` (regla 3617); en privado (02) se omite el transportista. Para sucursales, las boletas se distinguen por la **serie** (`B001`, `B002`...), registrada por establecimiento.
 - `0000` = domicilio fiscal. Cualquier otro código debe corresponder a un establecimiento registrado en SUNAT; de lo contrario el comprobante puede ser rechazado.
 - Prueba real en beta: factura `F001-2` aceptada con `<cbc:AddressTypeCode>0001</cbc:AddressTypeCode>`; boleta por resumen aceptada (sin ese campo). Los comprobantes de prueba se eliminaron.
 
@@ -4392,7 +4392,8 @@ Incluye:
 - Certificado demo: `storage/app/certificates/LLAMA-PE-CERTIFICADO-DEMO-99999999999.pfx` (contraseña `Sunat123@`); el PEM se extrae a `storage/app/certificates/99999999999_certificate.pem`.
 - Empresa de prueba: RUC `99999999999`, usuario SOL `MODDATOS`, clave `moddatos`, `soap_type_id = '01'` (beta), `codigo_establecimiento = '0001'` durante la prueba (luego se restaura a `0000`).
 - Resultados: factura aceptada (CDR código 0) y boleta aceptada vía Resumen Diario (ticket aceptado).
-- Guía: XML firmado generado con `AddressTypeCode 0001`; el envío GRE no se probó localmente porque faltan `gre_client_id`/`gre_client_secret` (API CPE).
+- **Guías GRE:** SUNAT no tiene beta; se usó el servicio de pruebas **Nubefact** (`https://gre-test.nubefact.com/v1`). Credenciales de prueba: `client_id` `test-85e5b0ae-255c-4891-a595-0b98c65c9854`, `client_secret` `test-Hty/M6QshYvPgItX2P0+Kw==`, usuario `{RUC}MODDATOS`, clave `MODDATOS`. El servicio exige RUC que empiece con 10/15/17/20, así que se probó con RUC `20100070970` y el certificado demo; ticket `test-d19b7e6f-3460-478b-bb67-a4bd7ea031ef` con `codRespuesta 0` (aceptado) y CDR generado. Luego se restauró el RUC y el código `0000`.
+- Hosts GRE configurables con `GRE_AUTH_HOST`/`GRE_API_HOST` (default SUNAT). Para pruebas apuntar a Nubefact; no dejar esos valores en producción.
 - No usar estas credenciales en producción; para el cliente real se configuran su RUC, SOL y certificado en Empresa.
 
 ---

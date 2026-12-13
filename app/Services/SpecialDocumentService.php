@@ -253,10 +253,13 @@ class SpecialDocumentService
                 ? $solUser
                 : $company->ruc . $solUser;
 
-            $authApi = new AuthApi(new \GuzzleHttp\Client());
+            $authConfig = GreConfiguration::getDefaultConfiguration();
+            $authConfig->setHost(config('services.gre.auth_host', 'https://api-seguridad.sunat.gob.pe/v1'));
+
+            $authApi = new AuthApi(new \GuzzleHttp\Client(), $authConfig);
             $tokenResult = $authApi->getToken(
                 'password',
-                'https://api-cpe.sunat.gob.pe',
+                config('services.gre.scope', 'https://api-cpe.sunat.gob.pe'),
                 $company->gre_client_id,
                 $company->gre_client_secret,
                 $apiUser,
@@ -269,7 +272,7 @@ class SpecialDocumentService
             }
 
             $config = GreConfiguration::getDefaultConfiguration()->setAccessToken($token);
-            $config->setHost('https://api-cpe.sunat.gob.pe/v1');
+            $config->setHost(config('services.gre.api_host', 'https://api-cpe.sunat.gob.pe/v1'));
             $api = new CpeApi(new \GuzzleHttp\Client(), $config);
 
             $archivo = (new CpeDocumentArchivo())
@@ -312,6 +315,7 @@ class SpecialDocumentService
     private function buildDespatch(SpecialDocument $doc, Company $company): Despatch
     {
         $entity = $doc->entity;
+        $esPublico = ($doc->mod_traslado ?: '01') === '01';
 
         $despatch = new Despatch();
         $despatch->setVersion('2022');
@@ -336,6 +340,17 @@ class SpecialDocumentService
         $shipment->setPesoTotal((float) $doc->peso_total);
         $shipment->setUndPesoTotal($doc->und_peso_total ?: 'KGM');
 
+        // Regla SUNAT 3617: en transporte público (01) se exige la fecha de entrega
+        // al transportista y debe ser mayor a la fecha de emisión.
+        if ($esPublico) {
+            $emision = new \DateTime($doc->fecha_emision);
+            $entrega = new \DateTime($doc->fecha_traslado ?: $doc->fecha_emision);
+            if ($entrega <= $emision) {
+                $entrega = (clone $emision)->modify('+1 day');
+            }
+            $shipment->setFecEntregaBienes($entrega);
+        }
+
         if ($doc->num_bultos) {
             $shipment->setNumBultos((int) $doc->num_bultos);
         }
@@ -353,14 +368,18 @@ class SpecialDocumentService
             $doc->dir_llegada ?: $entity->direccion
         ));
 
-        if ($transportista = $this->buildTransportist($doc)) {
-            $shipment->setTransportista($transportista);
-        }
-        if ($vehiculo = $this->buildVehicle($doc)) {
-            $shipment->setVehiculo($vehiculo);
-        }
-        if ($chofer = $this->buildDriver($doc)) {
-            $shipment->setChoferes([$chofer]);
+        if ($esPublico) {
+            // En transporte público el vehículo y el conductor son del transportista.
+            if ($transportista = $this->buildTransportist($doc)) {
+                $shipment->setTransportista($transportista);
+            }
+        } else {
+            if ($vehiculo = $this->buildVehicle($doc)) {
+                $shipment->setVehiculo($vehiculo);
+            }
+            if ($chofer = $this->buildDriver($doc)) {
+                $shipment->setChoferes([$chofer]);
+            }
         }
 
         $despatch->setEnvio($shipment);

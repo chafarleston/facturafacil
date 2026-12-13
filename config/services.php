@@ -30,6 +30,13 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // API GRE (guías de remisión). Por defecto SUNAT; se puede apuntar a un servicio de pruebas.
+    'gre' => [
+        'auth_host' => env('GRE_AUTH_HOST', 'https://api-seguridad.sunat.gob.pe/v1'),
+        'api_host' => env('GRE_API_HOST', 'https://api-cpe.sunat.gob.pe/v1'),
+        'scope' => env('GRE_SCOPE', 'https://api-cpe.sunat.gob.pe'),
+    ],
+
     // Facturación electrónica de Costa Rica (microservicio Node facturaelectronica-cr)
     'cr_invoice' => [
         'url' => env('CR_INVOICE_URL', 'http://127.0.0.1:9200'),
