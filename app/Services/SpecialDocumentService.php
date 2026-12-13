@@ -61,7 +61,7 @@ class SpecialDocumentService
             $this->see->setCertificate($pemContent);
         }
 
-        $sunatUser = $company->soap_username ?? $company->ruc;
+        $sunatUser = $company->soapUserForSee();
         $sunatPassword = $company->soap_password ?? $company->certificado_password ?? '';
         $this->see->setClaveSOL($company->ruc, $sunatUser, $sunatPassword);
 

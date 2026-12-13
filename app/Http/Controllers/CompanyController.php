@@ -138,6 +138,14 @@ public function store(Request $request)
 
         $data = $validated;
 
+        // Usuario SOL sin el RUC: Greenter concatena RUC + usuario.
+        if (array_key_exists('soap_username', $data)) {
+            $data['soap_username'] = \App\Models\Company::normalizarSoapUser(
+                $data['soap_username'],
+                $data['ruc'] ?? $company->ruc
+            );
+        }
+
         if ($request->hasFile('logo')) {
             if ($company->logo) {
                 \Storage::disk('public')->delete($company->logo);

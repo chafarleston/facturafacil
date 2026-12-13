@@ -1251,16 +1251,19 @@ class GreenterService
                 ];
             } else {
                 $error = $result->getError();
+                $codigoError = $error->getCode() ?? 'ERROR';
+                $descripcionError = $this->descripcionErrorSunat($codigoError, $error->getMessage() ?? 'Error desconocido');
+
                 $invoice->update([
-                    'sunat_code' => $error->getCode() ?? 'ERROR',
-                    'sunat_description' => $error->getMessage() ?? 'Error desconocido',
+                    'sunat_code' => $codigoError,
+                    'sunat_description' => $descripcionError,
                     'sunat_estado' => 'RECHAZADO'
                 ]);
                 
                 return [
                     'success' => false,
-                    'code' => $error->getCode() ?? 'ERROR',
-                    'description' => $error->getMessage() ?? 'Error desconocido'
+                    'code' => $codigoError,
+                    'description' => $descripcionError
                 ];
             }
         } catch (\Exception $e) {
@@ -1288,7 +1291,7 @@ class GreenterService
             throw new \Exception('No hay certificado digital configurado. Suba el archivo .p12 desde la configuración de la empresa.');
         }
 
-        $sunatUser = $company->soap_username ?? $company->ruc;
+        $sunatUser = $company->soapUserForSee();
         $sunatPassword = $company->soap_password ?? $company->certificado_password ?? '';
 
         // Try to use PEM file directly (no password needed, OpenSSL 3.0 compatible)
@@ -1451,6 +1454,18 @@ class GreenterService
      * Extracts the ds:DigestValue from the Signed XML returned by SUNAT.
      * Falls back to null if not found.
      */
+    // Mensaje de error SUNAT con ayuda cuando falta el perfil de emisión (0111).
+    private function descripcionErrorSunat(?string $code, string $message): string
+    {
+        if ((string) $code === '0111') {
+            return $message
+                . ' Verifique en SUNAT SOL que el usuario secundario tenga el perfil "Emisión de comprobantes electrónicos"'
+                . ' y que el usuario SOAP no incluya el RUC.';
+        }
+
+        return $message;
+    }
+
     private function extractDigestValueFromXml($xmlContent)
     {
         if (!$xmlContent) {

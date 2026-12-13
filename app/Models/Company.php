@@ -40,6 +40,25 @@ class Company extends Model
         return $codigo === '' ? '0000' : str_pad($codigo, 4, '0', STR_PAD_LEFT);
     }
 
+    // Quita el RUC del usuario SOL: Greenter arma el usuario como RUC + usuario.
+    public static function normalizarSoapUser(?string $user, ?string $ruc): string
+    {
+        $user = trim((string) $user);
+        $ruc = trim((string) $ruc);
+
+        if ($ruc !== '' && str_starts_with($user, $ruc)) {
+            $user = substr($user, strlen($ruc));
+        }
+
+        return $user;
+    }
+
+    // Usuario SOL listo para setClaveSOL() (sin el RUC; vacío = usuario principal).
+    public function soapUserForSee(): string
+    {
+        return static::normalizarSoapUser($this->soap_username, $this->ruc);
+    }
+
     public function getActiveIgvPercent(): float
     {
         return $this->tax_type === 'restaurant'

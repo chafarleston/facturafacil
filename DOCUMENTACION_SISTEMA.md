@@ -2795,6 +2795,7 @@ Exportación:
 | Ubigeo no funciona | Inputs de texto en lugar de selects | Usar selects con cascada JavaScript |
 | Class "Address" not found | Falta import en SummaryService | Agregar `use Greenter\Model\Company\Address` |
 | Class "SoapClient" not found | La extensión `soap` no está habilitada en el PHP web | Habilitar `extension=soap` en el `php.ini` del PHP de Apache (8.4.27) y reiniciar Apache/Laragon |
+| `0111 - No tiene el perfil para enviar comprobantes electrónicos` | El usuario SOL no tiene el perfil de emisión, o el usuario SOAP incluye el RUC (se enviaría RUC+RUC+usuario) | Asignar en SUNAT SOL el perfil "Emisión de comprobantes electrónicos" al usuario secundario; en Empresa dejar el SOAP Usuario sin RUC (el sistema lo normaliza) |
 | JSON.parse: unexpected character | Excepción PHP devuelve HTML 500 | Revisar `storage/logs/laravel.log` |
 | Data too long for correlativo | Correlativo > 10 chars en DB | Migración para ampliar columna a 30 |
 | "No se ha configurado la contraseña" | setupSee() verifica password antes de buscar PEM | Reordenar: PEM primero, PKCS12 después |
@@ -4056,7 +4057,7 @@ Ejecutar con `php artisan schedule:work` (o el `scheduler.vbs`).
 1. **Certificado digital**: subir en **Empresa → Editar → Certificado** (un certificado por empresa). Sin él, `setupSee()` falla con `NO_CERT`/`No hay certificado digital configurado`.
 2. **Ambiente SUNAT**: `soap_type_id` correcto en la empresa:
    - `2` = **PRODUCCIÓN** (⚠️ en la BD actual hay `'01'`/`'1'` → el código resuelve a **FE_BETA**).
-3. **Usuario SOL**: `soap_username` = **usuario secundario SIN el RUC** (Greenter concatena `RUC+usuario`; si guardas RUC prefijado → `RUC+RUC+usuario` y auth falla).
+3. **Usuario SOL**: `soap_username` = **usuario secundario SIN el RUC** (Greenter concatena `RUC+usuario`; el sistema quita el RUC automáticamente al guardar y al enviar). Además, en SUNAT SOL el usuario debe tener el perfil **"Emisión de comprobantes electrónicos"** (error `0111` si falta).
 4. **Empresa principal**: marcar `is_main=1` en la empresa correcta (hoy **ninguna** lo tiene → `getMainCompany()` resuelve por fallback al primer ACTIVO, ambiguo).
 5. **Series**: series de boleta/factura/NC/ND creadas y activas por empresa (la NC/ND se crean solas con prefijo BC/FC/BD/FD si no existen).
 6. **Padrón SUNAT**: descargar (`sunat:download-padron` o botón en Empresas) para búsqueda de clientes/postores.

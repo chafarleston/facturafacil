@@ -211,8 +211,8 @@
                         <div class="col-md-6">
                             <div class="form-group">
                                 <label>SOAP Usuario</label>
-                                <input type="text" name="soap_username" class="form-control" value="{{ $company->soap_username }}" placeholder="Ej: 20000000001MODDATOS">
-                                <small class="text-muted">Usuario secundario SUNAT (RUC + nombre de usuario)</small>
+                                <input type="text" name="soap_username" class="form-control" value="{{ $company->soap_username }}" placeholder="Ej: FACTURA1">
+                                <small class="text-muted">Solo el nombre del usuario secundario, sin el RUC (se agrega automáticamente).</small>
                             </div>
                         </div>
                         <div class="col-md-6">
