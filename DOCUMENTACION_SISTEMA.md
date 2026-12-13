@@ -2792,6 +2792,7 @@ Exportación:
 | Serie no se puede editar | Parámetro de ruta incorrecto | Usar `->parameters(['series' => 'serie'])` en Route::resource |
 | Ubigeo no funciona | Inputs de texto en lugar de selects | Usar selects con cascada JavaScript |
 | Class "Address" not found | Falta import en SummaryService | Agregar `use Greenter\Model\Company\Address` |
+| Class "SoapClient" not found | La extensión `soap` no está habilitada en el PHP web | Habilitar `extension=soap` en el `php.ini` del PHP de Apache (8.4.27) y reiniciar Apache/Laragon |
 | JSON.parse: unexpected character | Excepción PHP devuelve HTML 500 | Revisar `storage/logs/laravel.log` |
 | Data too long for correlativo | Correlativo > 10 chars en DB | Migración para ampliar columna a 30 |
 | "No se ha configurado la contraseña" | setupSee() verifica password antes de buscar PEM | Reordenar: PEM primero, PKCS12 después |
