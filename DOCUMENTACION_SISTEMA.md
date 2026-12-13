@@ -1690,11 +1690,14 @@ Muestra información:
 - Botón: Descargar / Actualizar
 
 Descarga: POST /sunat-padron/download
-- Ejecuta: php artisan sunat:download-padron
+- No bloquea la petición: registra la solicitud y el proceso corre en segundo plano (evita el error 524 de Cloudflare)
+- `sunat:padron-queue` (cada minuto, en segundo plano) ejecuta `php artisan sunat:download-padron`
+- El panel consulta el avance en `GET /sunat-padron/status` y muestra barra de progreso
 - URL: http://www2.sunat.gob.pe/padron_reducido_ruc.zip
-- Extrae el TXT, lo importa a SQLite y elimina el ZIP
+- Extrae el TXT, lo importa a SQLite y elimina el ZIP y el TXT al terminar
 - Base resultante: storage/app/padron/sunat_padron.sqlite
-- El TXT no se elimina por defecto; usar --remove-txt si se desea
+- Archivos de control: storage/app/padron/update_request.json, update_status.json y update.lock
+- Un bloqueo evita que la tarea semanal y una solicitud del panel corran a la vez
 
 Comandos manuales:
 - php artisan sunat:download-padron
@@ -2826,6 +2829,7 @@ Exportación:
 |---------|-----------|
 | `php artisan print:process-queue` | Procesa cola de impresión |
 | `php artisan sunat:download-padron` | Descarga, extrae e importa el padrón reducido de SUNAT a SQLite |
+| `php artisan sunat:padron-queue` | Ejecuta la actualización del padrón solicitada desde el panel (cada minuto, en segundo plano) |
 | `php artisan sunat:import-padron` | Importa un TXT del padrón SUNAT a SQLite y sincroniza clientes (opciones `--file`, `--remove-txt`) |
 | `php artisan customers:sync-sunat-status` | Sincroniza el estado SUNAT de clientes con el padrón |
 | `php artisan sunat:check-summaries` | Consulta estado de resúmenes diarios pendientes |
@@ -4026,6 +4030,7 @@ Tareas registradas en `routes/console.php`:
 |-----------|---------|-------------|
 | `* * * * *` | `print:process-queue` | Procesar cola de impresión (cada minuto) |
 | `0 2 * * 0` | `sunat:download-padron` | Descargar padrón reducido (domingo 02:00) |
+| `* * * * *` | `sunat:padron-queue` | Ejecutar en segundo plano la actualización del padrón pedida desde el panel |
 | `0 9 * * *` | `sunat:send-daily-summary` | Resumen Diario de boletas PENDIENTES de días previos (09:00) |
 | `0 12 * * *` | `sunat:send-daily-summary` | Reintento del Resumen Diario (12:00) |
 | `5 9 * * *` / `20 9 * * *` | `sunat:check-summaries` | Consultar estado de tickets tras el envío matutino |

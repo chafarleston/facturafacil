@@ -5,24 +5,33 @@ namespace App\Http\Controllers;
 use App\Models\Customer;
 use App\Services\SunatCustomerStatusService;
 use App\Services\SunatPadronService;
+use App\Services\SunatPadronUpdateService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Artisan;
 
 class SunatPadronController extends Controller
 {
-    public function index()
+    public function index(SunatPadronUpdateService $updateService)
     {
         $padronInfo = $this->getPadronInfo();
         $syncInfo = $this->getSyncInfo();
+        $updateStatus = $updateService->status();
 
-        return view('sunat-padron.index', compact('padronInfo', 'syncInfo'));
+        return view('sunat-padron.index', compact('padronInfo', 'syncInfo', 'updateStatus'));
     }
 
     public function downloadInfo(): RedirectResponse
     {
         return redirect()->route('sunat-padron.index')
             ->with('error', 'Para actualizar el padrón use el botón "Actualizar Padrón". La URL /sunat-padron/download no se debe abrir directamente; la descarga e importación solo se inician desde el formulario.');
+    }
+
+    // Estado de la actualización en segundo plano (lo consulta el panel por AJAX).
+    public function status(SunatPadronUpdateService $service): JsonResponse
+    {
+        return response()
+            ->json($service->status())
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate');
     }
 
     public function syncCustomers(SunatCustomerStatusService $service): RedirectResponse
@@ -43,60 +52,38 @@ class SunatPadronController extends Controller
         }
     }
 
-    public function download(): RedirectResponse
+    // Programa la actualización; el trabajo pesado lo ejecuta el scheduler (sunat:padron-queue).
+    public function download(SunatPadronUpdateService $service): RedirectResponse
     {
-        try {
-            $exitCode = Artisan::call('sunat:download-padron');
-            $output = trim(Artisan::output());
-
-            if ($exitCode === 0) {
-                return redirect()->route('sunat-padron.index')
-                    ->with('success', 'Padrón descargado e importado correctamente. ' . $output);
-            }
-
-            return redirect()->route('sunat-padron.index')
-                ->with('error', 'Error al descargar el padrón: ' . $output);
-        } catch (\Exception $e) {
-            return redirect()->route('sunat-padron.index')
-                ->with('error', 'Error: ' . $e->getMessage());
-        }
+        return $this->programarActualizacion($service, 'sunat-padron.index');
     }
 
-    public function downloadPadron(Request $request): RedirectResponse
+    // Compatibilidad con el botón de Empresa: también se ejecuta en segundo plano.
+    public function downloadPadron(SunatPadronUpdateService $service): RedirectResponse
     {
+        return $this->programarActualizacion($service, null);
+    }
+
+    private function programarActualizacion(SunatPadronUpdateService $service, ?string $route): RedirectResponse
+    {
+        $destino = $route ? redirect()->route($route) : redirect()->back();
+
         try {
-            $exitCode = Artisan::call('sunat:download-padron');
-            $output = trim(Artisan::output());
-            $message = 'Padrón descargado e importado';
-
-            if (preg_match('/([\d.,]+)\s+registros/i', $output, $matches)) {
-                $message .= ' - Registros: ' . $matches[1];
+            if ($service->isRunning()) {
+                return $destino->with('error', 'Ya hay una actualización del padrón en curso. Espere a que termine.');
             }
 
-            if (preg_match('/Bloqueados:\s*([\d.,]+)/i', $output, $matches)) {
-                $message .= ' - Clientes bloqueados: ' . $matches[1];
+            if (!$service->request(auth()->id())) {
+                return $destino->with('error', 'Ya hay una actualización del padrón en cola. Espere a que termine.');
             }
 
-            $payload = [
-                'status' => $exitCode === 0 ? 'success' : 'error',
-                'message' => $message . ($exitCode === 0 ? '' : ' - ' . $output),
-                'timestamp' => \Carbon\Carbon::now()->toDateTimeString(),
-            ];
-            file_put_contents(storage_path('app/padron_last_run.json'), json_encode($payload));
+            $mensaje = 'Actualización programada. El proceso corre en segundo plano y el estado se actualiza automáticamente.';
+            $destino->with('success', $mensaje);
 
-            if ($exitCode === 0) {
-                return redirect()->back()->with('status', $message);
-            }
-
-            return redirect()->back()->with('error', 'Error descargando padrón. Código: ' . $exitCode . ' - ' . $output);
-        } catch (\Exception $e) {
-            file_put_contents(storage_path('app/padron_last_run.json'), json_encode([
-                'status' => 'error',
-                'message' => 'Excepción: ' . $e->getMessage(),
-                'timestamp' => \Carbon\Carbon::now()->toDateTimeString(),
-            ]));
-
-            return redirect()->back()->with('error', 'Excepción al descargar padrón: ' . $e->getMessage());
+            // El botón de Empresa usa la clave "status" para mostrar el resultado.
+            return $route ? $destino : $destino->with('status', $mensaje);
+        } catch (\Throwable $e) {
+            return $destino->with('error', 'No se pudo programar la actualización: ' . $e->getMessage());
         }
     }
 

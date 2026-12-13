@@ -62,10 +62,42 @@
                 </div>
                 @endif
 
+                @php
+                    $updateActivo = in_array($updateStatus['status'] ?? 'idle', ['queued', 'running'], true);
+                    $updateColores = ['idle' => 'secondary', 'queued' => 'info', 'running' => 'primary', 'success' => 'success', 'error' => 'danger'];
+                    $updateColor = $updateColores[$updateStatus['status'] ?? 'idle'] ?? 'secondary';
+                    $updateTitulos = [
+                        'idle' => 'Sin actualización en curso',
+                        'queued' => 'Actualización en cola',
+                        'running' => 'Actualizando padrón...',
+                        'success' => 'Padrón actualizado',
+                        'error' => 'Error al actualizar el padrón',
+                    ];
+                @endphp
+
+                <div id="padronUpdateCard" class="border rounded p-3 mb-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <strong id="padronUpdateTitle">{{ $updateTitulos[$updateStatus['status'] ?? 'idle'] ?? 'Sin actualización en curso' }}</strong>
+                        <span id="padronUpdatePercent" class="badge badge-{{ $updateColor }}">{{ $updateStatus['percent'] ?? 0 }}%</span>
+                    </div>
+                    <div class="progress mt-2" style="height: 16px;">
+                        <div id="padronUpdateBar"
+                             class="progress-bar bg-{{ $updateColor }} {{ $updateActivo ? 'progress-bar-striped progress-bar-animated' : '' }}"
+                             style="width: {{ $updateStatus['percent'] ?? 0 }}%"></div>
+                    </div>
+                    <small id="padronUpdateMessage" class="text-muted d-block mt-1">{{ $updateStatus['message'] ?? '' }}</small>
+                    <small id="padronUpdateMeta" class="text-muted d-block"></small>
+                    <small id="padronUpdateHint" class="text-muted d-block mt-1 {{ $updateActivo ? '' : 'd-none' }}">
+                        Si el estado no cambia en 2 minutos, verifique que el programador esté activo o ejecute
+                        <code>php artisan sunat:download-padron</code> en el servidor.
+                    </small>
+                </div>
+
                 <form method="POST" action="{{ route('sunat-padron.download') }}">
                     @csrf
-                    <button type="submit" class="btn btn-primary" onclick="return confirm('¿Descargar el padrón de SUNAT? Esto puede tardar varios minutos.')">
-                        <i class="fas fa-download"></i> {{ $padronInfo['exists'] ? 'Actualizar Padrón' : 'Descargar Padrón' }}
+                    <button type="submit" class="btn btn-primary" {{ $updateActivo ? 'disabled' : '' }} onclick="return confirm('¿Programar la actualización del padrón? Se ejecuta en segundo plano y puede tardar varios minutos.')">
+                        <i class="fas fa-download"></i>
+                        {{ $updateActivo ? 'Actualización en curso...' : ($padronInfo['exists'] ? 'Actualizar Padrón' : 'Descargar Padrón') }}
                     </button>
                 </form>
 
@@ -150,3 +182,78 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const urlEstado = '{{ route('sunat-padron.status') }}';
+    const titulos = {
+        idle: 'Sin actualización en curso',
+        queued: 'Actualización en cola',
+        running: 'Actualizando padrón...',
+        success: 'Padrón actualizado',
+        error: 'Error al actualizar el padrón'
+    };
+    const colores = { idle: 'secondary', queued: 'info', running: 'primary', success: 'success', error: 'danger' };
+    let timer = null;
+
+    // Pinta el estado y el progreso en la tarjeta.
+    function pintar(d) {
+        const estado = d.status || 'idle';
+        const color = colores[estado] || 'secondary';
+        const activo = estado === 'queued' || estado === 'running';
+
+        document.getElementById('padronUpdateTitle').textContent = titulos[estado] || estado;
+
+        const badge = document.getElementById('padronUpdatePercent');
+        badge.textContent = (d.percent ?? 0) + '%';
+        badge.className = 'badge badge-' + color;
+
+        const bar = document.getElementById('padronUpdateBar');
+        bar.style.width = Math.max(0, Math.min(100, d.percent ?? 0)) + '%';
+        bar.className = 'progress-bar bg-' + color + (activo ? ' progress-bar-striped progress-bar-animated' : '');
+
+        document.getElementById('padronUpdateMessage').textContent = d.message || '';
+        document.getElementById('padronUpdateHint').classList.toggle('d-none', estado !== 'queued');
+
+        const meta = [];
+        if (d.records) meta.push('Registros: ' + Number(d.records).toLocaleString('es-PE'));
+        if (d.blocked !== undefined && d.blocked !== null) meta.push('Clientes bloqueados: ' + d.blocked);
+        if (d.started_at) meta.push('Inicio: ' + d.started_at);
+        if (d.finished_at) meta.push('Fin: ' + d.finished_at);
+        document.getElementById('padronUpdateMeta').textContent = meta.join(' · ');
+
+        return estado;
+    }
+
+    // Consulta el estado; al terminar detiene el sondeo (y recarga si fue exitoso).
+    async function consultar() {
+        try {
+            const res = await fetch(urlEstado, {
+                headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                cache: 'no-store'
+            });
+            if (!res.ok) return;
+
+            const data = await res.json();
+            const estado = pintar(data);
+
+            if (estado === 'success' || estado === 'error') {
+                clearInterval(timer);
+                if (estado === 'success') {
+                    setTimeout(function () { window.location.reload(); }, 2500);
+                }
+            }
+        } catch (e) {
+            // Sin conexión momentánea: se reintenta en el próximo ciclo.
+        }
+    }
+
+    pintar(@json($updateStatus));
+
+    if (['queued', 'running'].includes(@json($updateStatus['status'] ?? 'idle'))) {
+        timer = setInterval(consultar, 5000);
+    }
+});
+</script>
+@endpush

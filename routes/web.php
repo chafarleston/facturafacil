@@ -119,6 +119,7 @@ Route::middleware(['auth', \App\Http\Middleware\RestaurantAccess::class])->group
         Route::resource('permissions', \App\Http\Controllers\PermissionController::class);
         Route::resource('auxiliary-items', \App\Http\Controllers\AuxiliaryItemController::class);
         Route::get('/sunat-padron', [SunatPadronController::class, 'index'])->name('sunat-padron.index');
+        Route::get('/sunat-padron/status', [SunatPadronController::class, 'status'])->name('sunat-padron.status');
         Route::get('/sunat-padron/download', [SunatPadronController::class, 'downloadInfo'])->name('sunat-padron.download.info');
         Route::post('/sunat-padron/download', [SunatPadronController::class, 'download'])->name('sunat-padron.download');
         Route::post('/sunat-padron/sync-customers', [SunatPadronController::class, 'syncCustomers'])->name('sunat-padron.sync');

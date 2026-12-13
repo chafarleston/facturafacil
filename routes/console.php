@@ -22,6 +22,12 @@ Artisan::command('inspire', function () {
 // Tareas programadas (Laravel 11+ usa routes/console.php; App\Console\Kernel::schedule() NO se ejecuta)
 Schedule::command('print:process-queue')->everyMinute()->withoutOverlapping();
 Schedule::command('sunat:download-padron')->weeklyOn(0, '02:00');
+// Actualizaciones solicitadas desde el panel: se ejecutan en segundo plano para no bloquear otras tareas.
+Schedule::command('sunat:padron-queue')
+    ->everyMinute()
+    ->withoutOverlapping(180)
+    ->appendOutputTo(storage_path('logs/sunat-padron-queue.log'))
+    ->runInBackground();
 
 // Facturación electrónica: boletas al día siguiente (09:00), reintento a las 12:00, check tras enviar, alerta si persiste
 Schedule::command('sunat:send-daily-summary')->dailyAt('09:00')->withoutOverlapping();

@@ -138,7 +138,7 @@ class SunatPadronImporter
                     $batch = 0;
 
                     if ($progress) {
-                        $progress($count);
+                        $progress($count, (int) ftell($handle));
                     }
                 }
             }
