@@ -34,6 +34,19 @@ use Barryvdh\DomPDF\Facade\Pdf;
 
 class RestaurantController extends Controller
 {
+    // Clientes activos para el modal de cobro; sin la caché de 5 minutos del index.
+    public function customers(): \Illuminate\Http\JsonResponse
+    {
+        $companyId = Company::mainCompanyId();
+
+        $customers = Customer::where('company_id', $companyId)
+            ->where('estado', 'ACTIVO')
+            ->orderBy('nombre')
+            ->get(['id', 'nombre', 'documento_tipo', 'documento_numero']);
+
+        return response()->json(['customers' => $customers]);
+    }
+
     public function index(Request $request, PrintServerService $printServer)
     {
         $companyId = $request->company_id ?? Company::first()->id;

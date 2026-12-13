@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\CashRegister;
 use App\Models\Company;
+use App\Models\Customer;
 use App\Models\Floor;
 use App\Models\Product;
 use App\Models\RestaurantOrder;
@@ -21,6 +22,8 @@ class E2ETestSeeder extends Seeder
     public const TABLE_NAME = 'E2E Mesa';
     public const PRODUCT_NAME = 'E2E Producto';
     public const PRODUCT_CODE = 'E2E-001';
+    public const CUSTOMER_NAME = 'E2E Cliente Cobro';
+    public const CUSTOMER_DOCUMENT = '70000001';
     public const USER_A_EMAIL = 'e2e.a@example.com';
     public const USER_B_EMAIL = 'e2e.b@example.com';
     public const PASSWORD = 'E2eTest123!';
@@ -108,8 +111,18 @@ class E2ETestSeeder extends Seeder
                 ]
             );
 
+            Customer::updateOrCreate(
+                ['company_id' => $company->id, 'documento_numero' => self::CUSTOMER_DOCUMENT],
+                [
+                    'documento_tipo' => '1',
+                    'nombre' => self::CUSTOMER_NAME,
+                    'estado' => 'ACTIVO',
+                ]
+            );
+
             Cache::forget('restaurant_products_' . $company->id);
             Cache::forget('restaurant_categories_' . $company->id);
+            Cache::forget('restaurant_customers_' . $company->id);
         });
     }
 }

@@ -113,6 +113,8 @@ class CustomerController extends Controller
     public function destroy(Customer $customer)
     {
         $customer->update(['estado' => 'INACTIVO']);
+        \Illuminate\Support\Facades\Cache::forget('restaurant_customers_' . $customer->company_id);
+
         return back()->with('success', 'Cliente desactivado');
     }
 }

@@ -218,6 +218,7 @@ Route::get('/customers/search', [CustomerApiController::class, 'search'])->name(
 
     // Restaurant Routes
     Route::get('/restaurant', [RestaurantController::class, 'index'])->name('restaurant.index');
+    Route::get('/restaurant/customers', [RestaurantController::class, 'customers'])->name('restaurant.customers');
     Route::get('/restaurant/kiosk-orders', [RestaurantController::class, 'kioskOrders'])->name('restaurant.kioskOrders');
     Route::post('/restaurant/kiosk-charge/{orderId}', [RestaurantController::class, 'chargeKioskOrder'])->name('restaurant.kioskCharge');
     Route::post('/restaurant/kiosk-send/{orderId}', [RestaurantController::class, 'kioskSendToKitchen'])->name('restaurant.kioskSend');

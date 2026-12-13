@@ -986,6 +986,7 @@ let restaurantAuxiliaryItems = @json($auxiliaryItems);
 const printServerUrl = @json(config('print-server.url', 'http://127.0.0.1:9100'));
 let productsData = @json($products);
 let customersData = @json($customers);
+const restaurantCustomersUrl = @json(route('restaurant.customers'));
 let seriesData = @json($series);
 let allFloors = @json($floors);
 let igvPercent = {{ $igvPercent ?? 18 }};
@@ -1005,6 +1006,8 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     pollRestaurantData();
     setInterval(pollRestaurantData, 10000);
+    // Mantiene fresca la lista de clientes del modal de cobro (por si se crearon en otra pestaña).
+    refreshCustomers();
 
     const psBadge = document.getElementById('printServerBadge');
     if (psBadge) {
@@ -2509,6 +2512,7 @@ function showChargeModal() {
     }
     document.getElementById('chargeOverlay').style.display = 'flex';
     updateChargeSerie();
+    refreshCustomers();
 }
 
 function addPaymentRow(amount) {
@@ -2647,6 +2651,7 @@ function showSplitModal() {
     document.getElementById('splitOverlay').style.display = 'flex';
     addSplit();
     updateSplitTotals();
+    refreshCustomers();
 }
 
 function closeSplitModal() {
@@ -2850,7 +2855,7 @@ function searchSplitCustomers(splitId, term) {
     let html = '';
     results.slice(0, 10).forEach(function(customer) {
         const safeName = (customer.nombre || '').replace(/'/g, "\\'");
-        html += '<div class="customer-option" onclick="selectSplitCustomer(' + splitId + ', ' + customer.id + ', \'' + safeName + '\')">' +
+        html += '<div class="customer-option" onmousedown="selectSplitCustomer(' + splitId + ', ' + customer.id + ', \'' + safeName + '\')">' +
             '<div class="customer-option-name">' + customer.nombre + '</div>' +
             '<div class="customer-option-doc">' + (customer.documento_tipo || '') + ': ' + (customer.documento_numero || '') + '</div></div>';
     });
@@ -3068,12 +3073,29 @@ function searchChargeCustomers(term) {
     }
     let html = '';
     results.slice(0, 10).forEach(customer => {
-        html += '<div class="customer-option" onclick="selectChargeCustomer(' + customer.id + ', \'' + customer.nombre.replace(/'/g, "\\'") + '\')">' +
+        html += '<div class="customer-option" onmousedown="selectChargeCustomer(' + customer.id + ', \'' + customer.nombre.replace(/'/g, "\\'") + '\')">' +
             '<div class="customer-option-name">' + customer.nombre + '</div>' +
             '<div class="customer-option-doc">' + (customer.documento_tipo || '') + ': ' + (customer.documento_numero || '') + '</div></div>';
     });
     document.getElementById('chargeCustomerDropdown').innerHTML = html;
     document.getElementById('chargeCustomerDropdown').style.display = 'block';
+}
+
+// Recarga los clientes activos para que el modal de cobro vea los recién creados.
+function refreshCustomers() {
+    return fetch(restaurantCustomersUrl, {
+        headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+        cache: 'no-store'
+    })
+    .then(function(res) { return res.ok ? res.json() : null; })
+    .then(function(data) {
+        if (data && Array.isArray(data.customers)) {
+            customersData = data.customers;
+        }
+    })
+    .catch(function() {
+        // Si falla, se conserva la lista ya cargada.
+    });
 }
 
 function selectChargeCustomer(id, nombre) {

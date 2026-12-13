@@ -1197,6 +1197,8 @@ POST /restaurant/kitchen/{orderId}/deliver → deliverKitchenOrder()
 ```
 showChargeModal() [JS]:
    - Cliente por defecto: "Clientes Varios" (DNI 88888888)
+   - Al abrirse refresca la lista con GET /restaurant/customers (sin la caché de 5 min del index)
+   - Las opciones del buscador se seleccionan con onmousedown (el blur del input ya no las oculta antes del click)
    - Totales con IGV dinámico
    - Botón: "COBRAR S/ xxx.xx"
 
