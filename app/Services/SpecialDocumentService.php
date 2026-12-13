@@ -89,7 +89,7 @@ class SpecialDocumentService
         $addr->setDistrito($company->distrito ?? 'LIMA');
         $addr->setUrbanizacion('-');
         $addr->setDireccion($company->direccion);
-        $addr->setCodLocal('0000');
+        $addr->setCodLocal($company->codigoEstablecimientoSunat());
         $gc->setAddress($addr);
         return $gc;
     }

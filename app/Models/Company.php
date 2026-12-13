@@ -11,7 +11,7 @@ class Company extends Model
 
     protected $fillable = [
         'ruc', 'razon_social', 'nombre_comercial', 'direccion',
-        'departamento', 'provincia', 'distrito', 'ubigeo',
+        'departamento', 'provincia', 'distrito', 'ubigeo', 'codigo_establecimiento',
         'telefono', 'email', 'logo', 'certificado_path',
         'certificado_password', 'certificado_vence',
         'tipo_contribuyente', 'estado',
@@ -24,6 +24,21 @@ class Company extends Model
         'igv_percent' => 'decimal:2',
         'reduced_igv_percent' => 'decimal:2',
     ];
+
+    // Normaliza el código de establecimiento a 4 dígitos (0000 = domicilio fiscal).
+    public function setCodigoEstablecimientoAttribute($value): void
+    {
+        $digits = preg_replace('/\D/', '', (string) $value);
+        $this->attributes['codigo_establecimiento'] = str_pad(substr($digits, -4), 4, '0', STR_PAD_LEFT);
+    }
+
+    // Código de establecimiento que se envía a SUNAT.
+    public function codigoEstablecimientoSunat(): string
+    {
+        $codigo = (string) ($this->codigo_establecimiento ?? '');
+
+        return $codigo === '' ? '0000' : str_pad($codigo, 4, '0', STR_PAD_LEFT);
+    }
 
     public function getActiveIgvPercent(): float
     {

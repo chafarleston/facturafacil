@@ -1340,7 +1340,7 @@ class GreenterService
         $address->setDistrito($company->distrito ?? 'LIMA');
         $address->setUrbanizacion('-');
         $address->setDireccion($company->direccion);
-        $address->setCodLocal('0000');
+        $address->setCodLocal($company->codigoEstablecimientoSunat());
         $greenterCompany->setAddress($address);
         
         return $greenterCompany;

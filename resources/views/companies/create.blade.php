@@ -87,6 +87,11 @@
                 <label>Dirección</label>
                 <input type="text" name="direccion" class="form-control">
             </div>
+            <div class="form-group">
+                <label>Código de establecimiento (SUNAT)</label>
+                <input type="text" name="codigo_establecimiento" value="{{ old('codigo_establecimiento', '0000') }}" class="form-control" maxlength="4" inputmode="numeric" pattern="\d{0,4}" placeholder="0000">
+                <small class="form-text text-muted">0000 = domicilio fiscal. Use 0001, 0002... si es una sucursal.</small>
+            </div>
             <div class="row">
                 <div class="col-md-6">
                     <div class="form-group">
