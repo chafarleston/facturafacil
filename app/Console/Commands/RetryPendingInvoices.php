@@ -9,14 +9,21 @@ use Illuminate\Console\Command;
 
 class RetryPendingInvoices extends Command
 {
-    protected $signature = 'sunat:retry-pending {--type=all : Tipo de documento (01=facura, 03=boleta, all=todos)}';
+    protected $signature = 'sunat:retry-pending
+        {--type=all : Tipo de documento (01=factura, 03=boleta, all=todos)}
+        {--pending-only : Reintentar solo PENDIENTE/ERROR (excluye RECHAZADO)}';
     protected $description = 'Reenvía facturas/boletas pendientes a SUNAT';
 
     public function handle()
     {
         $type = $this->option('type');
 
-        $query = Invoice::whereIn('sunat_estado', ['PENDIENTE', 'ERROR', 'RECHAZADO'])
+        // El ciclo automático usa --pending-only para no reintentar rechazados a diario.
+        $estados = $this->option('pending-only')
+            ? ['PENDIENTE', 'ERROR']
+            : ['PENDIENTE', 'ERROR', 'RECHAZADO'];
+
+        $query = Invoice::whereIn('sunat_estado', $estados)
             ->whereIn('tipo_documento', ['01', '03', '07', '08']);
 
         if ($type !== 'all') {

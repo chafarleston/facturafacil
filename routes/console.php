@@ -32,6 +32,9 @@ Schedule::command('sunat:padron-queue')
 // Facturación electrónica: boletas al día siguiente (09:00), reintento a las 12:00, check tras enviar, alerta si persiste
 Schedule::command('sunat:send-daily-summary')->dailyAt('09:00')->withoutOverlapping();
 Schedule::command('sunat:send-daily-summary')->dailyAt('12:00')->withoutOverlapping();
+// Red de seguridad diaria: reintenta lo que quedó pendiente (sin reintentar rechazados).
+Schedule::command('sunat:send-daily-summary')->dailyAt('10:00')->withoutOverlapping();
+Schedule::command('sunat:retry-pending --pending-only')->dailyAt('10:05')->withoutOverlapping();
 Schedule::command('sunat:check-summaries')->dailyAt('09:05')->withoutOverlapping();
 Schedule::command('sunat:check-summaries')->dailyAt('09:20')->withoutOverlapping();
 Schedule::command('sunat:check-summaries')->dailyAt('12:05')->withoutOverlapping();
