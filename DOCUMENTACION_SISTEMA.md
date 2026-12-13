@@ -1204,6 +1204,7 @@ showChargeModal() [JS]:
 
 processCharge() [JS] → POST /restaurant/orders/{id}/charge
 → chargeOrder() [PHP]:
+   0. Antes de imprimir: toast con el estado SUNAT (`data.sunat`) — verde ACEPTADA, rojo RECHAZADA, amarillo pendiente; las boletas indican que van al Resumen Diario
    1. Verifica: usuario no mozo
    2. Verifica: caja abierta en la empresa
    3. Verifica: orden no OPEN, tiene items

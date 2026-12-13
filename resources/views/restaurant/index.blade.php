@@ -577,8 +577,8 @@
 @endif
 
 {{-- Modal Toast --}}
-<div id="toastAlert" style="display:none; position:fixed; top:20px; right:20px; z-index:99999; background:#28a745; color:white; padding:15px 25px; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.2); font-weight:bold; font-size:14px;">
-    <i class="fas fa-check-circle mr-2"></i> <span id="toastMessage">Operación exitosa</span>
+<div id="toastAlert" style="display:none; position:fixed; top:20px; right:20px; z-index:99999; background:#28a745; color:white; padding:15px 25px; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.2); font-weight:bold; font-size:14px; max-width:420px; align-items:center;">
+    <i class="fas fa-check-circle mr-2" id="toastIcon"></i> <span id="toastMessage">Operación exitosa</span>
 </div>
 
 {{-- Modal Cantidad --}}
@@ -1751,11 +1751,23 @@ function showError(msg) {
     };
 }
 
-function showToast(msg) {
-    document.getElementById('toastMessage').textContent = msg;
+function showToast(msg, type) {
+    const colores = { success: '#28a745', error: '#dc3545', warning: '#ffc107', info: '#17a2b8' };
+    const iconos = { success: 'fa-check-circle', error: 'fa-times-circle', warning: 'fa-exclamation-triangle', info: 'fa-info-circle' };
+    const estilo = colores[type] ? type : 'success';
+
     const toast = document.getElementById('toastAlert');
+    const icon = document.getElementById('toastIcon');
+
+    toast.style.background = colores[estilo];
+    toast.style.color = estilo === 'warning' ? '#212529' : '#fff';
+    if (icon) icon.className = 'fas ' + iconos[estilo] + ' mr-2';
+
+    document.getElementById('toastMessage').textContent = msg;
     toast.style.display = 'flex';
-    setTimeout(function() { toast.style.display = 'none'; }, 3000);
+
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(function() { toast.style.display = 'none'; }, 4000);
 }
 
 function sendToKitchen() {
@@ -3152,6 +3164,36 @@ function onCustomerCreated(customer) {
     }
 }
 
+// Toast con el estado SUNAT del comprobante recién emitido.
+function mostrarEstadoSunat(documentType, sunat, fullNumber) {
+    const numero = fullNumber ? ' ' + fullNumber : '';
+
+    if (documentType === '01') {
+        if (sunat && sunat.success) {
+            showToast('Factura' + numero + ' ACEPTADA por SUNAT', 'success');
+            return;
+        }
+
+        if (sunat && sunat.code === 'ALREADY_SENT') {
+            showToast('Factura' + numero + ' ya estaba enviada a SUNAT', 'info');
+            return;
+        }
+
+        const pendiente = !sunat || ['NO_CERT', 'NO_COMPANY', 'BUILD_ERROR', 'EXCEPTION'].includes(sunat.code);
+        const detalle = (sunat && sunat.description) ? sunat.description : 'SUNAT no confirmó el envío';
+
+        showToast(
+            'Factura' + numero + (pendiente ? ' generada, pendiente de SUNAT: ' : ' RECHAZADA por SUNAT: ') + detalle,
+            pendiente ? 'warning' : 'error'
+        );
+        return;
+    }
+
+    if (documentType === '03') {
+        showToast('Boleta' + numero + ' registrada: se enviará a SUNAT en el Resumen Diario', 'info');
+    }
+}
+
 function processCharge() {
     if (!currentOrderId) return;
     const total = parseFloat(document.getElementById('chargeTotal').textContent.replace('S/ ', '')) || 0;
@@ -3207,6 +3249,10 @@ function processCharge() {
             var vuelto = data.vuelto || 0;
             var msg = 'Total: S/ ' + data.total.toFixed(2);
             if (vuelto > 0) msg += '\nVuelto: S/ ' + vuelto.toFixed(2);
+            if (data.document_type === '01' && data.sunat && !data.sunat.success) {
+                msg += '\n\nSUNAT: ' + (data.sunat.description || 'pendiente de envío');
+            }
+            mostrarEstadoSunat(data.document_type, data.sunat, data.full_number);
             showConfirm(msg + '\n\n¿Desea imprimir el comprobante?', function() {
                 window.open('/pos/print/' + invoiceId + '/80mm', '_blank', 'width=400,height=600');
                 location.reload();
