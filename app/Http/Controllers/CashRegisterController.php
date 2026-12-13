@@ -693,6 +693,33 @@ class CashRegisterController extends Controller
             ->values()
             ->all();
 
+        // Resumen propio de la caja cuando el reporte se filtra por una caja.
+        $cashregisterSummary = null;
+        if ($cashregister) {
+            $ventasEfectivo = round((float) ($pagoBase['EFECTIVO'] ?? 0), 2);
+            $totalIngresos = round((float) ($cashregister->total_ingresos ?? 0), 2);
+            $totalEgresos = round((float) ($cashregister->total_egresos ?? 0), 2);
+            $montoCierre = round((float) ($cashregister->monto_cierre ?? 0), 2);
+
+            // Saldo Final de Efectivo = apertura + ventas efectivo + ingresos - egresos - cierre.
+            $saldoFinal = round(
+                (float) ($cashregister->monto_apertura ?? 0)
+                + $ventasEfectivo
+                + $totalIngresos
+                - $totalEgresos
+                - $montoCierre,
+                2
+            );
+
+            $cashregisterSummary = [
+                'ventas_efectivo' => $ventasEfectivo,
+                'total_ingresos' => $totalIngresos,
+                'total_egresos' => $totalEgresos,
+                'monto_cierre' => $montoCierre,
+                'saldo_final' => $saldoFinal,
+            ];
+        }
+
         return [
             'inicio' => $inicio,
             'fin' => $fin,
@@ -707,6 +734,7 @@ class CashRegisterController extends Controller
             'tipoDocumento' => $tipoSeleccionado ?: '',
             'metodoPago' => $metodoSeleccionado,
             'cashregister' => $cashregister,
+            'cashregisterSummary' => $cashregisterSummary,
             'chartData' => [
                 'diario' => $porDia,
                 'tipos' => $porTipoChart,
@@ -768,10 +796,10 @@ class CashRegisterController extends Controller
         $sheet->setCellValue('A3', $data['company']->nombre_comercial ?? $data['company']->razon_social);
 
         $filtros = 'Filtros: Tipo: ' . ($data['tipoDocumento'] ?: 'Todos')
-            . ' | Pago: ' . ($data['metodoPago'] ?: 'Todos');
-        if ($data['cashregister']) {
-            $filtros .= ' | Caja #' . $data['cashregister']->id;
-        }
+            . ' | Pago: ' . ($data['metodoPago'] ?: 'Todos')
+            . ($data['cashregister']
+                ? ' | Detalle: Caja #' . $data['cashregister']->id
+                : ' | Detalle: Documentos');
         $sheet->setCellValue('A4', $filtros);
 
         $rows = [[
@@ -816,6 +844,37 @@ class CashRegisterController extends Controller
 
         foreach (range('A', 'L') as $col) {
             $sheet->getColumnDimension($col)->setAutoSize(true);
+        }
+
+        // Hoja con el resumen de la caja (solo cuando el reporte se filtra por caja).
+        if (!empty($data['cashregisterSummary'])) {
+            $caja = $data['cashregister'];
+            $resumen = $data['cashregisterSummary'];
+
+            $cajaSheet = $spreadsheet->createSheet();
+            $cajaSheet->setTitle('Caja');
+            $cajaSheet->fromArray([
+                ['RESUMEN DE CAJA'],
+                ['Caja #', $caja->id],
+                ['Usuario', $caja->user?->name ?? 'Eliminado'],
+                ['Apertura', $caja->fecha_apertura?->format('d/m/Y H:i')],
+                ['Cierre', $caja->fecha_cierre?->format('d/m/Y H:i') ?? 'Abierta'],
+                ['Estado', $caja->estado],
+                [],
+                ['Monto apertura', (float) ($caja->monto_apertura ?? 0)],
+                ['Monto cierre', $resumen['monto_cierre']],
+                ['Ventas efectivo', $resumen['ventas_efectivo']],
+                ['Ingresos', $resumen['total_ingresos']],
+                ['Egresos', $resumen['total_egresos']],
+                ['Saldo final de efectivo', $resumen['saldo_final']],
+            ], null, 'A1');
+
+            $cajaSheet->getStyle('A1')->getFont()->setBold(true);
+            $cajaSheet->getStyle('A8:A13')->getFont()->setBold(true);
+            $cajaSheet->getStyle('B8:B13')->getNumberFormat()->setFormatCode('#,##0.00');
+            $cajaSheet->getColumnDimension('A')->setAutoSize(true);
+            $cajaSheet->getColumnDimension('B')->setAutoSize(true);
+            $spreadsheet->setActiveSheetIndex(0);
         }
 
         // Hoja adicional con los gráficos del reporte.

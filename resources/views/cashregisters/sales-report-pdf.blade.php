@@ -75,6 +75,23 @@
         </tr>
     </table>
 
+    @if($cashregisterSummary)
+    <table class="resumen" style="margin-bottom:8px;">
+        <tr>
+            <td class="titulo">RESUMEN DE CAJA #{{ $cashregister->id }}</td>
+            <td class="text-right">Usuario: {{ $cashregister->user?->name ?? 'Eliminado' }}</td>
+            <td class="text-right">Apertura: {{ $cashregister->fecha_apertura?->format('d/m/Y H:i') }}</td>
+            <td class="text-right">Cierre: {{ $cashregister->fecha_cierre?->format('d/m/Y H:i') ?? 'Abierta' }}</td>
+        </tr>
+        <tr>
+            <td>Monto apertura: S/ {{ number_format($cashregister->monto_apertura ?? 0, 2) }}</td>
+            <td>Monto cierre: S/ {{ number_format($cashregisterSummary['monto_cierre'], 2) }}</td>
+            <td>Ventas efectivo: S/ {{ number_format($cashregisterSummary['ventas_efectivo'], 2) }}</td>
+            <td>Saldo final: S/ {{ number_format($cashregisterSummary['saldo_final'], 2) }}</td>
+        </tr>
+    </table>
+    @endif
+
     @if(!empty($charts))
     <div style="margin-bottom:8px;">
         <div class="bold" style="font-size:11px; margin-bottom:4px;">GRÁFICOS</div>
@@ -92,6 +109,9 @@
     </table>
     @endif
 
+    <div class="bold" style="font-size:11px; margin:6px 0 4px;">
+        {{ $cashregister ? 'DETALLE DE LA CAJA #' . $cashregister->id : 'DETALLE POR DOCUMENTOS' }}
+    </div>
     <table class="detalle">
         <thead>
             <tr>

@@ -91,6 +91,35 @@
 </div>
 @endif
 
+@if($cashregisterSummary)
+<div class="card card-outline card-warning">
+    <div class="card-header">
+        <h3 class="card-title"><i class="fas fa-cash-register"></i> Resumen de caja #{{ $cashregister->id }}</h3>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-3"><strong>Usuario:</strong><br>{{ $cashregister->user?->name ?? 'Eliminado' }}</div>
+            <div class="col-md-3"><strong>Apertura:</strong><br>{{ $cashregister->fecha_apertura?->format('d/m/Y H:i') }}</div>
+            <div class="col-md-3"><strong>Cierre:</strong><br>{{ $cashregister->fecha_cierre?->format('d/m/Y H:i') ?? 'Abierta' }}</div>
+            <div class="col-md-3"><strong>Estado:</strong><br>{{ $cashregister->estado }}</div>
+        </div>
+        <div class="row mt-3">
+            <div class="col-md-2"><strong>Monto apertura</strong><br>S/ {{ number_format($cashregister->monto_apertura ?? 0, 2) }}</div>
+            <div class="col-md-2"><strong>Monto cierre</strong><br>S/ {{ number_format($cashregisterSummary['monto_cierre'], 2) }}</div>
+            <div class="col-md-2"><strong>Ventas efectivo</strong><br>S/ {{ number_format($cashregisterSummary['ventas_efectivo'], 2) }}</div>
+            <div class="col-md-2"><strong>Ingresos</strong><br>S/ {{ number_format($cashregisterSummary['total_ingresos'], 2) }}</div>
+            <div class="col-md-2"><strong>Egresos</strong><br>S/ {{ number_format($cashregisterSummary['total_egresos'], 2) }}</div>
+            <div class="col-md-2">
+                <strong>Saldo final</strong><br>
+                <span class="{{ $cashregisterSummary['saldo_final'] < 0 ? 'text-danger' : 'text-success' }}">
+                    S/ {{ number_format($cashregisterSummary['saldo_final'], 2) }}
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+@endif
+
 <div class="row">
     <div class="col-lg-3 col-6">
         <div class="small-box bg-info">
@@ -211,7 +240,10 @@
 
 <div class="card">
     <div class="card-header">
-        <h3 class="card-title">Detalle de ventas ({{ $cantidad }})</h3>
+        <h3 class="card-title">
+            {{ $cashregister ? 'Detalle de la caja #' . $cashregister->id : 'Detalle por documentos' }} ({{ $cantidad }})
+            <span class="badge badge-{{ $cashregister ? 'warning' : 'info' }} ml-2">{{ $cashregister ? 'CAJA' : 'DOCUMENTOS' }}</span>
+        </h3>
     </div>
     <div class="card-body table-responsive p-0">
         <table class="table table-sm table-hover text-nowrap mb-0">
