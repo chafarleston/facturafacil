@@ -1297,6 +1297,13 @@ POST /pos/open-drawer → devuelve { data: base64, printer, ip, port, type }
    JS envía fetch a http://localhost:9100/print (mode: no-cors, form-urlencoded)
 ```
 
+Vender sin stock:
+- Opción **"Permitir vender productos sin stock"** en Configuración de Punto de Venta (`/pos-settings`).
+- Flag: `settings.pos_allow_sale_without_stock` (`Setting::allowPosSaleWithoutStock()`).
+- Activado: el POS permite agregar y aumentar productos con stock 0 o negativo; la venta se registra y el stock queda negativo (el backend ya lo permitía).
+- Desactivado: el POS bloquea con "Sin stock" / "Stock insuficiente".
+- Aplica solo al POS; Restaurante, Kiosko y autopedido no validan stock.
+
 ---
 
 ### 19.4 Caja Registradora

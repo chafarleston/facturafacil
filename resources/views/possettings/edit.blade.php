@@ -46,6 +46,18 @@
                         </div>
                     </div>
 
+                    <div class="form-check mb-2 mt-3">
+                        <input class="form-check-input" type="checkbox" name="allow_sale_without_stock" id="allow_sale_without_stock" value="1"
+                            {{ $allowSaleWithoutStock ? 'checked' : '' }}>
+                        <label class="form-check-label" for="allow_sale_without_stock">
+                            Permitir vender productos sin stock
+                        </label>
+                    </div>
+                    <small class="text-muted d-block">
+                        Si está desactivado, el POS bloquea los productos con stock 0 o menor. Al activarlo, la venta se
+                        registra igual y el stock queda negativo.
+                    </small>
+
                     <hr>
 
                     <h5 class="mb-3"><i class="fas fa-cash-register"></i> Cajón</h5>

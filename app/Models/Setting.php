@@ -77,6 +77,12 @@ class Setting extends Model
         static::set('pos_' . $key, $value);
     }
 
+    // Permite vender productos sin stock desde el Punto de Venta.
+    public static function allowPosSaleWithoutStock(): bool
+    {
+        return static::pos('allow_sale_without_stock', '0') === '1';
+    }
+
     public static function kiosk(string $key, $default = null)
     {
         return static::get('kiosk_' . $key, $default);

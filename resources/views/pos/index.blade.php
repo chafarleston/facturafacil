@@ -543,6 +543,7 @@ const showProductImages = {{ $showProductImages ? 'true' : 'false' }};
 const showCategoryImages = {{ $showCategoryImages ? 'true' : 'false' }};
 const defaultDocumentType = @json($defaultDocumentType);
 const defaultPaymentMethod = @json($defaultPaymentMethod);
+const allowSaleWithoutStock = {{ $allowSaleWithoutStock ? 'true' : 'false' }};
 const posPaymentMethods = ['EFECTIVO', 'TARJETA', 'YAPE', 'PLIN', 'TRANSFERENCIA'];
 
 function normalizePaymentMethod(method) {
@@ -798,14 +799,14 @@ function addToSale(productId) {
     const product = productsData.find(p => p.id === productId);
     if (!product) return;
     
-    if (!product.is_composite && product.stock <= 0) {
+    if (!product.is_composite && !allowSaleWithoutStock && product.stock <= 0) {
         showError('Sin stock');
         return;
     }
     
     const existingItem = tab.items.find(item => item.id === productId);
     if (existingItem) {
-        if (product.is_composite || existingItem.quantity < product.stock) {
+        if (product.is_composite || allowSaleWithoutStock || existingItem.quantity < product.stock) {
             existingItem.quantity++;
         } else {
             showError('Stock insuficiente');
@@ -844,7 +845,7 @@ function increaseQty(productId) {
     var tab = getActiveTab();
     if (!tab) return;
     const item = tab.items.find(item => item.id === productId);
-    if (item && (item.is_composite || item.quantity < item.stock)) {
+    if (item && (item.is_composite || allowSaleWithoutStock || item.quantity < item.stock)) {
         item.quantity++;
         renderSaleItems();
         renderTabs();

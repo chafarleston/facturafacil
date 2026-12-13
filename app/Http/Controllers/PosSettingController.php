@@ -23,6 +23,7 @@ class PosSettingController extends Controller
             'defaultDocumentType' => Setting::pos('default_document_type', '03'),
             'defaultPaymentMethod' => Setting::pos('default_payment_method', 'EFECTIVO'),
             'openDrawerCash' => Setting::pos('open_drawer_cash', '1') === '1',
+            'allowSaleWithoutStock' => Setting::allowPosSaleWithoutStock(),
         ]);
     }
 
@@ -40,6 +41,7 @@ class PosSettingController extends Controller
         Setting::setPos('default_document_type', $validated['default_document_type']);
         Setting::setPos('default_payment_method', $validated['default_payment_method']);
         Setting::setPos('open_drawer_cash', $request->boolean('open_drawer_cash') ? '1' : '0');
+        Setting::setPos('allow_sale_without_stock', $request->boolean('allow_sale_without_stock') ? '1' : '0');
 
         return redirect()->route('pos-settings.edit')
             ->with('success', 'Configuración del Punto de Venta guardada correctamente.');

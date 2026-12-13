@@ -56,8 +56,9 @@ class PosController extends Controller
         $showCategoryImages = \App\Models\Setting::showCategoryImages('pos');
         $defaultDocumentType = \App\Models\Setting::pos('default_document_type', '03');
         $defaultPaymentMethod = \App\Models\Setting::pos('default_payment_method', 'EFECTIVO');
+        $allowSaleWithoutStock = \App\Models\Setting::allowPosSaleWithoutStock();
 
-        return view('pos.index', compact('categories', 'products', 'customers', 'series', 'cajaAbierta', 'mainCompany', 'showProductImages', 'showCategoryImages', 'defaultDocumentType', 'defaultPaymentMethod'));
+        return view('pos.index', compact('categories', 'products', 'customers', 'series', 'cajaAbierta', 'mainCompany', 'showProductImages', 'showCategoryImages', 'defaultDocumentType', 'defaultPaymentMethod', 'allowSaleWithoutStock'));
     }
     
     public function store(Request $request, SunatCustomerStatusService $statusService)
