@@ -30,7 +30,15 @@ class RetryPendingInvoices extends Command
             $query->where('tipo_documento', $type);
         }
 
-        $invoices = $query->get();
+        // SUNAT: solo 3 días calendario desde la fecha de emisión (incluida).
+        $limite = now()->subDays(Invoice::DIAS_PLAZO_ENVIO - 1)->toDateString();
+        $omitidos = (clone $query)->whereDate('fecha_emision', '<', $limite)->count();
+
+        if ($omitidos > 0) {
+            $this->warn("Se omiten {$omitidos} documento(s) fuera del plazo de " . Invoice::DIAS_PLAZO_ENVIO . " días (emitidos antes del {$limite}).");
+        }
+
+        $invoices = $query->dentroDelPlazoEnvio()->get();
 
         if ($invoices->isEmpty()) {
             $this->info('No hay documentos pendientes');

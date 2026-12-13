@@ -1178,6 +1178,15 @@ class GreenterService
                 'description' => 'Este documento no se envía por el flujo directo de facturas'
             ];
         }
+
+        // SUNAT: solo 3 días calendario desde la fecha de emisión (incluida).
+        if (!$invoice->estaDentroDelPlazoEnvio()) {
+            return [
+                'success' => false,
+                'code' => 'FUERA_DE_PLAZO',
+                'description' => 'Fuera del plazo SUNAT de ' . \App\Models\Invoice::DIAS_PLAZO_ENVIO . ' días desde la fecha de emisión (' . $invoice->fecha_emision . ').'
+            ];
+        }
         
         $this->company = $company;
         

@@ -109,13 +109,21 @@ class SummaryController extends Controller
     public function retryPending(GreenterService $greenterService, SummaryService $summaryService)
     {
         $this->authorize('permission', 'send_sunat');
-        $invoices = \App\Models\Invoice::whereIn('sunat_estado', ['PENDIENTE', 'ERROR', 'RECHAZADO'])
-            ->whereIn('tipo_documento', ['01', '03', '07', '08'])
-            ->get();
+
+        $base = \App\Models\Invoice::whereIn('sunat_estado', ['PENDIENTE', 'ERROR', 'RECHAZADO'])
+            ->whereIn('tipo_documento', ['01', '03', '07', '08']);
+
+        // SUNAT: solo 3 días calendario desde la fecha de emisión (incluida).
+        $omitidos = (clone $base)
+            ->whereDate('fecha_emision', '<', now()->subDays(\App\Models\Invoice::DIAS_PLAZO_ENVIO - 1)->toDateString())
+            ->count();
+
+        $invoices = $base->dentroDelPlazoEnvio()->get();
 
         if ($invoices->isEmpty()) {
             return redirect()->route('sunat-summaries.index')
-                ->with('info', 'No hay documentos pendientes');
+                ->with('info', 'No hay documentos pendientes dentro del plazo de 3 días'
+                    . ($omitidos > 0 ? " ({$omitidos} fuera del plazo)" : ''));
         }
 
         $sent = 0;
@@ -140,6 +148,9 @@ class SummaryController extends Controller
         }
 
         $msg = "{$sent} enviado(s), {$errors} con error(es)";
+        if ($omitidos > 0) {
+            $msg .= " | {$omitidos} omitido(s) por estar fuera del plazo de 3 días";
+        }
         if (!empty($messages)) {
             $msg .= ' | ' . implode(' | ', array_slice($messages, 0, 3));
         }

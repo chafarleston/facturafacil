@@ -107,6 +107,7 @@ class SummaryService
             ->where('tipo_documento', '03')
             ->where('sunat_estado', 'PENDIENTE')
             ->whereDate('fecha_emision', $operator, now()->format('Y-m-d'))
+            ->dentroDelPlazoEnvio()
             ->orderBy('fecha_emision')
             ->get()
             ->groupBy(fn ($i) => $i->fecha_emision);
@@ -264,6 +265,11 @@ $company = Company::getMainCompany();
         // Anti doble envío: si ya fue enviada, anulada o está en reserva, no reenviar
         if (in_array($invoice->sunat_estado, ['ACEPTADO', 'ENVIADO', 'ANULADO'])) {
             return ['success' => false, 'code' => 'ALREADY_SENT', 'description' => 'La boleta ya fue enviada (' . $invoice->sunat_estado . '). No se reenvía a SUNAT.'];
+        }
+
+        // SUNAT: solo 3 días calendario desde la fecha de emisión (incluida).
+        if (!$invoice->estaDentroDelPlazoEnvio()) {
+            return ['success' => false, 'code' => 'FUERA_DE_PLAZO', 'description' => 'Fuera del plazo SUNAT de ' . \App\Models\Invoice::DIAS_PLAZO_ENVIO . ' días desde la fecha de emisión (' . $invoice->fecha_emision . ').'];
         }
 
         try {

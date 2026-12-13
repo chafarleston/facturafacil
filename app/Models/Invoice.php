@@ -21,6 +21,36 @@ class Invoice extends Model
         'metodo_pago', 'referencia_pago', 'exclude_from_totals',
     ];
 
+    // Plazo SUNAT para enviar el comprobante: 3 días calendario contando la fecha de emisión.
+    public const DIAS_PLAZO_ENVIO = 3;
+
+    // Documentos que aún están dentro del plazo para enviarse o reintentarse.
+    public function scopeDentroDelPlazoEnvio($query, ?int $dias = null)
+    {
+        $dias = $dias ?? self::DIAS_PLAZO_ENVIO;
+        $desde = now()->subDays(max(0, $dias - 1))->toDateString();
+
+        return $query->whereDate('fecha_emision', '>=', $desde);
+    }
+
+    // true si la fecha de emisión está dentro del plazo SUNAT (3 días contando el día de emisión).
+    public function estaDentroDelPlazoEnvio(?int $dias = null): bool
+    {
+        if (!$this->fecha_emision) {
+            return true;
+        }
+
+        try {
+            $emision = \Carbon\Carbon::parse($this->fecha_emision)->startOfDay();
+        } catch (\Throwable $e) {
+            return true;
+        }
+
+        $dias = $dias ?? self::DIAS_PLAZO_ENVIO;
+
+        return $emision->gte(now()->startOfDay()->subDays(max(0, $dias - 1)));
+    }
+
     public function company()
     {
         return $this->belongsTo(Company::class);
