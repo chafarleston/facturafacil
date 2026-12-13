@@ -4373,7 +4373,7 @@ Incluye:
 
 - Campo `companies.codigo_establecimiento` (4 dígitos, default `0000`), editable en Empresa (crear/editar).
 - `Company::codigoEstablecimientoSunat()` normaliza el valor (rellena con ceros) y lo usan `GreenterService`, `SummaryService` y `SpecialDocumentService` en `cbc:AddressTypeCode`.
-- Se envía en **facturas y notas de crédito/débito**. **No** se envía en boletas (Resumen Diario: el esquema SUNAT no lo tiene), bajas, retenciones/percepciones ni guías: las guías usan la plantilla legacy `despatch.xml.twig` y `SpecialDocumentService` no setea `Direction::setCodLocal()`. Para guías habría que migrar a la plantilla 2022 (`setVersion('2022')`), setear `Direction.codLocal`/`Ruc` del punto de partida y probar en beta. Para sucursales, las boletas se distinguen por la **serie** (`B001`, `B002`...), registrada por establecimiento.
+- Se envía en **facturas y notas de crédito/débito**. En **guías de remisión** se usa UBL 2022 y se setea `Direction.codLocal`/`Ruc` del punto de partida; el XML firmado incluye `AddressTypeCode`. **No** se envía en boletas (Resumen Diario: el esquema SUNAT no lo tiene), bajas, retenciones/percepciones. El envío GRE de guías requiere `gre_client_id`/`gre_client_secret` (API CPE) y debe probarse en beta. Para sucursales, las boletas se distinguen por la **serie** (`B001`, `B002`...), registrada por establecimiento.
 - `0000` = domicilio fiscal. Cualquier otro código debe corresponder a un establecimiento registrado en SUNAT; de lo contrario el comprobante puede ser rechazado.
 - Prueba real en beta: factura `F001-2` aceptada con `<cbc:AddressTypeCode>0001</cbc:AddressTypeCode>`; boleta por resumen aceptada (sin ese campo). Los comprobantes de prueba se eliminaron.
 
@@ -4392,6 +4392,7 @@ Incluye:
 - Certificado demo: `storage/app/certificates/LLAMA-PE-CERTIFICADO-DEMO-99999999999.pfx` (contraseña `Sunat123@`); el PEM se extrae a `storage/app/certificates/99999999999_certificate.pem`.
 - Empresa de prueba: RUC `99999999999`, usuario SOL `MODDATOS`, clave `moddatos`, `soap_type_id = '01'` (beta), `codigo_establecimiento = '0001'` durante la prueba (luego se restaura a `0000`).
 - Resultados: factura aceptada (CDR código 0) y boleta aceptada vía Resumen Diario (ticket aceptado).
+- Guía: XML firmado generado con `AddressTypeCode 0001`; el envío GRE no se probó localmente porque faltan `gre_client_id`/`gre_client_secret` (API CPE).
 - No usar estas credenciales en producción; para el cliente real se configuran su RUC, SOL y certificado en Empresa.
 
 ---

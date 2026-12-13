@@ -227,63 +227,7 @@ class SpecialDocumentService
                 return ['success' => false, 'description' => 'La guía debe tener un peso total mayor a cero.'];
             }
 
-            $despatch = new Despatch();
-            $despatch->setTipoDoc('09');
-            $despatch->setSerie($doc->serie);
-            $despatch->setCorrelativo(str_pad($doc->numero, 8, '0', STR_PAD_LEFT));
-            $despatch->setFechaEmision(new \DateTime($doc->fecha_emision));
-            $despatch->setObservacion($doc->observacion);
-            $despatch->setCompany($this->buildGreenterCompany($company));
-            $despatch->setDestinatario($this->buildClient([
-                'tipo_doc' => $entity->tipo_doc,
-                'num_doc' => $entity->num_doc,
-                'razon_social' => $entity->razon_social,
-                'direccion' => $entity->direccion,
-            ]));
-
-            $shipment = new Shipment();
-            $shipment->setCodTraslado($doc->cod_traslado ?: '01');
-            $shipment->setDesTraslado($doc->des_traslado ?: null);
-            $shipment->setModTraslado($doc->mod_traslado ?: '01');
-            $shipment->setFecTraslado(new \DateTime($doc->fecha_traslado ?: $doc->fecha_emision));
-            $shipment->setPesoTotal((float) $doc->peso_total);
-            $shipment->setUndPesoTotal($doc->und_peso_total ?: 'KGM');
-
-            if ($doc->num_bultos) {
-                $shipment->setNumBultos((int) $doc->num_bultos);
-            }
-
-            $shipment->setPartida(new Direction(
-                $doc->ubigeo_partida ?: $company->ubigeo,
-                $doc->dir_partida ?: $company->direccion
-            ));
-            $shipment->setLlegada(new Direction(
-                $doc->ubigeo_llegada ?: '150101',
-                $doc->dir_llegada ?: $entity->direccion
-            ));
-
-            if ($transportista = $this->buildTransportist($doc)) {
-                $shipment->setTransportista($transportista);
-            }
-            if ($vehiculo = $this->buildVehicle($doc)) {
-                $shipment->setVehiculo($vehiculo);
-            }
-            if ($chofer = $this->buildDriver($doc)) {
-                $shipment->setChoferes([$chofer]);
-            }
-
-            $despatch->setEnvio($shipment);
-
-            $items = [];
-            foreach ($doc->items as $item) {
-                $detail = new DespatchDetail();
-                $detail->setCantidad($item->cantidad);
-                $detail->setUnidad($item->unidad);
-                $detail->setDescripcion($item->descripcion);
-                $detail->setCodigo($item->codigo ?? '');
-                $items[] = $detail;
-            }
-            $despatch->setDetails($items);
+            $despatch = $this->buildDespatch($doc, $company);
 
             if (!$company->gre_client_id || !$company->gre_client_secret || !$company->soap_username || !$company->soap_password) {
                 return [
@@ -362,6 +306,77 @@ class SpecialDocumentService
             ]);
             return ['success' => false, 'description' => $e->getMessage()];
         }
+    }
+
+    // Construye la guía UBL 2022 con el código de establecimiento del punto de partida.
+    private function buildDespatch(SpecialDocument $doc, Company $company): Despatch
+    {
+        $entity = $doc->entity;
+
+        $despatch = new Despatch();
+        $despatch->setVersion('2022');
+        $despatch->setTipoDoc('09');
+        $despatch->setSerie($doc->serie);
+        $despatch->setCorrelativo(str_pad($doc->numero, 8, '0', STR_PAD_LEFT));
+        $despatch->setFechaEmision(new \DateTime($doc->fecha_emision));
+        $despatch->setObservacion($doc->observacion);
+        $despatch->setCompany($this->buildGreenterCompany($company));
+        $despatch->setDestinatario($this->buildClient([
+            'tipo_doc' => $entity->tipo_doc,
+            'num_doc' => $entity->num_doc,
+            'razon_social' => $entity->razon_social,
+            'direccion' => $entity->direccion,
+        ]));
+
+        $shipment = new Shipment();
+        $shipment->setCodTraslado($doc->cod_traslado ?: '01');
+        $shipment->setDesTraslado($doc->des_traslado ?: null);
+        $shipment->setModTraslado($doc->mod_traslado ?: '01');
+        $shipment->setFecTraslado(new \DateTime($doc->fecha_traslado ?: $doc->fecha_emision));
+        $shipment->setPesoTotal((float) $doc->peso_total);
+        $shipment->setUndPesoTotal($doc->und_peso_total ?: 'KGM');
+
+        if ($doc->num_bultos) {
+            $shipment->setNumBultos((int) $doc->num_bultos);
+        }
+
+        $partida = new Direction(
+            $doc->ubigeo_partida ?: $company->ubigeo,
+            $doc->dir_partida ?: $company->direccion
+        );
+        $partida->setCodLocal($company->codigoEstablecimientoSunat());
+        $partida->setRuc($company->ruc);
+        $shipment->setPartida($partida);
+
+        $shipment->setLlegada(new Direction(
+            $doc->ubigeo_llegada ?: '150101',
+            $doc->dir_llegada ?: $entity->direccion
+        ));
+
+        if ($transportista = $this->buildTransportist($doc)) {
+            $shipment->setTransportista($transportista);
+        }
+        if ($vehiculo = $this->buildVehicle($doc)) {
+            $shipment->setVehiculo($vehiculo);
+        }
+        if ($chofer = $this->buildDriver($doc)) {
+            $shipment->setChoferes([$chofer]);
+        }
+
+        $despatch->setEnvio($shipment);
+
+        $items = [];
+        foreach ($doc->items as $item) {
+            $detail = new DespatchDetail();
+            $detail->setCantidad($item->cantidad);
+            $detail->setUnidad($item->unidad);
+            $detail->setDescripcion($item->descripcion);
+            $detail->setCodigo($item->codigo ?? '');
+            $items[] = $detail;
+        }
+        $despatch->setDetails($items);
+
+        return $despatch;
     }
 
     public function sendPerception(SpecialDocument $doc): array
