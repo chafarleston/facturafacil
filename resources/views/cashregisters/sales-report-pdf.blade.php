@@ -75,6 +75,23 @@
         </tr>
     </table>
 
+    @if(!empty($charts))
+    <div style="margin-bottom:8px;">
+        <div class="bold" style="font-size:11px; margin-bottom:4px;">GRÁFICOS</div>
+        <img src="data:image/png;base64,{{ base64_encode(file_get_contents($charts['diario']['path'])) }}" style="width:100%;">
+    </div>
+    <table style="margin-bottom:8px;">
+        <tr>
+            <td style="width:50%; padding-right:6px;">
+                <img src="data:image/png;base64,{{ base64_encode(file_get_contents($charts['tipos']['path'])) }}" style="width:100%;">
+            </td>
+            <td style="width:50%; padding-left:6px;">
+                <img src="data:image/png;base64,{{ base64_encode(file_get_contents($charts['pagos']['path'])) }}" style="width:100%;">
+            </td>
+        </tr>
+    </table>
+    @endif
+
     <table class="detalle">
         <thead>
             <tr>

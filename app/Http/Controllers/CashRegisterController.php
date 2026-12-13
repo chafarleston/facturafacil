@@ -8,6 +8,7 @@ use App\Models\Invoice;
 use App\Models\RestaurantOrder;
 use App\Models\RestaurantOrderItem;
 use App\Services\PrintService;
+use App\Services\SalesChartService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -528,6 +529,10 @@ class CashRegisterController extends Controller
         $this->authorize('permission', 'view_cashregisters');
         $data = $this->buildSalesReport($request);
 
+        $chartService = app(SalesChartService::class);
+        $charts = $chartService->render($data['chartData']);
+        $data['charts'] = $charts;
+
         $pdf = new \Mpdf\Mpdf([
             'mode' => 'utf-8',
             'format' => 'A4-L',
@@ -536,6 +541,7 @@ class CashRegisterController extends Controller
         ]);
 
         $pdf->WriteHTML(view('cashregisters.sales-report-pdf', $data)->render());
+        $chartService->cleanup($charts);
 
         $filename = 'reporte-ventas-' . $data['inicio'] . '_a_' . $data['fin'] . '.pdf';
 
@@ -549,10 +555,14 @@ class CashRegisterController extends Controller
         $this->authorize('permission', 'view_cashregisters');
         $data = $this->buildSalesReport($request);
 
-        $spreadsheet = $this->buildSalesReportSpreadsheet($data);
+        $chartService = app(SalesChartService::class);
+        $charts = $chartService->render($data['chartData']);
+
+        $spreadsheet = $this->buildSalesReportSpreadsheet($data, $charts);
         $writer = \PhpOffice\PhpSpreadsheet\IOFactory::createWriter($spreadsheet, 'Xlsx');
         $temp = tempnam(sys_get_temp_dir(), 'ventas');
         $writer->save($temp);
+        $chartService->cleanup($charts);
 
         $filename = 'reporte-ventas-' . $data['inicio'] . '_a_' . $data['fin'] . '.xlsx';
 
@@ -647,6 +657,42 @@ class CashRegisterController extends Controller
                 ];
             })->values();
 
+        // Ventas por día (incluye días sin ventas en cero).
+        $porDia = [];
+        $totalesPorDia = $invoices->groupBy('fecha_emision')->map(fn ($group) => round($group->sum('total'), 2));
+        $cursor = \Carbon\Carbon::parse($inicio);
+        $finCarbon = \Carbon\Carbon::parse($fin);
+
+        while ($cursor->lte($finCarbon)) {
+            $key = $cursor->toDateString();
+            $porDia[] = [
+                'label' => $cursor->format('d/m'),
+                'fecha' => $key,
+                'total' => (float) ($totalesPorDia[$key] ?? 0),
+            ];
+            $cursor->addDay();
+        }
+
+        // Datos de los gráficos: tipo de documento y métodos de pago descompuestos.
+        $tipoLabel = ['01' => 'Factura', '03' => 'Boleta', 'NV' => 'Nota de Venta'];
+        $porTipoChart = $porTipo->map(fn ($item) => [
+            'label' => $tipoLabel[$item['tipo']] ?? $item['tipo'],
+            'total' => $item['total'],
+        ])->values()->all();
+
+        $pagoBase = [];
+        foreach ($invoices as $invoice) {
+            foreach ($this->splitPayments($invoice->metodo_pago, (float) $invoice->total) as $metodo => $monto) {
+                $pagoBase[$metodo] = ($pagoBase[$metodo] ?? 0) + $monto;
+            }
+        }
+
+        $porPagoBase = collect($pagoBase)
+            ->map(fn ($total, $metodo) => ['label' => $metodo, 'total' => round($total, 2)])
+            ->sortByDesc('total')
+            ->values()
+            ->all();
+
         return [
             'inicio' => $inicio,
             'fin' => $fin,
@@ -661,6 +707,11 @@ class CashRegisterController extends Controller
             'tipoDocumento' => $tipoSeleccionado ?: '',
             'metodoPago' => $metodoSeleccionado,
             'cashregister' => $cashregister,
+            'chartData' => [
+                'diario' => $porDia,
+                'tipos' => $porTipoChart,
+                'pagos' => $porPagoBase,
+            ],
             'cajas' => CashRegister::where('company_id', $company->id)
                 ->with('user:id,name')
                 ->orderByDesc('fecha_apertura')
@@ -669,7 +720,44 @@ class CashRegisterController extends Controller
         ];
     }
 
-    private function buildSalesReportSpreadsheet(array $data)
+    // Descompone "EFECTIVO/50 + YAPE/35" en montos por método para los gráficos.
+    private function splitPayments(?string $metodo, float $total): array
+    {
+        $metodo = trim((string) $metodo);
+        if ($metodo === '') {
+            return ['NO ESPECIFICADO' => $total];
+        }
+
+        $parts = array_map('trim', explode('+', $metodo));
+        $result = [];
+        $hasAmounts = false;
+
+        foreach ($parts as $part) {
+            if ($part === '') {
+                continue;
+            }
+
+            if (str_contains($part, '/')) {
+                [$nombre, $monto] = explode('/', $part, 2);
+                $nombre = strtoupper(trim($nombre));
+                $monto = (float) str_replace(',', '.', trim($monto));
+                $result[$nombre] = ($result[$nombre] ?? 0) + $monto;
+                $hasAmounts = true;
+            } else {
+                $nombre = strtoupper(trim($part));
+                $result[$nombre] = $result[$nombre] ?? 0;
+            }
+        }
+
+        if (!$hasAmounts) {
+            $first = array_key_first($result) ?: 'NO ESPECIFICADO';
+            $result[$first] = $total;
+        }
+
+        return $result;
+    }
+
+    private function buildSalesReportSpreadsheet(array $data, array $charts = [])
     {
         $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
         $sheet = $spreadsheet->getActiveSheet();
@@ -728,6 +816,31 @@ class CashRegisterController extends Controller
 
         foreach (range('A', 'L') as $col) {
             $sheet->getColumnDimension($col)->setAutoSize(true);
+        }
+
+        // Hoja adicional con los gráficos del reporte.
+        if (!empty($charts)) {
+            $chartSheet = $spreadsheet->createSheet();
+            $chartSheet->setTitle('Gráficos');
+
+            $positions = ['A1', 'A20', 'A40'];
+            $index = 0;
+
+            foreach ($charts as $chart) {
+                if (empty($chart['path']) || !file_exists($chart['path'])) {
+                    continue;
+                }
+
+                $drawing = new \PhpOffice\PhpSpreadsheet\Worksheet\Drawing();
+                $drawing->setName('Gráfico');
+                $drawing->setDescription('Gráfico de ventas');
+                $drawing->setPath($chart['path']);
+                $drawing->setCoordinates($positions[$index] ?? 'A1');
+                $drawing->setWorksheet($chartSheet);
+                $index++;
+            }
+
+            $spreadsheet->setActiveSheetIndex(0);
         }
 
         return $spreadsheet;

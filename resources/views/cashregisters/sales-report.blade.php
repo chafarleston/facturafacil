@@ -131,6 +131,36 @@
 </div>
 
 <div class="row">
+    <div class="col-12">
+        <div class="card card-outline card-primary">
+            <div class="card-header"><h3 class="card-title">Ventas por día</h3></div>
+            <div class="card-body" style="position:relative; height:280px;">
+                <canvas id="chartDiario"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-5">
+        <div class="card card-outline card-info">
+            <div class="card-header"><h3 class="card-title">Por tipo de documento</h3></div>
+            <div class="card-body" style="position:relative; height:300px;">
+                <canvas id="chartTipos"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-7">
+        <div class="card card-outline card-success">
+            <div class="card-header"><h3 class="card-title">Por método de pago</h3></div>
+            <div class="card-body" style="position:relative; height:300px;">
+                <canvas id="chartPagos"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
     <div class="col-md-6">
         <div class="card card-outline card-info">
             <div class="card-header"><h3 class="card-title">Por tipo de documento</h3></div>
@@ -236,3 +266,79 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (typeof Chart === 'undefined') return;
+
+    const chartData = @json($chartData);
+    const money = value => 'S/ ' + Number(value || 0).toFixed(2);
+
+    new Chart(document.getElementById('chartDiario'), {
+        type: 'bar',
+        data: {
+            labels: chartData.diario.map(item => item.label),
+            datasets: [{
+                label: 'Ventas',
+                data: chartData.diario.map(item => item.total),
+                backgroundColor: '#0d6efd',
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: { callbacks: { label: context => money(context.parsed.y) } }
+            },
+            scales: { y: { beginAtZero: true, ticks: { callback: value => 'S/ ' + value } } }
+        }
+    });
+
+    new Chart(document.getElementById('chartTipos'), {
+        type: 'doughnut',
+        data: {
+            labels: chartData.tipos.map(item => item.label),
+            datasets: [{
+                data: chartData.tipos.map(item => item.total),
+                backgroundColor: ['#0d6efd', '#28a745', '#ffc107', '#dc3545']
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom' },
+                tooltip: { callbacks: { label: context => context.label + ': ' + money(context.parsed) } }
+            }
+        }
+    });
+
+    new Chart(document.getElementById('chartPagos'), {
+        type: 'bar',
+        data: {
+            labels: chartData.pagos.map(item => item.label),
+            datasets: [{
+                label: 'Ventas',
+                data: chartData.pagos.map(item => item.total),
+                backgroundColor: '#17a2b8',
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            indexAxis: 'y',
+            plugins: {
+                legend: { display: false },
+                tooltip: { callbacks: { label: context => money(context.parsed.x) } }
+            },
+            scales: { x: { beginAtZero: true, ticks: { callback: value => 'S/ ' + value } } }
+        }
+    });
+});
+</script>
+@endpush
