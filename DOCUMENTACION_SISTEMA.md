@@ -154,6 +154,7 @@ hasPermission($slug)  // admin/superadmin → true; si no, verifica vía roles o
 ```php
 ruc, razon_social, nombre_comercial, direccion
 departamento, provincia, distrito, ubigeo
+codigo_establecimiento (4 dígitos, default 0000)
 telefono, email, logo
 certificado_path, certificado_password, certificado_vence
 tipo_contribuyente, estado
@@ -168,6 +169,7 @@ reduced_igv_percent (default 10.50)
 getActiveIgvPercent()  // Retorna % según tax_type
 getIgvRate()           // getActiveIgvPercent() / 100
 getMainCompany()       // Empresa principal o primera activa
+codigoEstablecimientoSunat() // Código para cbc:AddressTypeCode (0000 por defecto)
 ```
 
 ### 3.3 Product
@@ -373,6 +375,9 @@ processCharge() [JS]
 | `ticketPdf()` | GET `/cashregisters/{id}/ticket` | Ticket 80mm |
 | `printCaja()` | POST `/cashregisters/{id}/print-caja` | Imprime en impresora Caja |
 | `printPrecuadre()` | POST `/cashregisters/{id}/print-precuadre` | Imprime un **precuadre** (resumen tipo cierre con título `PRECUADRE`) en la impresora Caja **sin cerrar** la caja. Solo cajas `ABIERTA`; permiso `view_cashregisters` |
+| `salesReport()` | GET `/cashregisters/sales-report` | Reporte de ventas con filtros de fecha, tipo de documento, método de pago y caja |
+| `salesReportPdf()` | GET `/cashregisters/sales-report/pdf` | Exporta el reporte a PDF A4 horizontal (incluye resumen, gráficos y detalle) |
+| `salesReportExcel()` | GET `/cashregisters/sales-report/excel` | Exporta el reporte a Excel (hojas Ventas, Caja y Gráficos) |
 | `preparePrintData()` | — (privado) | Helper compartido por `printCaja()`/`printPrecuadre()`: `getCashRegisterData()` + desglose Efectivo/Tarjeta/Yape/Plin/Otro y `total_ventas` |
 
 #### Ingresos y Gastos (`CashMovementController`)
@@ -752,6 +757,18 @@ Se genera a partir de `restaurant_order_items` con:
 - `cancelled_at BETWEEN fecha_apertura AND fecha_cierre`
 
 **Visualización:** Muestra cantidad, producto, usuario que canceló y hora.
+
+### 9.3 Reporte de Ventas
+
+Submenú **Caja → Reporte de Ventas** (`/cashregisters/sales-report`, permiso `view_cashregisters`).
+
+- Filtros: fecha de inicio/fin, tipo de documento (`01`, `03`, `NV`), método de pago y caja específica.
+- Incluye facturas, boletas y notas de venta; excluye comprobantes `ANULADO` y los marcados `exclude_from_totals`.
+- Muestra totales, desglose por tipo/método y detalle de comprobantes.
+- **Si se filtra por caja**: muestra el resumen de apertura/cierre, ventas en efectivo, ingresos, egresos y saldo final, y el detalle se titula "Detalle de la caja #X". Sin caja, el detalle es "Detalle por documentos".
+- **Exportaciones**: PDF A4 horizontal (`/pdf`) y Excel XLSX (`/excel`).
+- **Gráficos**: web con Chart.js (ventas por día, tipo y método de pago); PDF con PNG generados por `SalesChartService` (GD); Excel en la hoja "Gráficos". La hoja "Caja" se agrega solo cuando se filtra por caja.
+- Los pagos mixtos (`EFECTIVO/50 + YAPE/35`) se filtran por texto y los gráficos descomponen los montos por método.
 
 ---
 
@@ -1658,6 +1675,8 @@ Validación de formato: [A-Z]{1,2}\d{2,3} (ej: F001, B001, NV01, FC01)
 NV no se envía a SUNAT (validación en InvoiceController::sendToSunat)
 Vista: GET /series | Crear: GET /series/create | Editar: GET /series/{id}/edit
 ```
+
+**Actualización diciembre 2026:** `Serie::ensureDefaultsForCompany()` crea las series por defecto (incluye `T001`, `R001` y `P001`) al crear una empresa, en `SeriesSeeder` y en la migración `2026_12_12_000002` para empresas existentes, **sin reiniciar correlativos**. La serie es editable en `/series/{id}/edit` (código y correlativo); **no se permite renombrar si ya tiene comprobantes emitidos**: en ese caso se crea una serie nueva. Validación y unicidad por empresa + tipo de documento.
 
 ### 20.3 Módulo de Padrón SUNAT
 
@@ -4340,6 +4359,40 @@ Incluye:
 - rutas de prueba públicas;
 - duplicación de lógica de comprobantes;
 - pruebas faltantes.
+
+## 35. Reporte de Ventas, series y código de establecimiento (diciembre 2026)
+
+### 35.1 Series por defecto y edición
+
+- `Serie::ensureDefaultsForCompany(int $companyId)` crea, solo si faltan, `F001` (01), `B001` (03), `NV01` (NV), `FC01`/`BC01` (07), `FD01`/`BD01` (08), `T001` (09), `R001` (20) y `P001` (40). No reinicia `numero_actual`.
+- Se ejecuta al crear una empresa (`CompanyController::store`), en `DatabaseSeeder`/`SeriesSeeder` y en la migración `2026_12_12_000002` para empresas existentes.
+- Edición en `/series/{id}/edit`: código y correlativo. Validación `^[A-Z]{1,2}\d{2,3}$`; único por empresa + tipo.
+- No se permite renombrar una serie con comprobantes emitidos (se sugiere crear una serie nueva) para no romper la correlación con SUNAT.
+
+### 35.2 Código de establecimiento SUNAT
+
+- Campo `companies.codigo_establecimiento` (4 dígitos, default `0000`), editable en Empresa (crear/editar).
+- `Company::codigoEstablecimientoSunat()` normaliza el valor (rellena con ceros) y lo usan `GreenterService`, `SummaryService` y `SpecialDocumentService` en `cbc:AddressTypeCode`.
+- Se envía en **facturas, notas de crédito/débito y guías de remisión**. **El Resumen Diario de boletas no incluye ese campo** (el esquema SUNAT no lo tiene); para sucursales, las boletas se distinguen por la **serie** (`B001`, `B002`...), que debe estar registrada por establecimiento.
+- `0000` = domicilio fiscal. Cualquier otro código debe corresponder a un establecimiento registrado en SUNAT; de lo contrario el comprobante puede ser rechazado.
+- Prueba real en beta: factura `F001-2` aceptada con `<cbc:AddressTypeCode>0001</cbc:AddressTypeCode>`; boleta por resumen aceptada (sin ese campo). Los comprobantes de prueba se eliminaron.
+
+### 35.3 Reporte de Ventas en Caja
+
+- Ruta `/cashregisters/sales-report` (`cashregisters.salesReport`), permiso `view_cashregisters`.
+- Filtros: fecha de inicio/fin, tipo de documento (`01`/`03`/`NV`), método de pago y caja.
+- Detalle de comprobantes; excluye `ANULADO` y `exclude_from_totals`.
+- **Por caja**: resumen de apertura/cierre, ventas en efectivo, ingresos, egresos y saldo final; detalle "Detalle de la caja #X". **Por documentos**: detalle del rango de fechas.
+- Exportaciones: PDF A4 horizontal (`/pdf`) y Excel XLSX (`/excel`).
+- Gráficos: Chart.js en web; PNG con GD (`SalesChartService`) en PDF; hoja "Gráficos" en Excel. En Excel, hoja "Caja" solo con filtro por caja.
+- Totales por tipo y método; los pagos mixtos se descomponen por monto en los gráficos.
+
+### 35.4 Entorno de pruebas SUNAT beta (local)
+
+- Certificado demo: `storage/app/certificates/LLAMA-PE-CERTIFICADO-DEMO-99999999999.pfx` (contraseña `Sunat123@`); el PEM se extrae a `storage/app/certificates/99999999999_certificate.pem`.
+- Empresa de prueba: RUC `99999999999`, usuario SOL `MODDATOS`, clave `moddatos`, `soap_type_id = '01'` (beta), `codigo_establecimiento = '0001'` durante la prueba (luego se restaura a `0000`).
+- Resultados: factura aceptada (CDR código 0) y boleta aceptada vía Resumen Diario (ticket aceptado).
+- No usar estas credenciales en producción; para el cliente real se configuran su RUC, SOL y certificado en Empresa.
 
 ---
 

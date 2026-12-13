@@ -184,6 +184,17 @@ Define qué secciones se imprimen en los reportes de caja (A4 / 80mm / ESC-POS):
 
 ![Configuración de Reporte](manual-img/09-caja-config-reporte.png)
 
+### 8.4 Reporte de Ventas
+
+Menú **Caja → Reporte de Ventas**. Analiza las ventas por rango de fechas.
+
+- Filtros: fecha de inicio/fin, tipo de documento, método de pago y caja.
+- Si eliges una **caja**, se usan sus fechas de apertura/cierre y se muestra el **resumen de caja** (apertura, cierre, ventas en efectivo, ingresos, egresos y saldo final); el detalle se titula "Detalle de la caja #X".
+- Si no eliges caja, se muestra el **detalle por documentos** del rango de fechas.
+- Incluye resumen por tipo de documento y por método de pago.
+- **Gráficos**: ventas por día, por tipo de documento y por método de pago.
+- **Exportar**: botones **PDF** y **Excel** con los mismos filtros. En Excel se agregan las hojas **Caja** (si filtras por caja) y **Gráficos**.
+
 ---
 
 ## 9. Comprobantes y SUNAT
@@ -254,13 +265,16 @@ El módulo **Clientes** permite administrar el directorio de clientes (buscar, c
 
 ## 12. Series de Comprobantes
 
-Administra las **series** de boleta, factura, nota de crédito/débito, etc. Se numeran automáticamente. 
+Administra las **series** de boleta, factura, nota de crédito/débito, guía de remisión, retención y percepción. Se numeran automáticamente.
+
+- Al crear una empresa se generan las series por defecto: `F001`, `B001`, `NV01`, `FC01`, `BC01`, `FD01`, `BD01`, `T001` (guía), `R001` (retención) y `P001` (percepción).
+- Puedes **editar el código de la serie** y el número de inicio con el botón de edición.
+- Si la serie ya tiene comprobantes emitidos, no se permite cambiar el código: crea una serie nueva (por ejemplo `F002`, `F100`, `B002`).
+- La numeración se maneja automáticamente; no edites el número actual si no es necesario.
 
 ![Series](manual-img/19-series.png)
 
 ![Nueva serie](manual-img/20-series-nueva.png)
-
-> La numeración se maneja automáticamente; no editar manualmente el número actual si no es necesario.
 
 ---
 

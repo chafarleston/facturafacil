@@ -12,7 +12,8 @@ Sistema integral de facturación electrónica SUNAT (Perú) con módulo completo
 - Firma digital con certificado **PEM-first** (busca `{ruc}_certificate.pem`; fallback a `.p12/.pfx` con contraseña)
 - PDF en formato A4 y Ticket 80mm con código QR (generados bajo demanda)
 - Descarga de XML firmado y CDR
-- Series configurables por tipo de documento
+- Series configurables y editables; se crean por defecto (incluye guías `T001`, retención `R001` y percepción `P001`)
+- Código de establecimiento SUNAT configurable por empresa (`0000` domicilio fiscal; `0001+` sucursales; aplica a facturas, notas y guías)
 - **Integración pro51**: modo híbrido que permite elegir entre facturación propia (Greenter) o externa (pro51) por empresa. Incluye sincronización de productos, series y cola de reintentos.
 
 ### POS (Punto de Venta)
@@ -66,6 +67,7 @@ Sistema integral de facturación electrónica SUNAT (Perú) con módulo completo
 - **Ingresos y Gastos** (`/cash-movements`): registrar ingresos y egresos de caja (motivo libre) ligados a la caja abierta; **requiere caja abierta**; se concilian en el cierre (`saldo esperado` y `diferencia`) y se muestran en el resumen web/PDF/ticket
 - **Configuración de Reporte** (`/cash-report-settings`): elegir qué secciones (Lista de Comprobantes, Productos Vendidos, Reporte de Líneas Eliminadas) se imprimen en los reportes **A4/80mm**; el reporte web siempre muestra todo
 - **Precuadre**: botón en la caja vigente (al costado de "Cerrar Caja") que imprime en la impresora **Caja** un resumen tipo cierre **sin cerrar** la caja; se habilita con el toggle **"Precuadre"** en Empresa (`/companies`)
+- **Reporte de Ventas** (`/cashregisters/sales-report`): rango de fechas, filtros por tipo/pago/caja, resumen de caja, gráficos y exportación PDF/Excel
 - Dashboard con **resumen mensual** (ventas del mes vs mes anterior)
 
 ### Impresión Térmica ESC/POS

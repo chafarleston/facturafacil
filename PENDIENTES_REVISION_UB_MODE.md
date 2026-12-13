@@ -185,3 +185,32 @@ No existen pruebas para:
 - La copia antigua de `.claude` se conserva como `SKILL.local.md` para evitar que se carguen dos skills con el mismo nombre; `.claude` sigue ignorado por Git.
 - La skill mantiene la regla del proyecto: commit automático con `commit_auto.bat` sin push; el push lo decide el usuario.
 - `crapper`, `dryer` y `mutator` no están disponibles en este entorno; la revisión se hace manualmente.
+
+## Actualización diciembre 2026
+
+### Reporte de Ventas en Caja
+
+- [ ] Probar con rangos grandes (más de 1,000 comprobantes) el tiempo de respuesta y el tamaño del PDF/Excel.
+- [ ] Definir un límite de días o paginación si el rango es muy amplio (por ahora se cargan todos los comprobantes).
+- [ ] Revisar el filtro de método de pago `LIKE`: una venta con `EFECTIVO` también coincide con métodos compuestos; documentar que el filtro es por inclusión.
+- [ ] Agregar pruebas de filtros combinados, caja abierta (cierre = ahora), caja sin ventas, rango invertido y exportaciones.
+- [ ] Chart.js se carga por CDN; si el cliente no tiene internet, la web no muestra gráficos (PDF/Excel sí). Evaluar servirlo localmente.
+
+### Series
+
+- [ ] La validación de unicidad al renombrar una serie no es atómica; dos usuarios podrían renombrar a la vez. Evaluar índice único `(company_id, tipo_documento, serie)`.
+- [ ] Si una serie con comprobantes debe cambiar de código, definir el procedimiento: crear una serie nueva y desactivar la anterior.
+- [ ] Probar la edición en una empresa con varias series del mismo tipo.
+
+### Código de establecimiento SUNAT
+
+- [ ] Validar en SUNAT beta cada código de sucursal antes de producción; un código no registrado puede rechazar el comprobante.
+- [ ] Documentar que las boletas no llevan `AddressTypeCode` en el Resumen Diario y que la sucursal se identifica por la serie.
+- [ ] Confirmar que el certificado y las credenciales beta del entorno local no se confundan con producción (`soap_type_id = '01'` vs `'02'`).
+
+### SUNAT beta (entorno local)
+
+- [x] Factura aceptada con `AddressTypeCode=0001`.
+- [x] Boleta aceptada vía Resumen Diario.
+- [x] Comprobantes de prueba eliminados y código restaurado a `0000`.
+- [ ] Mantener el certificado demo solo en el entorno local; no versionarlo (`storage` está ignorado).
