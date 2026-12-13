@@ -264,11 +264,11 @@
                         @enderror
                     </div>
                     <div class="form-group">
-                        <label>Vencimiento del Certificado</label>
-                        <input type="date" name="certificado_vence" class="form-control"
+                        <label>Vencimiento del Certificado <span class="text-danger">*</span></label>
+                        <input type="date" name="certificado_vence" class="form-control" required
                                value="{{ $company->certificadoVenceFecha()?->format('Y-m-d') }}">
                         <small class="text-muted">
-                            Se completa automáticamente al subir el certificado; puede ajustarla.
+                            Obligatoria. Se completa automáticamente al subir el certificado; puede ajustarla.
                             El sistema avisa al abrir caja durante los 14 días previos al vencimiento.
                         </small>
                         @error('certificado_vence')

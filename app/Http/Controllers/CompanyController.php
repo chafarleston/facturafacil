@@ -95,6 +95,17 @@ public function store(Request $request)
 
     public function update(Request $request, Company $company)
     {
+        // Si se sube un certificado sin fecha indicada, se detecta antes de validar (es obligatoria).
+        if ($request->hasFile('certificado') && !$request->filled('certificado_vence')) {
+            $detectada = $this->fechaVencimientoCertificado(
+                $request->file('certificado')->getRealPath(),
+                $request->input('certificado_password')
+            );
+            if ($detectada) {
+                $request->merge(['certificado_vence' => $detectada]);
+            }
+        }
+
         $validated = $request->validate([
             'ruc' => ['required', 'size:11', Rule::unique('companies')->ignore($company->id)],
             'razon_social' => 'required',
@@ -111,7 +122,7 @@ public function store(Request $request)
             'logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
             'certificado' => 'nullable|file|max:10240',
             'certificado_password' => 'nullable|string',
-            'certificado_vence' => 'nullable|date',
+            'certificado_vence' => 'required|date',
             'tax_type' => 'nullable|in:general,restaurant',
             'igv_percent' => 'nullable|numeric|min:0|max:100',
             'reduced_igv_percent' => 'nullable|numeric|min:0|max:100',
@@ -120,6 +131,9 @@ public function store(Request $request)
             'soap_password' => 'nullable|string|max:255',
             'gre_client_id' => 'nullable|string|max:255',
             'gre_client_secret' => 'nullable|string|max:255',
+        ], [
+            'certificado_vence.required' => 'Debe indicar la fecha de vencimiento del certificado digital.',
+            'certificado_vence.date' => 'La fecha de vencimiento del certificado no es válida.',
         ]);
 
         $data = $validated;
