@@ -229,10 +229,14 @@ class SpecialDocumentService
 
             $despatch = $this->buildDespatch($doc, $company);
 
-            if (!$company->gre_client_id || !$company->gre_client_secret || !$company->soap_username || !$company->soap_password) {
+            // Credenciales GRE: primero las de config (servicio de pruebas), luego las de la empresa.
+            $greUser = trim((string) (config('services.gre.username') ?: $company->soap_username));
+            $grePassword = (string) (config('services.gre.password') ?: $company->soap_password);
+
+            if (!$company->gre_client_id || !$company->gre_client_secret || $greUser === '' || $grePassword === '') {
                 return [
                     'success' => false,
-                    'description' => 'Configure las credenciales GRE: usuario SOL, clave SOL, Client ID y Client Secret.',
+                    'description' => 'Configure las credenciales GRE: usuario, clave, Client ID y Client Secret.',
                 ];
             }
 
@@ -248,10 +252,9 @@ class SpecialDocumentService
                 return ['success' => false, 'description' => 'No se pudo generar el ZIP de la guía.'];
             }
 
-            $solUser = trim((string) $company->soap_username);
-            $apiUser = str_starts_with($solUser, (string) $company->ruc)
-                ? $solUser
-                : $company->ruc . $solUser;
+            $apiUser = str_starts_with($greUser, (string) $company->ruc)
+                ? $greUser
+                : $company->ruc . $greUser;
 
             $authConfig = GreConfiguration::getDefaultConfiguration();
             $authConfig->setHost(config('services.gre.auth_host', 'https://api-seguridad.sunat.gob.pe/v1'));
@@ -263,7 +266,7 @@ class SpecialDocumentService
                 $company->gre_client_id,
                 $company->gre_client_secret,
                 $apiUser,
-                $company->soap_password
+                $grePassword
             );
 
             $token = $tokenResult->getAccessToken();

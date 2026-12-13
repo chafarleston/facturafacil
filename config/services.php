@@ -35,6 +35,9 @@ return [
         'auth_host' => env('GRE_AUTH_HOST', 'https://api-seguridad.sunat.gob.pe/v1'),
         'api_host' => env('GRE_API_HOST', 'https://api-cpe.sunat.gob.pe/v1'),
         'scope' => env('GRE_SCOPE', 'https://api-cpe.sunat.gob.pe'),
+        // Credenciales GRE opcionales; si están vacías se usan las de la empresa.
+        'username' => env('GRE_USERNAME'),
+        'password' => env('GRE_PASSWORD'),
     ],
 
     // Facturación electrónica de Costa Rica (microservicio Node facturaelectronica-cr)
