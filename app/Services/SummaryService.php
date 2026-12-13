@@ -107,7 +107,10 @@ class SummaryService
             ->where('tipo_documento', '03')
             ->where('sunat_estado', 'PENDIENTE')
             ->whereDate('fecha_emision', $operator, now()->format('Y-m-d'))
-            ->dentroDelPlazoEnvio()
+            ->where(function ($query) {
+                $query->dentroDelPlazoEnvio()
+                    ->orWhere('sunat_code', InvoiceModel::CODIGO_ERROR_PERFIL);
+            })
             ->orderBy('fecha_emision')
             ->get()
             ->groupBy(fn ($i) => $i->fecha_emision);
@@ -267,8 +270,9 @@ $company = Company::getMainCompany();
             return ['success' => false, 'code' => 'ALREADY_SENT', 'description' => 'La boleta ya fue enviada (' . $invoice->sunat_estado . '). No se reenvía a SUNAT.'];
         }
 
-        // SUNAT: solo 3 días calendario desde la fecha de emisión (incluida).
-        if (!$invoice->estaDentroDelPlazoEnvio()) {
+        // SUNAT: solo 3 días calendario desde la fecha de emisión (incluida),
+        // salvo un rechazo 0111 (perfil SOL), que sí se puede reintentar después.
+        if (!$invoice->puedeReintentarse()) {
             return ['success' => false, 'code' => 'FUERA_DE_PLAZO', 'description' => 'Fuera del plazo SUNAT de ' . \App\Models\Invoice::DIAS_PLAZO_ENVIO . ' días desde la fecha de emisión (' . $invoice->fecha_emision . ').'];
         }
 
@@ -408,6 +412,7 @@ $company = Company::getMainCompany();
                 $error = $result->getError();
                 if ($error) {
                     $errorMessage = $error->getMessage() ?? 'Error SUNAT';
+                    $errorCode = (string) ($error->getCode() ?? '');
 
                     // Error de red/transporte: no significa rechazo del resumen.
                     if (preg_match('/fetching http headers|could not connect|timed out|timeout|connection reset|connection refused|service unavailable|502|503|504/i', $errorMessage)) {
@@ -425,15 +430,22 @@ $company = Company::getMainCompany();
                     SummaryDocument::where('ticket', $ticket)
                         ->update([
                             'sunat_estado' => 'RECHAZADO',
-                            'sunat_response' => json_encode(['error' => $errorMessage]),
+                            'sunat_response' => json_encode(['error' => $errorMessage, 'code' => $errorCode]),
                         ]);
-                    // Resumen rechazado: devolver los documentos del ticket a PENDIENTE para poder reintentarlos
+                    // Resumen rechazado: devolver los documentos del ticket a PENDIENTE para poder reintentarlos.
+                    // Si fue 0111 (perfil SOL), se marca el código para permitir el reintento fuera del plazo.
+                    $update = [
+                        'sunat_estado' => 'PENDIENTE',
+                        'sunat_description' => 'Resumen rechazado por SUNAT; pendiente de reintento'
+                            . ($errorCode !== '' ? " ({$errorCode})" : ''),
+                    ];
+                    if ($errorCode === InvoiceModel::CODIGO_ERROR_PERFIL) {
+                        $update['sunat_code'] = InvoiceModel::CODIGO_ERROR_PERFIL;
+                    }
+
                     InvoiceModel::where('sunat_code', $ticket)
                         ->where('sunat_estado', 'ENVIADO')
-                        ->update([
-                            'sunat_estado' => 'PENDIENTE',
-                            'sunat_description' => 'Resumen rechazado por SUNAT; pendiente de reintento',
-                        ]);
+                        ->update($update);
                     return ['success' => false, 'description' => $errorMessage];
                 }
                 return ['success' => false, 'description' => 'Pendiente de procesar'];

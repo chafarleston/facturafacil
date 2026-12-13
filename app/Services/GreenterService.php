@@ -1179,8 +1179,9 @@ class GreenterService
             ];
         }
 
-        // SUNAT: solo 3 días calendario desde la fecha de emisión (incluida).
-        if (!$invoice->estaDentroDelPlazoEnvio()) {
+        // SUNAT: solo 3 días calendario desde la fecha de emisión (incluida),
+        // salvo un rechazo 0111 (perfil SOL), que sí se puede reintentar después.
+        if (!$invoice->puedeReintentarse()) {
             return [
                 'success' => false,
                 'code' => 'FUERA_DE_PLAZO',

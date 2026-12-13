@@ -110,26 +110,34 @@ class SummaryController extends Controller
     {
         $this->authorize('permission', 'send_sunat');
 
-        $base = \App\Models\Invoice::whereIn('sunat_estado', ['PENDIENTE', 'ERROR'])
+        $base = \App\Models\Invoice::reintentableSunat()
             ->whereIn('tipo_documento', ['01', '03', '07', '08']);
 
-        // Los RECHAZADO no entran al reintento masivo (se reenvían individualmente desde el comprobante).
+        // Los demás RECHAZADO no entran al reintento masivo (se reenvían individualmente).
         $rechazados = \App\Models\Invoice::where('sunat_estado', 'RECHAZADO')
             ->whereIn('tipo_documento', ['01', '03', '07', '08'])
+            ->where(function ($q) {
+                $q->where('sunat_code', '!=', \App\Models\Invoice::CODIGO_ERROR_PERFIL)->orWhereNull('sunat_code');
+            })
             ->count();
 
-        // SUNAT: solo 3 días calendario desde la fecha de emisión (incluida).
+        $limite = now()->subDays(\App\Models\Invoice::DIAS_PLAZO_ENVIO - 1)->toDateString();
+
         $omitidos = (clone $base)
-            ->whereDate('fecha_emision', '<', now()->subDays(\App\Models\Invoice::DIAS_PLAZO_ENVIO - 1)->toDateString())
+            ->whereDate('fecha_emision', '<', $limite)
+            ->where(function ($q) {
+                $q->where('sunat_code', '!=', \App\Models\Invoice::CODIGO_ERROR_PERFIL)->orWhereNull('sunat_code');
+            })
             ->count();
 
-        $invoices = $base->dentroDelPlazoEnvio()->get();
+        $invoices = $base->dentroDelPlazoOErrorPerfil()->get();
 
         if ($invoices->isEmpty()) {
             return redirect()->route('sunat-summaries.index')
                 ->with('info', 'No hay documentos pendientes dentro del plazo de 3 días'
                     . ($omitidos > 0 ? " ({$omitidos} fuera del plazo)" : '')
-                    . ($rechazados > 0 ? " | {$rechazados} rechazado(s) se reenvían desde el comprobante" : ''));
+                    . ($rechazados > 0 ? " | {$rechazados} rechazado(s) se reenvían desde el comprobante" : '')
+                    . ' | Los 0111 (perfil SOL) sí se reintentan fuera del plazo');
         }
 
         $sent = 0;

@@ -24,6 +24,9 @@ class Invoice extends Model
     // Plazo SUNAT para enviar el comprobante: 3 días calendario contando la fecha de emisión.
     public const DIAS_PLAZO_ENVIO = 3;
 
+    // Error SUNAT: el usuario SOL no tiene el perfil para emitir comprobantes electrónicos.
+    public const CODIGO_ERROR_PERFIL = '0111';
+
     // Documentos que aún están dentro del plazo para enviarse o reintentarse.
     public function scopeDentroDelPlazoEnvio($query, ?int $dias = null)
     {
@@ -49,6 +52,42 @@ class Invoice extends Model
         $dias = $dias ?? self::DIAS_PLAZO_ENVIO;
 
         return $emision->gte(now()->startOfDay()->subDays(max(0, $dias - 1)));
+    }
+
+    // Rechazo por perfil SOL (0111): es la única excepción al plazo de 3 días.
+    public function esErrorPerfilSunat(): bool
+    {
+        return (string) $this->sunat_code === self::CODIGO_ERROR_PERFIL
+            || str_contains((string) $this->sunat_description, 'No tiene el perfil');
+    }
+
+    // Puede reenviarse dentro del plazo o, fuera de plazo, solo si fue rechazado por 0111.
+    public function puedeReintentarse(?int $dias = null): bool
+    {
+        return $this->estaDentroDelPlazoEnvio($dias) || $this->esErrorPerfilSunat();
+    }
+
+    // Estados reintentables: PENDIENTE/ERROR + RECHAZADO 0111 (perfil SOL).
+    public function scopeReintentableSunat($query, array $estados = ['PENDIENTE', 'ERROR'])
+    {
+        return $query->where(function ($q) use ($estados) {
+            $q->whereIn('sunat_estado', $estados)
+                ->orWhere(function ($q2) {
+                    $q2->where('sunat_estado', 'RECHAZADO')
+                        ->where('sunat_code', self::CODIGO_ERROR_PERFIL);
+                });
+        });
+    }
+
+    // Dentro del plazo de 3 días o, fuera de plazo, solo si es un 0111.
+    public function scopeDentroDelPlazoOErrorPerfil($query, ?int $dias = null)
+    {
+        $limite = now()->subDays(max(0, ($dias ?? self::DIAS_PLAZO_ENVIO) - 1))->toDateString();
+
+        return $query->where(function ($q) use ($limite) {
+            $q->whereDate('fecha_emision', '>=', $limite)
+                ->orWhere('sunat_code', self::CODIGO_ERROR_PERFIL);
+        });
     }
 
     public function company()
