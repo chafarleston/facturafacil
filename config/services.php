@@ -32,12 +32,30 @@ return [
 
     // API GRE (guías de remisión). Por defecto SUNAT; se puede apuntar a un servicio de pruebas.
     'gre' => [
-        'auth_host' => env('GRE_AUTH_HOST', 'https://api-seguridad.sunat.gob.pe/v1'),
-        'api_host' => env('GRE_API_HOST', 'https://api-cpe.sunat.gob.pe/v1'),
-        'scope' => env('GRE_SCOPE', 'https://api-cpe.sunat.gob.pe'),
-        // Credenciales GRE opcionales; si están vacías se usan las de la empresa.
-        'username' => env('GRE_USERNAME'),
-        'password' => env('GRE_PASSWORD'),
+        // Beta: simulador Nubefact (SUNAT no tiene beta de GRE).
+        'beta' => [
+            'auth_host' => env('GRE_BETA_AUTH_HOST', 'https://gre-test.nubefact.com/v1'),
+            'api_host' => env('GRE_BETA_API_HOST', 'https://gre-test.nubefact.com/v1'),
+            'scope' => env('GRE_BETA_SCOPE', 'https://api-cpe.sunat.gob.pe'),
+            'username' => env('GRE_BETA_USERNAME', 'MODDATOS'),
+            'password' => env('GRE_BETA_PASSWORD', 'MODDATOS'),
+        ],
+        // Producción: SUNAT.
+        'prod' => [
+            'auth_host' => env('GRE_PROD_AUTH_HOST', 'https://api-seguridad.sunat.gob.pe/v1'),
+            'api_host' => env('GRE_PROD_API_HOST', 'https://api-cpe.sunat.gob.pe/v1'),
+            'scope' => env('GRE_PROD_SCOPE', 'https://api-cpe.sunat.gob.pe'),
+        ],
+        // Datos del botón "Cargar configuración de prueba" (solo Beta).
+        'demo' => [
+            'ruc' => '20000000001',
+            'certificado' => 'LLAMA-PE-CERTIFICADO-DEMO-20000000001.pfx',
+            'certificado_password' => 'Sunat123@',
+            'certificate' => '20000000001_certificate.pem',
+            'client_id' => 'test-85e5b0ae-255c-4891-a595-0b98c65c9854',
+            'client_secret' => 'test-Hty/M6QshYvPgItX2P0+Kw==',
+            'codigo_establecimiento' => '0001',
+        ],
     ],
 
     // Facturación electrónica de Costa Rica (microservicio Node facturaelectronica-cr)

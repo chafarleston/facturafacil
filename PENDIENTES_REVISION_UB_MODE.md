@@ -209,7 +209,8 @@ No existen pruebas para:
 - [ ] Confirmar que el certificado y las credenciales beta del entorno local no se confundan con producción (`soap_type_id = '01'` vs `'02'`).
 - [x] **Guías de remisión:** UBL 2022, `Direction.setCodLocal()`/`setRuc()` del punto de partida, regla 3617 (`fecEntregaBienes`) y separación público/privado (3354). XML firmado verificado.
 - [x] Envío de prueba aceptado por el servicio **Nubefact** (SUNAT no tiene beta de GRE) con el certificado demo RUC `20000000001` (`LLAMA-PE-CERTIFICADO-DEMO-20000000001.pfx`): tickets `test-1772a862-6c8b-481f-abab-a31110ad3bf3` y `test-3d506542-dcde-4c1b-ad14-93cfe2b7a3bd`, `codRespuesta 0`, CDR generado.
-- [x] Entorno local por defecto para guías: RUC `20000000001`, certificado demo, `codigo_establecimiento=0001`, `GRE_USERNAME`/`GRE_PASSWORD=MODDATOS`, hosts Nubefact.
+- [x] Entorno local por defecto para guías: RUC `20000000001`, certificado demo, `codigo_establecimiento=0001`, credenciales GRE de prueba.
+- [x] Empresa: panel Beta con botón `companies.demoConfig` para aplicar datos demo; hosts GRE automáticos por `soap_type_id` (Beta=Nubefact, Producción=SUNAT); alerta en Producción si quedan datos demo.
 - [ ] Probar con las credenciales GRE reales del cliente en producción (RUC/certificado reales) y revisar el CDR; no dejar `GRE_*` de pruebas en producción.
 - [ ] Evaluar un campo explícito "fecha de entrega al transportista" en el formulario: hoy se usa `fecha_traslado` o emisión +1 día.
 

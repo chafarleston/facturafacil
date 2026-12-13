@@ -3,6 +3,7 @@
 @section('page_title', 'Editar Empresa')
 
 @section('content')
+@php $demo = $demo ?? config('services.gre.demo'); @endphp
 <div class="card card-primary">
     <div class="card-header">
         <h3 class="card-title">Editar Empresa</h3>
@@ -181,6 +182,31 @@
                             <option value="02" {{ $company->soap_type_id == '02' ? 'selected' : '' }}>Producción</option>
                         </select>
                     </div>
+
+                    <div id="betaDemoPanel" class="alert alert-info" style="{{ $company->soap_type_id == '01' ? '' : 'display:none;' }}">
+                        <strong><i class="fas fa-flask"></i> Entorno Beta (Demo / Pruebas)</strong>
+                        <p class="mb-2">
+                            Datos de prueba: RUC <code>{{ $demo['ruc'] }}</code>, certificado demo y GRE Nubefact;
+                            código de establecimiento <code>{{ $demo['codigo_establecimiento'] }}</code>.
+                        </p>
+                        <button type="submit" form="demoConfigForm" class="btn btn-sm btn-primary"
+                                onclick="return confirm('¿Aplicar la configuración de prueba? Se cambiarán RUC, certificado y credenciales GRE de esta empresa.');">
+                            <i class="fas fa-flask"></i> Cargar configuración de prueba
+                        </button>
+                        <small class="d-block mt-1">No guarda los demás campos del formulario; guarde la empresa por separado si hizo otros cambios.</small>
+                    </div>
+
+                    <div id="prodPanel" class="alert alert-warning" style="{{ $company->soap_type_id == '02' ? '' : 'display:none;' }}">
+                        <strong><i class="fas fa-exclamation-triangle"></i> Entorno Producción</strong>
+                        <div>Se usarán los datos reales de SUNAT: RUC, certificado y credenciales GRE.</div>
+                    </div>
+
+                    @if($company->soap_type_id == '02' && ($company->ruc === $demo['ruc'] || str_contains((string) $company->certificate, 'DEMO')))
+                    <div class="alert alert-danger">
+                        <i class="fas fa-times-circle"></i> Está en Producción con datos de prueba (RUC/certificado demo). Cámbielos antes de emitir.
+                    </div>
+                    @endif
+
                     <div class="row">
                         <div class="col-md-6">
                             <div class="form-group">
@@ -267,10 +293,23 @@
         </div>
     </form>
 </div>
+
+<form id="demoConfigForm" method="POST" action="{{ route('companies.demoConfig', $company) }}" style="display:none;">
+    @csrf
+</form>
 @endsection
 
 @push('scripts')
 <script>
+const soapTypeSelect = document.querySelector('select[name="soap_type_id"]');
+if (soapTypeSelect) {
+    soapTypeSelect.addEventListener('change', function () {
+        const beta = this.value === '01';
+        document.getElementById('betaDemoPanel').style.display = beta ? '' : 'none';
+        document.getElementById('prodPanel').style.display = beta ? 'none' : '';
+    });
+}
+
 document.getElementById('logoInput').addEventListener('change', function(e) {
     const file = e.target.files[0];
     if (file) {

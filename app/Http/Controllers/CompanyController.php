@@ -55,7 +55,42 @@ public function store(Request $request)
 
     public function edit(Company $company)
     {
-        return view('companies.edit', compact('company'));
+        $demo = config('services.gre.demo');
+
+        return view('companies.edit', compact('company', 'demo'));
+    }
+
+    // Aplica la configuración de prueba (Beta) a la empresa actual.
+    public function applyDemoConfig(Company $company)
+    {
+        $demo = config('services.gre.demo');
+
+        if (Company::where('ruc', $demo['ruc'])->where('id', '!=', $company->id)->exists()) {
+            return back()->with('error', 'El RUC de prueba ya está asignado a otra empresa.');
+        }
+
+        $pem = storage_path('app/certificates/' . $demo['certificate']);
+        if (!file_exists($pem)) {
+            return back()->with('error', 'No se encontró el certificado demo en storage/app/certificates.');
+        }
+
+        $company->update([
+            'ruc' => $demo['ruc'],
+            'soap_type_id' => '01',
+            'codigo_establecimiento' => $demo['codigo_establecimiento'],
+            'certificado_path' => $demo['certificado'],
+            'certificado_password' => $demo['certificado_password'],
+            'certificate' => $demo['certificate'],
+            'certificado_vence' => '2028-12-12',
+            'gre_client_id' => $demo['client_id'],
+            'gre_client_secret' => $demo['client_secret'],
+            'soap_username' => 'MODDATOS',
+            'soap_password' => 'moddatos',
+        ]);
+
+        \App\Models\Company::clearCache();
+
+        return back()->with('success', 'Configuración de pruebas (Beta) aplicada.');
     }
 
     public function update(Request $request, Company $company)

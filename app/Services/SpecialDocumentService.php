@@ -229,9 +229,14 @@ class SpecialDocumentService
 
             $despatch = $this->buildDespatch($doc, $company);
 
-            // Credenciales GRE: primero las de config (servicio de pruebas), luego las de la empresa.
-            $greUser = trim((string) (config('services.gre.username') ?: $company->soap_username));
-            $grePassword = (string) (config('services.gre.password') ?: $company->soap_password);
+            // Beta usa el simulador Nubefact; Producción usa SUNAT y las credenciales de la empresa.
+            $esBeta = (string) $company->soap_type_id === '01';
+            $greCfg = $esBeta ? config('services.gre.beta') : config('services.gre.prod');
+            $greUser = trim((string) ($esBeta ? ($greCfg['username'] ?? '') : ($company->soap_username ?? '')));
+            $grePassword = (string) ($esBeta ? ($greCfg['password'] ?? '') : ($company->soap_password ?? ''));
+            $authHost = $greCfg['auth_host'] ?? ($esBeta ? 'https://gre-test.nubefact.com/v1' : 'https://api-seguridad.sunat.gob.pe/v1');
+            $apiHost = $greCfg['api_host'] ?? ($esBeta ? 'https://gre-test.nubefact.com/v1' : 'https://api-cpe.sunat.gob.pe/v1');
+            $greScope = $greCfg['scope'] ?? 'https://api-cpe.sunat.gob.pe';
 
             if (!$company->gre_client_id || !$company->gre_client_secret || $greUser === '' || $grePassword === '') {
                 return [
@@ -257,12 +262,12 @@ class SpecialDocumentService
                 : $company->ruc . $greUser;
 
             $authConfig = GreConfiguration::getDefaultConfiguration();
-            $authConfig->setHost(config('services.gre.auth_host', 'https://api-seguridad.sunat.gob.pe/v1'));
+            $authConfig->setHost($authHost);
 
             $authApi = new AuthApi(new \GuzzleHttp\Client(), $authConfig);
             $tokenResult = $authApi->getToken(
                 'password',
-                config('services.gre.scope', 'https://api-cpe.sunat.gob.pe'),
+                $greScope,
                 $company->gre_client_id,
                 $company->gre_client_secret,
                 $apiUser,
@@ -275,7 +280,7 @@ class SpecialDocumentService
             }
 
             $config = GreConfiguration::getDefaultConfiguration()->setAccessToken($token);
-            $config->setHost(config('services.gre.api_host', 'https://api-cpe.sunat.gob.pe/v1'));
+            $config->setHost($apiHost);
             $api = new CpeApi(new \GuzzleHttp\Client(), $config);
 
             $archivo = (new CpeDocumentArchivo())

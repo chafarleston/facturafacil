@@ -77,6 +77,7 @@ Route::middleware(['auth', \App\Http\Middleware\RestaurantAccess::class])->group
         Route::post('/backup/run', [BackupController::class, 'run'])->name('backup.run');
         Route::post('/backup/restore', [BackupController::class, 'restore'])->name('backup.restore');
         Route::resource('companies', CompanyController::class);
+        Route::post('/companies/{company}/demo-config', [CompanyController::class, 'applyDemoConfig'])->name('companies.demoConfig');
         Route::post('/companies/{company}/certificate', [CompanyController::class, 'updateCertificate'])->name('companies.certificate');
         Route::post('/companies/{company}/set-main', [CompanyController::class, 'setMain'])->name('companies.setMain');
         Route::get('/catalog-images', [\App\Http\Controllers\CatalogImageSettingController::class, 'edit'])->name('catalog-images.edit');
