@@ -57,6 +57,45 @@ class Company extends Model
         return $this->certificate && file_exists(storage_path('app/certificates/' . $this->certificate));
     }
 
+    // Fecha de vencimiento del certificado (Carbon) o null si no está definida.
+    public function certificadoVenceFecha(): ?\Carbon\Carbon
+    {
+        if (!$this->certificado_vence) {
+            return null;
+        }
+
+        try {
+            return \Carbon\Carbon::parse($this->certificado_vence)->startOfDay();
+        } catch (\Throwable $e) {
+            return null;
+        }
+    }
+
+    // Días restantes hasta el vencimiento (negativo si ya venció).
+    public function certificadoDiasRestantes(): ?int
+    {
+        $vence = $this->certificadoVenceFecha();
+
+        return $vence ? (int) now()->startOfDay()->diffInDays($vence, false) : null;
+    }
+
+    // Aviso del certificado: VENCIDO o POR_VENCER dentro de la ventana indicada.
+    public function certificadoAlerta(int $dias = 14): ?array
+    {
+        $vence = $this->certificadoVenceFecha();
+        $restantes = $this->certificadoDiasRestantes();
+
+        if (!$vence || $restantes === null || $restantes > $dias) {
+            return null;
+        }
+
+        return [
+            'estado' => $restantes < 0 ? 'VENCIDO' : 'POR_VENCER',
+            'dias' => $restantes,
+            'vence' => $vence->toDateString(),
+        ];
+    }
+
     public function users()
     {
         return $this->hasMany(User::class);

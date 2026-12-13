@@ -245,8 +245,8 @@
                         @if($company->certificado_path)
                         <div class="alert alert-success py-2 px-3 mb-2">
                             <i class="fas fa-check-circle"></i> {{ $company->certificado_path }}
-                            @if($company->certificado_vence)
-                            <br><small>Vence: {{ $company->certificado_vence }}</small>
+                            @if($company->certificadoVenceFecha())
+                            <br><small>Vence: {{ $company->certificadoVenceFecha()->format('d/m/Y') }}</small>
                             @endif
                         </div>
                         @endif
@@ -262,6 +262,31 @@
                         @error('certificado_password')
                         <div class="text-danger mt-1"><small><i class="fas fa-exclamation-circle"></i> {{ $message }}</small></div>
                         @enderror
+                    </div>
+                    <div class="form-group">
+                        <label>Vencimiento del Certificado</label>
+                        <input type="date" name="certificado_vence" class="form-control"
+                               value="{{ $company->certificadoVenceFecha()?->format('Y-m-d') }}">
+                        <small class="text-muted">
+                            Se completa automáticamente al subir el certificado; puede ajustarla.
+                            El sistema avisa al abrir caja durante los 14 días previos al vencimiento.
+                        </small>
+                        @error('certificado_vence')
+                        <div class="text-danger mt-1"><small><i class="fas fa-exclamation-circle"></i> {{ $message }}</small></div>
+                        @enderror
+                        @php $alertaCert = $company->certificadoAlerta(); @endphp
+                        @if($alertaCert)
+                        <div class="alert alert-{{ $alertaCert['estado'] === 'VENCIDO' ? 'danger' : 'warning' }} py-2 px-3 mt-2 mb-0">
+                            <i class="fas fa-{{ $alertaCert['estado'] === 'VENCIDO' ? 'times-circle' : 'exclamation-triangle' }}"></i>
+                            @if($alertaCert['estado'] === 'VENCIDO')
+                            El certificado venció el {{ \Carbon\Carbon::parse($alertaCert['vence'])->format('d/m/Y') }}
+                            (hace {{ abs($alertaCert['dias']) }} {{ abs($alertaCert['dias']) === 1 ? 'día' : 'días' }}).
+                            @else
+                            El certificado vence el {{ \Carbon\Carbon::parse($alertaCert['vence'])->format('d/m/Y') }}
+                            ({{ $alertaCert['dias'] === 0 ? 'hoy' : 'faltan ' . $alertaCert['dias'] . ' ' . ($alertaCert['dias'] === 1 ? 'día' : 'días') }}).
+                            @endif
+                        </div>
+                        @endif
                     </div>
                 </div>
             </div>

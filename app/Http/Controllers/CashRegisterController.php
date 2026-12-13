@@ -62,8 +62,12 @@ class CashRegisterController extends Controller
             'referencia' => $request->referencia,
         ]);
 
+        // Aviso del certificado digital: vencido o por vencer en los próximos 14 días.
+        $alertaCertificado = \App\Models\Company::find($companyId)?->certificadoAlerta();
+
         return redirect()->route('cashregisters.index')
-            ->with('success', 'Caja abierta correctamente');
+            ->with('success', 'Caja abierta correctamente')
+            ->with('certificado_alerta', $alertaCertificado);
     }
 
     public function close(Request $request)

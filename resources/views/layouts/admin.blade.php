@@ -645,5 +645,6 @@ if (document.getElementById('ubigeo_codigo')) {
   @stack('scripts')
 
   @include('partials.sunat-alert-modal')
+  @include('partials.certificado-vencimiento-modal')
 </body>
 </html>

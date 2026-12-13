@@ -111,6 +111,7 @@ public function store(Request $request)
             'logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
             'certificado' => 'nullable|file|max:10240',
             'certificado_password' => 'nullable|string',
+            'certificado_vence' => 'nullable|date',
             'tax_type' => 'nullable|in:general,restaurant',
             'igv_percent' => 'nullable|numeric|min:0|max:100',
             'reduced_igv_percent' => 'nullable|numeric|min:0|max:100',
@@ -171,6 +172,13 @@ if ($request->hasFile('certificado')) {
         } else {
             \Log::warning('Failed to extract PEM, will use PKCS12 directly', ['error' => implode(' ', $extractOutput)]);
         }
+
+        // Vencimiento del certificado: se detecta del archivo si no se indicó una fecha nueva.
+        $vencimiento = $this->fechaVencimientoCertificado($tempPath, $certPassword)
+            ?? $this->fechaVencimientoCertificado($pemFullPath);
+        if ($vencimiento && (empty($data['certificado_vence']) || ($data['certificado_vence'] ?? null) === $company->certificado_vence)) {
+            $data['certificado_vence'] = $vencimiento;
+        }
     } catch (\Exception $e) {
         \Log::error('Certificate upload exception: ' . $e->getMessage());
         return back()->withErrors(['certificado' => 'Error al procesar el certificado: ' . $e->getMessage()])->withInput();
@@ -188,6 +196,7 @@ if ($request->hasFile('certificado')) {
         $request->validate([
             'certificado' => 'required|file',
             'certificado_password' => 'required|string',
+            'certificado_vence' => 'nullable|date',
         ]);
 
         try {
@@ -222,12 +231,41 @@ if ($request->hasFile('certificado')) {
                 'certificate' => ($extractExitCode === 0 && file_exists($pemFullPath)) ? $pemFilename : $pfxFilename,
                 'certificado_path' => $path,
                 'certificado_password' => $request->certificado_password,
+                'certificado_vence' => $request->input('certificado_vence')
+                    ?: ($this->fechaVencimientoCertificado($tempPath, $password) ?: $company->certificado_vence),
             ]);
 
             return back()->with('success', 'Certificado actualizado correctamente');
         } catch (\Exception $e) {
             return back()->with('error', 'Error: ' . $e->getMessage());
         }
+    }
+
+    // Obtiene la fecha de vencimiento (Y-m-d) del certificado .pem o .p12/.pfx.
+    private function fechaVencimientoCertificado(string $path, ?string $password = null): ?string
+    {
+        if (!is_file($path)) {
+            return null;
+        }
+
+        $contenido = @file_get_contents($path);
+        if ($contenido === false || $contenido === '') {
+            return null;
+        }
+
+        // PEM: se lee directamente; PKCS12: se abre con la contraseña.
+        $cert = @openssl_x509_read($contenido);
+        if (!$cert && $password !== null && @openssl_pkcs12_read($contenido, $certs, $password) && !empty($certs['cert'])) {
+            $cert = @openssl_x509_read($certs['cert']);
+        }
+
+        if (!$cert) {
+            return null;
+        }
+
+        $info = @openssl_x509_parse($cert);
+
+        return !empty($info['validTo_time_t']) ? date('Y-m-d', (int) $info['validTo_time_t']) : null;
     }
     
     public function destroy(Company $company)

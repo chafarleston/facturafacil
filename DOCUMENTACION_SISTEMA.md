@@ -4407,6 +4407,13 @@ Incluye:
 - **Descargas:** `/invoices/{id}/cdr`, `/sunat-summaries/{id}/cdr` y `/documents/{tipo}/{id}/cdr`.
 - **XML:** `invoices.xml_firmado` y `special_documents.xml_content` (BD). **PDF:** generado bajo demanda con mPDF; no se almacena.
 
+### 35.6 Vencimiento del certificado digital
+
+- **Campo:** `companies.certificado_vence` (fecha, `Y-m-d`, nullable), editable en **Empresa → Editar → Certificado Digital**.
+- **Detección automática:** al subir un `.p12/.pfx` se lee la fecha real con `openssl_x509_parse` (el `.pem` extraído o el PKCS12 con su contraseña) mediante `CompanyController::fechaVencimientoCertificado()`; esa fecha reemplaza a la anterior salvo que el usuario escriba una fecha distinta.
+- **Aviso al abrir caja:** `Company::certificadoAlerta(14)` devuelve `null`, `POR_VENCER` (faltan 14 días o menos) o `VENCIDO`. `CashRegisterController::open()` guarda el resultado en la sesión (`certificado_alerta`) y el partial `partials/certificado-vencimiento-modal` (incluido en `layouts/admin`) muestra el modal al abrir la caja. El botón "Actualizar certificado" solo aparece para el administrador; al cajero se le indica solicitar la renovación.
+- **Estados:** `VENCIDO` usa encabezado rojo y advierte que SUNAT rechazará los comprobantes; `POR_VENCER` usa encabezado amarillo e indica la fecha y los días restantes.
+
 ---
 
 ## Anexo: Códigos de Error SUNAT
