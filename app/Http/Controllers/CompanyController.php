@@ -41,7 +41,8 @@ public function store(Request $request)
             $data['logo'] = $logoPath;
         }
 
-        Company::create($data);
+        $company = Company::create($data);
+        \App\Models\Serie::ensureDefaultsForCompany($company->id);
         \App\Models\Company::clearCache();
 
         return redirect()->route('companies.index')->with('success', 'Empresa creada correctamente');
