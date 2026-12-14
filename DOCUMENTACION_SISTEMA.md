@@ -2129,10 +2129,21 @@ DocumentController (app/Http/Controllers/DocumentController.php):
 - send($tipo, $document) → Envía a SUNAT
 - createFromInvoice($invoice) → Genera guía T001 desde factura/boleta
 
-Tablas (migraciones 2026_06_12_000001 y 000002):
-- special_documents: datos generales + regimen, tasa, imp_retenido, direcciones
+Tablas (migraciones 2026_06_12_000001, 000002 y 2026_12_14_000001):
+- special_documents: datos generales + regimen, tasa, imp_retenido, direcciones, orden_pedido, rel_doc_tipo/rel_doc_numero, comprador_*, fecha_entrega_transportista, indicador_m1_l, vehiculo_placa_semirremolque, chofer_licencia_vencimiento, observacion TEXT (1500)
 - special_document_entities: proveedor/destinatario
-- special_document_items: items (para guías de remisión)
+- special_document_items: items con lote y serie (para guías de remisión)
+
+Actualización guía de remisión (dic-2026):
+- Motivos completos según catálogo 20 vigente (01 Venta, 02 Compra, 03 Venta con entrega a terceros, 04 Traslado entre establecimientos, 05 Consignación, 06 Devolución, 07 Recojo de bienes transformados, 08 Importación, 09 Exportación, 13 Otros, 14 Venta sujeta a confirmación, 17 Transformación, 18 Emisor itinerante, 19 Mercancía extranjera). Antes 09 estaba rotulado como "Otros".
+- Destinatario: DNI (1) o RUC (6) con longitud validada.
+- Documento relacionado (catálogo 61: 01/03/04/09/12/31/50/52/80/91) → `addDocs`; orden de pedido se guarda en BD (no se envía en el XML).
+- Comprador (venta con entrega a terceros) → `BuyerCustomerParty`.
+- Transporte: tipo doc transportista/conductor, fecha de entrega al transportista (público), código emisor y nro. autorización del vehículo, placa semirremolque → `vehiculo.secundarios`, indicador M1/L → `SUNAT_Envio_IndicadorTrasladoVehiculoM1L`.
+- Items manuales (además de precargar desde comprobante) con lote/serie.
+- `buildDriver` usa `setTipo('Principal')` (antes `01`, rechazado por GRE con 3357).
+- Validado en Beta GRE (Nubefact): guía pública con transportista + comprador + doc relacionado, guía privada con vehículo/semirremolque/conductor y guía M1/L → ACEPTADAS; CDR guardado.
+- Pendiente: G.R. Transportista (tipo 31), sucursal multi-sede y catálogos reutilizables de transportistas/conductores/vehículos.
 
 Guía desde factura:
 - Botón "Guía de Remisión" en /invoices/{id}

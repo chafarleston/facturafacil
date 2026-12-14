@@ -74,25 +74,35 @@ class DocumentController extends Controller
         $validated = $request->validate([
             'serie_id' => 'required|exists:series,id',
             'fecha_emision' => 'required|date',
-            'entity_tipo_doc' => 'required|in:6',
-            'entity_num_doc' => 'required|size:11',
+            'entity_tipo_doc' => 'required|in:1,6',
+            'entity_num_doc' => 'required|string|max:15',
             'entity_razon_social' => 'required',
             'entity_direccion' => 'nullable|string|max:255',
             'total' => 'required|numeric|min:0',
             'items' => $tipo === 'T' ? 'required|json' : 'nullable',
-            'observacion' => 'nullable|string|max:255',
+            'observacion' => 'nullable|string|max:1500',
+            'orden_pedido' => 'nullable|string|max:255',
+            'rel_doc_tipo' => 'nullable|in:01,03,04,09,12,31,48,49,50,52,80,81,82,91',
+            'rel_doc_numero' => 'nullable|string|max:30',
+            'comprador_tipo_doc' => 'nullable|in:1,6',
+            'comprador_num_doc' => 'nullable|string|max:15',
+            'comprador_razon_social' => 'nullable|string|max:255',
+            'fecha_entrega_transportista' => 'nullable|date',
+            'indicador_m1_l' => 'nullable|boolean',
+            'vehiculo_placa_semirremolque' => 'nullable|string|max:20',
+            'chofer_licencia_vencimiento' => 'nullable|date',
             'regimen' => 'nullable|in:01,02',
             'tasa' => 'nullable|numeric|min:0',
             'imp_retenido' => 'nullable|numeric|min:0',
             'imp_pagado' => 'nullable|numeric|min:0',
             'dir_partida' => $tipo === 'T' ? 'required|string|max:255' : 'nullable|string|max:255',
             'dir_llegada' => $tipo === 'T' ? 'required|string|max:255' : 'nullable|string|max:255',
-            'cod_traslado' => 'nullable|string|size:2',
+            'cod_traslado' => 'nullable|in:01,02,03,04,05,06,07,08,09,13,14,17,18,19',
             'des_traslado' => 'nullable|string|max:200',
             'mod_traslado' => 'nullable|in:01,02',
             'fecha_traslado' => 'nullable|date',
             'peso_total' => $tipo === 'T' ? 'required|numeric|min:0.001' : 'nullable|numeric|min:0',
-            'und_peso_total' => 'nullable|string|max:5',
+            'und_peso_total' => 'nullable|in:KGM,TNE',
             'num_bultos' => 'nullable|integer|min:0',
             'ubigeo_partida' => 'nullable|string|size:6',
             'ubigeo_llegada' => 'nullable|string|size:6',
@@ -110,6 +120,14 @@ class DocumentController extends Controller
             'chofer_apellidos' => 'nullable|string|max:150',
             'chofer_licencia' => 'nullable|string|max:50',
         ]);
+
+        // El número de documento depende del tipo (DNI=8, RUC=11).
+        $longitudEsperada = $validated['entity_tipo_doc'] === '6' ? 11 : 8;
+        if (strlen((string) $validated['entity_num_doc']) !== $longitudEsperada) {
+            return back()->withInput()->withErrors([
+                'entity_num_doc' => 'El número de documento debe tener ' . $longitudEsperada . ' dígitos para el tipo seleccionado.',
+            ]);
+        }
 
         $serie = Serie::findOrFail($validated['serie_id']);
         $nextNumber = $serie->getNextNumber();
@@ -133,6 +151,16 @@ class DocumentController extends Controller
             'imp_retenido' => $request->imp_retenido,
             'imp_pagado' => $request->imp_pagado,
             'observacion' => $request->observacion,
+            'orden_pedido' => $request->orden_pedido,
+            'rel_doc_tipo' => $request->rel_doc_tipo,
+            'rel_doc_numero' => $request->rel_doc_numero,
+            'comprador_tipo_doc' => $request->comprador_tipo_doc,
+            'comprador_num_doc' => $request->comprador_num_doc,
+            'comprador_razon_social' => $request->comprador_razon_social,
+            'fecha_entrega_transportista' => $request->fecha_entrega_transportista,
+            'indicador_m1_l' => $request->boolean('indicador_m1_l'),
+            'vehiculo_placa_semirremolque' => $request->vehiculo_placa_semirremolque,
+            'chofer_licencia_vencimiento' => $request->chofer_licencia_vencimiento,
             'dir_partida' => $request->dir_partida,
             'dir_llegada' => $request->dir_llegada,
             'cod_traslado' => $request->cod_traslado ?: '01',
@@ -178,6 +206,8 @@ class DocumentController extends Controller
                     'descripcion' => $item['descripcion'],
                     'cantidad' => $item['cantidad'],
                     'unidad' => $item['unidad'] ?? 'NIU',
+                    'lote' => $item['lote'] ?? null,
+                    'serie' => $item['serie'] ?? null,
                 ]);
             }
         }

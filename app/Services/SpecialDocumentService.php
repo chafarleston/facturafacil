@@ -12,6 +12,7 @@ use Greenter\Model\Retention\RetentionDetail;
 use Greenter\Model\Retention\Payment;
 use Greenter\Model\Retention\Exchange;
 use Greenter\Model\Despatch\Despatch;
+use Greenter\Model\Despatch\AdditionalDoc;
 use Greenter\Model\Despatch\DespatchDetail;
 use Greenter\Model\Despatch\Direction;
 use Greenter\Model\Despatch\Driver;
@@ -135,6 +136,13 @@ class SpecialDocumentService
         $vehiculo->setCodEmisor($doc->vehiculo_cod_emisor ?: null);
         $vehiculo->setNroAutorizacion($doc->vehiculo_nro_autorizacion ?: null);
 
+        // Semirremolque / vehículo secundario (placa adjunta).
+        if ($doc->vehiculo_placa_semirremolque) {
+            $secundario = new Vehicle();
+            $secundario->setPlaca($doc->vehiculo_placa_semirremolque);
+            $vehiculo->setSecundarios([$secundario]);
+        }
+
         return $vehiculo;
     }
 
@@ -145,7 +153,7 @@ class SpecialDocumentService
         }
 
         $chofer = new Driver();
-        $chofer->setTipo('01');
+        $chofer->setTipo('Principal');
         $chofer->setTipoDoc($doc->chofer_tipo_doc ?: '1');
         $chofer->setNroDoc($doc->chofer_num_doc);
         $chofer->setNombres($doc->chofer_nombres ?: '');
@@ -417,6 +425,42 @@ class SpecialDocumentService
             'direccion' => $entity->direccion,
         ]));
 
+        // Comprador (venta con entrega a terceros).
+        if ($doc->comprador_num_doc) {
+            $despatch->setComprador($this->buildClient([
+                'tipo_doc' => $doc->comprador_tipo_doc ?: '6',
+                'num_doc' => $doc->comprador_num_doc,
+                'razon_social' => $doc->comprador_razon_social ?: '',
+                'direccion' => '',
+            ]));
+        }
+
+        // Documentos relacionados al transporte (catálogo 61: factura, boleta, guía, DAM, etc.).
+        $addDocs = [];
+        if ($doc->rel_doc_tipo && $doc->rel_doc_numero) {
+            $rel = new AdditionalDoc();
+            $rel->setTipo($doc->rel_doc_tipo);
+            $rel->setTipoDesc(match ((string) $doc->rel_doc_tipo) {
+                '01' => 'Factura',
+                '03' => 'Boleta de Venta',
+                '04' => 'Liquidación de Compra',
+                '09' => 'Guía de Remisión Remitente',
+                '12' => 'Ticket o cinta de máquina registradora',
+                '31' => 'Guía de Remisión Transportista',
+                '50' => 'Declaración Aduanera de Mercancías',
+                '52' => 'Declaración Simplificada',
+                '80' => 'Constancia de Depósito - Detracción',
+                '91' => 'Manifiesto de Carga',
+                default => 'Otros',
+            });
+            $rel->setNro($doc->rel_doc_numero);
+            $rel->setEmisor($company->ruc);
+            $addDocs[] = $rel;
+        }
+        if (!empty($addDocs)) {
+            $despatch->setAddDocs($addDocs);
+        }
+
         $shipment = new Shipment();
         $shipment->setCodTraslado($doc->cod_traslado ?: '01');
         $shipment->setDesTraslado($doc->des_traslado ?: null);
@@ -429,11 +473,19 @@ class SpecialDocumentService
         // al transportista y debe ser mayor a la fecha de emisión.
         if ($esPublico) {
             $emision = new \DateTime($doc->fecha_emision);
-            $entrega = new \DateTime($doc->fecha_traslado ?: $doc->fecha_emision);
-            if ($entrega <= $emision) {
-                $entrega = (clone $emision)->modify('+1 day');
+            if ($doc->fecha_entrega_transportista) {
+                $entrega = new \DateTime($doc->fecha_entrega_transportista);
+            } else {
+                $entrega = new \DateTime($doc->fecha_traslado ?: $doc->fecha_emision);
+                if ($entrega <= $emision) {
+                    $entrega = (clone $emision)->modify('+1 day');
+                }
             }
             $shipment->setFecEntregaBienes($entrega);
+        }
+
+        if ($doc->indicador_m1_l) {
+            $shipment->setIndicadores(['SUNAT_Envio_IndicadorTrasladoVehiculoM1L']);
         }
 
         if ($doc->num_bultos) {

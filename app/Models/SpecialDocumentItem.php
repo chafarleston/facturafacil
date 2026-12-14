@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class SpecialDocumentItem extends Model
 {
     protected $fillable = [
-        'special_document_id', 'codigo', 'descripcion', 'cantidad', 'unidad',
+        'special_document_id', 'codigo', 'descripcion', 'cantidad', 'unidad', 'lote', 'serie',
     ];
 
     public $timestamps = false;
