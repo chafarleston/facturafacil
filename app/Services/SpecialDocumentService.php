@@ -23,13 +23,17 @@ use Greenter\Model\Perception\Perception;
 use Greenter\Model\Perception\PerceptionDetail;
 use Greenter\Sunat\GRE\Api\AuthApi;
 use Greenter\Sunat\GRE\Api\CpeApi;
+use Greenter\Sunat\GRE\ApiException as GreApiException;
 use Greenter\Sunat\GRE\Configuration as GreConfiguration;
 use Greenter\Sunat\GRE\Model\CpeDocument;
 use Greenter\Sunat\GRE\Model\CpeDocumentArchivo;
+use Greenter\Sunat\GRE\Model\CpeError;
+use Greenter\Sunat\GRE\Model\CpeErrorValidation;
 use Greenter\XMLSecLibs\Certificate\X509Certificate;
 use Greenter\XMLSecLibs\Certificate\X509ContentType;
 use Greenter\Ws\Services\SunatEndpoints;
 use Greenter\Zip\ZipFly;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 
 class SpecialDocumentService
@@ -261,7 +265,7 @@ class SpecialDocumentService
             try {
                 $api = $this->greApi($company, $creds);
             } catch (\Throwable $e) {
-                return ['success' => false, 'description' => $e->getMessage()];
+                return ['success' => false, 'description' => $this->greErrorDescription($e)];
             }
 
             $archivo = (new CpeDocumentArchivo())
@@ -289,14 +293,18 @@ class SpecialDocumentService
                 'code' => $ticket,
                 'description' => 'Guía enviada a SUNAT GRE. Ticket: ' . ($ticket ?: 'sin ticket'),
             ];
-        } catch (\Exception $e) {
-            Log::error('Despatch GRE Error: ' . $e->getMessage());
+        } catch (\Throwable $e) {
+            $descripcion = $this->greErrorDescription($e);
+            if ($e instanceof GreApiException && (int) $e->getCode() === 401) {
+                $this->forgetGreToken($company);
+            }
+            Log::error('Despatch GRE Error: ' . $descripcion);
             $doc->update([
                 'sunat_estado' => 'RECHAZADO',
                 'sunat_code' => 'GRE_ERROR',
-                'sunat_description' => $e->getMessage(),
+                'sunat_description' => $descripcion,
             ]);
-            return ['success' => false, 'description' => $e->getMessage()];
+            return ['success' => false, 'description' => $descripcion];
         }
     }
 
@@ -314,8 +322,8 @@ class SpecialDocumentService
             'user' => $user,
             'password' => $password,
             'api_user' => str_starts_with($user, (string) $company->ruc) ? $user : $company->ruc . $user,
-            'auth_host' => $cfg['auth_host'] ?? ($esBeta ? 'https://gre-test.nubefact.com/v1' : 'https://api-seguridad.sunat.gob.pe/v1'),
-            'api_host' => $cfg['api_host'] ?? ($esBeta ? 'https://gre-test.nubefact.com/v1' : 'https://api-cpe.sunat.gob.pe/v1'),
+            'auth_host' => $cfg['auth_host'] ?? ($esBeta ? 'https://gre-test.nubefact.com/v1' : GreConfiguration::HOST_SEGURIDAD),
+            'api_host' => $cfg['api_host'] ?? ($esBeta ? 'https://gre-test.nubefact.com/v1' : GreConfiguration::HOST_CPE),
             'scope' => $cfg['scope'] ?? 'https://api-cpe.sunat.gob.pe',
         ];
     }
@@ -323,10 +331,26 @@ class SpecialDocumentService
     private function greApi(Company $company, ?array $creds = null): CpeApi
     {
         $creds = $creds ?? $this->greCredentials($company);
+        $token = $this->greToken($company, $creds);
 
-        $authConfig = GreConfiguration::getDefaultConfiguration();
-        $authConfig->setHost($creds['auth_host']);
+        $config = (new GreConfiguration())
+            ->setAccessToken($token)
+            ->setHost($creds['api_host']);
 
+        return new CpeApi(new \GuzzleHttp\Client(), $config);
+    }
+
+    // Token GRE cacheado (se renueva poco antes de expirar).
+    private function greToken(Company $company, array $creds): string
+    {
+        $key = $this->greTokenCacheKey($company, $creds);
+
+        $cached = Cache::get($key);
+        if (is_string($cached) && $cached !== '') {
+            return $cached;
+        }
+
+        $authConfig = (new GreConfiguration())->setHost($creds['auth_host']);
         $authApi = new AuthApi(new \GuzzleHttp\Client(), $authConfig);
         $tokenResult = $authApi->getToken(
             'password',
@@ -339,13 +363,78 @@ class SpecialDocumentService
 
         $token = $tokenResult->getAccessToken();
         if (!$token) {
-            throw new \Exception('SUNAT GRE no devolvió un token de acceso.');
+            throw new \RuntimeException('SUNAT GRE no devolvió un token de acceso.');
         }
 
-        $config = GreConfiguration::getDefaultConfiguration()->setAccessToken($token);
-        $config->setHost($creds['api_host']);
+        $expires = (int) $tokenResult->getExpiresIn();
+        $ttl = $expires > 120 ? $expires - 60 : 300;
+        Cache::put($key, $token, now()->addSeconds($ttl));
 
-        return new CpeApi(new \GuzzleHttp\Client(), $config);
+        return $token;
+    }
+
+    private function forgetGreToken(Company $company, ?array $creds = null): void
+    {
+        $creds = $creds ?? $this->greCredentials($company);
+        Cache::forget($this->greTokenCacheKey($company, $creds));
+    }
+
+    private function greTokenCacheKey(Company $company, array $creds): string
+    {
+        return 'gre_token_' . $company->id . '_' . md5(implode('|', [
+            (string) $company->soap_type_id,
+            (string) $creds['auth_host'],
+            (string) $creds['api_user'],
+            (string) $creds['client_id'],
+            (string) $creds['client_secret'],
+            (string) $creds['scope'],
+        ]));
+    }
+
+    // Extrae el detalle de un error de la API GRE (422/500 de SUNAT o Nubefact).
+    private function greErrorDescription(\Throwable $e): string
+    {
+        if ($e instanceof GreApiException) {
+            $obj = $e->getResponseObject();
+
+            if ($obj instanceof CpeErrorValidation) {
+                $detalles = [];
+                foreach (($obj->getErrors() ?? []) as $detail) {
+                    if (is_object($detail) && method_exists($detail, 'getCod') && method_exists($detail, 'getMsg')) {
+                        $detalles[] = trim($detail->getCod() . ': ' . $detail->getMsg());
+                    }
+                }
+                if (!empty($detalles)) {
+                    return implode(' | ', $detalles);
+                }
+                $msg = trim((string) $obj->getMsg());
+                if ($msg !== '') {
+                    return trim((string) $obj->getCod() . ': ' . $msg);
+                }
+            }
+
+            if ($obj instanceof CpeError) {
+                $msg = trim((string) $obj->getMsg());
+                if ($msg !== '') {
+                    return trim((string) $obj->getCod() . ': ' . $msg);
+                }
+            }
+
+            $body = $e->getResponseBody();
+            if (is_string($body) && $body !== '') {
+                $decoded = json_decode($body, true);
+                if (is_array($decoded)) {
+                    $msg = $decoded['msg'] ?? $decoded['message'] ?? null;
+                    $cod = $decoded['cod'] ?? null;
+                    if ($msg) {
+                        return trim(($cod ? $cod . ': ' : '') . $msg);
+                    }
+                }
+                return substr($body, 0, 300);
+            }
+        }
+
+        return $e->getMessage();
     }
 
     // Consulta el ticket GRE y guarda el CDR si SUNAT lo devuelve.
@@ -381,7 +470,8 @@ class SpecialDocumentService
             $error = null;
             $errorObj = $status->getError();
             if ($errorObj && method_exists($errorObj, 'getDesError')) {
-                $error = $errorObj->getDesError();
+                $numError = method_exists($errorObj, 'getNumError') ? $errorObj->getNumError() : null;
+                $error = trim(($numError ? $numError . ': ' : '') . $errorObj->getDesError());
             }
 
             $doc->update([
@@ -399,8 +489,12 @@ class SpecialDocumentService
                 'status' => $status,
             ];
         } catch (\Throwable $e) {
-            Log::error('GRE consultar error: ' . $e->getMessage());
-            return ['success' => false, 'description' => $e->getMessage()];
+            $descripcion = $this->greErrorDescription($e);
+            if ($e instanceof GreApiException && (int) $e->getCode() === 401) {
+                $this->forgetGreToken($company);
+            }
+            Log::error('GRE consultar error: ' . $descripcion);
+            return ['success' => false, 'description' => $descripcion];
         }
     }
 

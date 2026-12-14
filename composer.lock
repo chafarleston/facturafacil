@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "401d2e5efb5d019c455b90d3edc9722c",
+    "content-hash": "3d5c3ce9488f8ca2a1fcf84a437c36a8",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -1513,16 +1513,16 @@
         },
         {
             "name": "greenter/gre-api",
-            "version": "v1.0.2",
+            "version": "v1.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/thegreenter/gre-api.git",
-                "reference": "81627a3511b98cba7243ee3a60cc66ff4a688f51"
+                "reference": "60945963d3e13e8facb0b7dc50b908de499f2613"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/thegreenter/gre-api/zipball/81627a3511b98cba7243ee3a60cc66ff4a688f51",
-                "reference": "81627a3511b98cba7243ee3a60cc66ff4a688f51",
+                "url": "https://api.github.com/repos/thegreenter/gre-api/zipball/60945963d3e13e8facb0b7dc50b908de499f2613",
+                "reference": "60945963d3e13e8facb0b7dc50b908de499f2613",
                 "shasum": ""
             },
             "require": {
@@ -1534,8 +1534,8 @@
                 "php": ">=7.4"
             },
             "require-dev": {
-                "phpstan/phpstan": "^0.12.51",
-                "phpunit/phpunit": "^8.0 || ^9.0"
+                "phpstan/phpstan": "^2.1",
+                "phpunit/phpunit": "^9.6"
             },
             "type": "library",
             "autoload": {
@@ -1553,7 +1553,7 @@
                     "email": "me@giansalex.dev"
                 }
             ],
-            "description": "API para nueva plataforma de guia de remision - SUNAT.",
+            "description": "Cliente PHP para la nueva plataforma de Guias de Remision Electronica (GRE) de SUNAT.",
             "homepage": "https://greenter.dev",
             "keywords": [
                 "api",
@@ -1563,9 +1563,9 @@
             ],
             "support": {
                 "issues": "https://github.com/thegreenter/gre-api/issues",
-                "source": "https://github.com/thegreenter/gre-api/tree/v1.0.2"
+                "source": "https://github.com/thegreenter/gre-api"
             },
-            "time": "2023-01-13T21:00:27+00:00"
+            "time": "2026-11-29T17:11:02+00:00"
         },
         {
             "name": "greenter/htmltopdf",
@@ -11388,11 +11388,11 @@
     "prefer-lowest": false,
     "platform": {
         "php": "^8.2",
+        "ext-intl": "*",
         "ext-openssl": "*",
-        "ext-xml": "*",
-        "ext-zip": "*",
         "ext-soap": "*",
-        "ext-intl": "*"
+        "ext-xml": "*",
+        "ext-zip": "*"
     },
     "platform-dev": {},
     "plugin-api-version": "2.6.0"
