@@ -29,6 +29,7 @@
         "laravel/tinker": "^3.0",
         "mpdf/mpdf": "^8.3",
         "phpoffice/phpspreadsheet": "^5.7",
+        "picqer/php-barcode-generator": "~3.4",
         "robrichards/xmlseclibs": "^3.0"
     },
     "require-dev": {

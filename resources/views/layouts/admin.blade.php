@@ -161,6 +161,9 @@ $__kdsActive = \App\Models\Company::orderMode() === 'kds';
                 <li class="nav-item">
                   <a href="{{ route('products.inventory.report') }}" class="nav-link"><i class="far fa-circle nav-icon"></i><p>Reporte de Inventario</p></a>
                 </li>
+                <li class="nav-item">
+                  <a href="{{ route('products.labels.index') }}" class="nav-link {{ request()->routeIs('products.labels.*') ? 'active' : '' }}"><i class="far fa-circle nav-icon"></i><p>Generar Etiquetas</p></a>
+                </li>
                 @can('permission', 'view_categories')
                 <li class="nav-item">
                   <a href="{{ route('categories.index') }}" class="nav-link"><i class="far fa-circle nav-icon"></i><p>Categorías</p></a>

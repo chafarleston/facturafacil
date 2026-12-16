@@ -9,6 +9,7 @@ use App\Http\Controllers\SunatAlertController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\CostaRicaInvoiceController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProductLabelController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\SerieController;
 use App\Http\Controllers\CategoryController;
@@ -99,6 +100,9 @@ Route::middleware(['auth', \App\Http\Middleware\RestaurantAccess::class])->group
         Route::get('/products/inventory-report', [ProductController::class, 'inventoryReport'])->name('products.inventory.report');
         Route::get('/products/inventory-report/excel', [ProductController::class, 'inventoryReportExcel'])->name('products.inventory.report.excel');
         Route::get('/products/inventory-report/pdf', [ProductController::class, 'inventoryReportPdf'])->name('products.inventory.report.pdf');
+        // Generación de etiquetas de productos (descripción, precio y código de barras).
+        Route::get('/products/labels', [ProductLabelController::class, 'index'])->name('products.labels.index');
+        Route::post('/products/labels/pdf', [ProductLabelController::class, 'pdf'])->name('products.labels.pdf');
         Route::post('/products/{product}/duplicate', [ProductController::class, 'duplicate'])->name('products.duplicate');
         Route::resource('products', ProductController::class);
         Route::get('/products/composite/create', [ProductController::class, 'createComposite'])->name('products.composite.create');

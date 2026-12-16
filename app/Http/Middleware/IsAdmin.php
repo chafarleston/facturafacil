@@ -29,6 +29,7 @@ class IsAdmin
             'products.index', 'products.show',
             'products.composite.create',
             'products.inventory.report', 'products.inventory.report.excel', 'products.inventory.report.pdf',
+            'products.labels.index', 'products.labels.pdf',
         ];
         $categoryReadRoutes = ['categories.index'];
         $purchaseReadRoutes = [

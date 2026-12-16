@@ -1623,6 +1623,45 @@ Campo precio_compra:
 - Default: 0
 ```
 
+### 19.14 Generar Etiquetas de Productos (dic-2026)
+
+```
+Menú: Productos → Generar Etiquetas
+Vista: GET /products/labels (products.labels.index)
+PDF: POST /products/labels/pdf (products.labels.pdf)
+
+Controlador: ProductLabelController (index, pdf)
+Servicio: ProductLabelService
+Librería de código de barras: picqer/php-barcode-generator (Code 128 en PNG embebido)
+
+Cada etiqueta incluye descripción, precio (S/ con 2 decimales) y código de barras Code 128.
+Si el producto no tiene codigo_barras, se imprime su código interno.
+
+Medidas estándar disponibles:
+- 32 x 25 mm (1.3" x 0.75") · artículos pequeños / abarrotes chicos
+- 33 x 19 mm (1.3" x 0.75") · etiquetas compactas
+- 50 x 25 mm (2" x 1") · estándar retail / farmacia / minimarket
+- 50 x 30 mm (2" x 1.2") · descripción más larga
+- 57 x 32 mm (2" x 1.2") · descripción más larga
+- 58 x 40 mm y 60 x 40 mm (2.3" x 1.5") · balanza / supermercado / ropa
+- 100 x 50 mm (4" x 2") · almacén / logística / promocional
+
+Formatos de impresión:
+- rollo_1: rollo térmico de 1 etiqueta por página (página del tamaño exacto de la etiqueta)
+- rollo_2: rollo térmico de 110 mm con 2 columnas (solo medidas de hasta 50 mm de ancho; ideal 50 x 25 mm)
+- a4: hoja A4 con cuadrícula automática de etiquetas y guías de corte
+
+Opciones del formulario:
+- Selección múltiple de productos activos, filtros por descripción/código/categoría y copias por producto (1 a 500)
+- Vista previa PDF en línea o descarga (parámetro accion=ver|descargar)
+- Máximo 2000 etiquetas por PDF y descripción ajustada en líneas según la medida
+- La configuración se valida en el servidor (medida/forma) y el PDF se genera con Mpdf (salida 'S')
+
+Permisos/acceso:
+- Rutas en el grupo admin, permitidas por IsAdmin a usuarios con view_products (admin, cajero y consulta)
+- Enlace "Generar Etiquetas" dentro del submenú Productos del sidebar
+```
+
 ---
 
 ## 20. Nuevos Módulos y Mejoras (Junio 2026)
