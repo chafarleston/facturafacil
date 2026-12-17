@@ -31,6 +31,7 @@
 - No editar archivos generados de `.gitnexus/` ni usar `find-and-replace` para renombrar simbolos.
 - **Pendientes de pedidos perdidos**: la hoja de ruta y pruebas queda en `PENDIENTES_PEDIDOS_PERDIDOS.md`; revisarla antes de retomar el tema.
 - **Pendientes de facturación CR/SUNAT**: el diseño para elegir backend (SUNAT Perú / Costa Rica) queda en `PENDIENTES_FACTURACION_CR_SUNAT.md`; revisarlo antes de retomar (cambio delicado, con GitNexus/impact y feature flag).
+- **Pendientes Greenter 6.0**: la evaluación y plan de migración (dependencias, cambios en `GreenterService`/`SpecialDocumentService`, validaciones Beta) queda en `PENDIENTES_GREENTER_6.md`; revisarlo cuando se publique Greenter 6.0 y `greenter/ws` acepte `gre-api ^2.0`.
 
 ## Commands
 - `php artisan serve` — dev server
