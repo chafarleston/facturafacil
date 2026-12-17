@@ -75,12 +75,24 @@ function Find-Mysqldump {
             continue
         }
 
-        $candidate = Get-ChildItem $base -Recurse -Filter mysqldump.exe -ErrorAction SilentlyContinue |
+        $candidates = Get-ChildItem $base -Recurse -Filter mysqldump.exe -ErrorAction SilentlyContinue
+
+        # Preferir MariaDB cuando el servidor local es MariaDB (Laragon).
+        $mariadb = $candidates |
+            Where-Object { $_.FullName -match 'mariadb' } |
             Sort-Object FullName -Descending |
             Select-Object -First 1 -ExpandProperty FullName
 
-        if ($candidate) {
-            return $candidate
+        if ($mariadb) {
+            return $mariadb
+        }
+
+        $mysql = $candidates |
+            Sort-Object FullName -Descending |
+            Select-Object -First 1 -ExpandProperty FullName
+
+        if ($mysql) {
+            return $mysql
         }
     }
 
@@ -285,8 +297,15 @@ try {
     Set-Content -LiteralPath $mysqlConfig -Value $mysqlConfigLines -Encoding ASCII
 
     try {
-        $dumpCommand = '"{0}" --defaults-extra-file="{1}" --single-transaction --quick --routines --triggers --default-character-set=utf8mb4 "{2}" > "{3}" 2> "{4}"' -f `
-            $MySqlDump, $mysqlConfig, $db, $dbBackup, $mysqlError
+        $dumpFlags = '--single-transaction --quick --routines --triggers --hex-blob --default-character-set=utf8mb4'
+
+        # El mysqldump de MySQL 8 consulta column_statistics, que MariaDB no tiene.
+        if ($MySqlDump -match '\\mysql-8') {
+            $dumpFlags += ' --skip-column-statistics'
+        }
+
+        $dumpCommand = '"{0}" --defaults-extra-file="{1}" {2} "{3}" > "{4}" 2> "{5}"' -f `
+            $MySqlDump, $mysqlConfig, $dumpFlags, $db, $dbBackup, $mysqlError
 
         cmd.exe /c $dumpCommand
         $dumpExit = $LASTEXITCODE
