@@ -238,6 +238,171 @@ class ProductLabelService
         ]);
     }
 
+    // Diseño por defecto de la etiqueta para el editor gráfico (coordenadas en mm).
+    public function defaultLayout(array $size): array
+    {
+        $pad = (float) $size['padding'];
+        $contentWidth = max(1.0, (float) $size['width'] - 2 * $pad);
+        $contentHeight = max(1.0, (float) $size['height'] - 2 * $pad);
+        $descPt = (float) $size['desc_pt'];
+        $pricePt = (float) $size['price_pt'];
+        $codePt = (float) $size['code_pt'];
+        $codeHeight = $codePt * 0.352778;
+        $barcodeHeight = (float) $size['barcode_height'];
+        $bottomHeight = $barcodeHeight + $codeHeight + 0.4;
+        $descHeight = max(1.5, $contentHeight - $bottomHeight);
+        $priceWidth = $contentWidth * ((int) ($size['price_width'] ?? 40)) / 100;
+        $barcodeWidth = $contentWidth - $priceWidth;
+        $priceHeight = max(2.0, min($bottomHeight, $pricePt * 0.352778 * 1.2));
+        $extraPt = round(max(3.5, $descPt * 0.85), 2);
+        $extraHeight = max(2.0, $extraPt * 0.352778 * 1.12 + 0.2);
+
+        return [
+            'descripcion' => [
+                'x' => round($pad, 2),
+                'y' => round($pad, 2),
+                'w' => round($contentWidth, 2),
+                'h' => round($descHeight, 2),
+                'font_size' => $descPt,
+                'bold' => true,
+                'align' => 'left',
+                'visible' => true,
+            ],
+            'precio' => [
+                'x' => round($pad, 2),
+                'y' => round($pad + $contentHeight - $priceHeight, 2),
+                'w' => round($priceWidth, 2),
+                'h' => round($priceHeight, 2),
+                'font_size' => $pricePt,
+                'bold' => true,
+                'align' => 'left',
+                'visible' => true,
+            ],
+            'codigo' => [
+                'x' => round($pad + $priceWidth, 2),
+                'y' => round($pad + $descHeight, 2),
+                'w' => round($barcodeWidth, 2),
+                'h' => round($bottomHeight, 2),
+                'font_size' => $codePt,
+                'bold' => false,
+                'align' => 'center',
+                'visible' => true,
+            ],
+            'extra' => [
+                'x' => round($pad, 2),
+                'y' => round($pad + max(0, $descHeight - $extraHeight), 2),
+                'w' => round($contentWidth, 2),
+                'h' => round($extraHeight, 2),
+                'font_size' => $extraPt,
+                'bold' => false,
+                'align' => 'left',
+                'visible' => false,
+                'text' => '',
+            ],
+        ];
+    }
+
+    // Normaliza y limita el diseño recibido del editor gráfico a los bordes de la etiqueta.
+    public function normalizeLayout(array $layout, array $size): array
+    {
+        $defaults = $this->defaultLayout($size);
+        $normalized = [];
+        $labelWidth = (float) $size['width'];
+        $labelHeight = (float) $size['height'];
+
+        foreach (['descripcion', 'precio', 'codigo', 'extra'] as $key) {
+            $base = $defaults[$key];
+            $input = is_array($layout[$key] ?? null) ? $layout[$key] : [];
+            $minW = $key === 'codigo' ? 8.0 : 5.0;
+            $minH = $key === 'codigo' ? 4.0 : 2.0;
+
+            $w = $this->clampNumber($input['w'] ?? $base['w'], $minW, $labelWidth);
+            $h = $this->clampNumber($input['h'] ?? $base['h'], $minH, $labelHeight);
+            $x = $this->clampNumber($input['x'] ?? $base['x'], 0, max(0, $labelWidth - $w));
+            $y = $this->clampNumber($input['y'] ?? $base['y'], 0, max(0, $labelHeight - $h));
+            $fontSize = $this->clampNumber($input['font_size'] ?? $base['font_size'], 3, 30);
+            $align = in_array(($input['align'] ?? $base['align']), ['left', 'center', 'right'], true)
+                ? ($input['align'] ?? $base['align'])
+                : $base['align'];
+            $text = trim((string) ($input['text'] ?? $base['text'] ?? ''));
+            $text = trim(preg_replace('/\s+/u', ' ', $text) ?? $text);
+            $text = mb_substr($text, 0, 80, 'UTF-8');
+
+            $normalized[$key] = [
+                'x' => round($x, 2),
+                'y' => round($y, 2),
+                'w' => round($w, 2),
+                'h' => round($h, 2),
+                'font_size' => round($fontSize, 2),
+                'bold' => (bool) ($input['bold'] ?? $base['bold']),
+                'align' => $align,
+                'visible' => $key === 'extra'
+                    ? (bool) ($input['visible'] ?? $base['visible']) && $text !== ''
+                    : (bool) ($input['visible'] ?? $base['visible']),
+                'text' => $key === 'extra' ? $text : '',
+            ];
+        }
+
+        return $normalized;
+    }
+
+    private function clampNumber($value, float $min, float $max): float
+    {
+        return max($min, min($max, (float) $value));
+    }
+
+    // Código de barras de ejemplo para la vista previa del editor gráfico.
+    public function previewBarcodeDataUri(string $value = '7501234567890'): ?string
+    {
+        return $this->barcodeDataUri($value);
+    }
+
+    // Ajusta texto a una caja del editor gráfico según ancho, alto y tamaño de letra.
+    public function fitTextInBox(string $text, array $element, ?int $forceMaxLines = null): string
+    {
+        $text = trim(preg_replace('/\s+/u', ' ', $text) ?? $text);
+        if ($text === '') {
+            return '';
+        }
+
+        $width = max(1.0, (float) ($element['w'] ?? 10));
+        $height = max(1.0, (float) ($element['h'] ?? 4));
+        $fontSize = max(3.0, (float) ($element['font_size'] ?? 6));
+        $charWidthMm = max(0.7, $fontSize * 0.352778 * 0.56);
+        $maxChars = max(4, (int) floor($width / $charWidthMm));
+        $lineFactor = $forceMaxLines === 1 ? 1.0 : 1.08;
+        $lineHeight = max(0.5, $fontSize * 0.352778 * $lineFactor);
+        $maxLines = max(1, $forceMaxLines ?? (int) floor($height / $lineHeight));
+
+        $lines = $this->wrapUtf8($text, $maxChars);
+        if (count($lines) > $maxLines) {
+            $lines = array_slice($lines, 0, $maxLines);
+            $lastIndex = count($lines) - 1;
+            $lastLine = rtrim($lines[$lastIndex]);
+            if (mb_strlen($lastLine, 'UTF-8') >= $maxChars) {
+                $lastLine = mb_substr($lastLine, 0, max(0, $maxChars - 1), 'UTF-8');
+            }
+            $lines[$lastIndex] = rtrim($lastLine) . '…';
+        }
+
+        return implode("\n", $lines);
+    }
+
+    // Recorta un texto a una línea según el ancho y tamaño de letra de la caja.
+    private function fitSingleLineWidth(string $text, float $width, float $fontPt): string
+    {
+        $width = max(1.0, $width);
+        $fontPt = max(3.0, $fontPt);
+        $charWidthMm = max(0.7, $fontPt * 0.352778 * 0.56);
+        $maxChars = max(4, (int) floor($width / $charWidthMm));
+
+        if (mb_strlen($text, 'UTF-8') > $maxChars) {
+            $text = rtrim(mb_substr($text, 0, max(0, $maxChars - 1), 'UTF-8')) . '…';
+        }
+
+        return $text;
+    }
+
     // Recorta un texto adicional a una sola línea según el ancho disponible.
     private function fitSingleLine(string $text, array $size, float $fontPt): string
     {
@@ -270,6 +435,7 @@ class ProductLabelService
                 'product_id' => $product->id,
                 'codigo' => (string) $product->codigo,
                 'descripcion' => $this->fitDescription((string) $product->descripcion, $size),
+                'descripcion_raw' => (string) $product->descripcion,
                 'precio' => 'S/ ' . number_format((float) $product->precio, 2),
                 'barcode_text' => $barcodeText,
                 'barcode_image' => $barcodeImage,
@@ -285,7 +451,7 @@ class ProductLabelService
     }
 
     // Genera el PDF (etiquetas en rollo o A4) y devuelve el binario y el total.
-    public function generatePdf(Collection $products, array $copies, string $sizeKey, string $mode, array $edition = []): array
+    public function generatePdf(Collection $products, array $copies, string $sizeKey, string $mode, array $edition = [], ?array $layout = null): array
     {
         $size = $this->resolveEdition($this->validateConfiguration($mode, $sizeKey), $edition);
         $totalLabels = 0;
@@ -301,6 +467,10 @@ class ProductLabelService
 
         if (empty($labels)) {
             throw new \InvalidArgumentException('Seleccione al menos un producto para generar etiquetas.');
+        }
+
+        if ($layout !== null) {
+            return $this->generatePdfWithLayout($labels, $size, $sizeKey, $mode, $this->normalizeLayout($layout, $size));
         }
 
         $pdfConfig = [
@@ -349,6 +519,103 @@ class ProductLabelService
         ])->render();
 
         $pdf->WriteHTML($html);
+
+        return [
+            'pdf' => $pdf->Output('etiquetas.pdf', 'S'),
+            'labels_count' => count($labels),
+        ];
+    }
+
+    // Genera el PDF usando las posiciones/medidas personalizadas del editor gráfico.
+    private function generatePdfWithLayout(array $labels, array $size, string $sizeKey, string $mode, array $layout): array
+    {
+        $extraText = !empty($layout['extra']['visible'])
+            ? $this->fitTextInBox((string) ($layout['extra']['text'] ?? ''), $layout['extra'])
+            : '';
+
+        foreach ($labels as &$label) {
+            $label['descripcion_custom'] = $this->fitTextInBox(
+                (string) ($label['descripcion_raw'] ?? $label['descripcion']),
+                $layout['descripcion']
+            );
+            $label['precio_custom'] = $this->fitTextInBox($label['precio'], $layout['precio'], 1);
+            $label['extra_custom'] = $extraText;
+            $label['barcode_text_custom'] = $this->fitSingleLineWidth(
+                $label['barcode_text'],
+                (float) $layout['codigo']['w'],
+                (float) $layout['codigo']['font_size']
+            );
+        }
+        unset($label);
+
+        $pdfConfig = [
+            'mode' => 'utf-8',
+            'margin_left' => 0,
+            'margin_right' => 0,
+            'margin_top' => 0,
+            'margin_bottom' => 0,
+            'margin_header' => 0,
+            'margin_footer' => 0,
+            'default_font' => 'dejavusans',
+        ];
+
+        $pages = [];
+
+        if ($mode === self::MODE_ROLL_1) {
+            $pdfConfig['format'] = [$size['width'], $size['height']];
+            foreach ($labels as $label) {
+                $pages[] = [['label' => $label, 'offset_x' => 0.0, 'offset_y' => 0.0]];
+            }
+        } elseif ($mode === self::MODE_ROLL_2) {
+            $pdfConfig['format'] = [self::ROLL_2_WIDTH_MM, $size['height']];
+            $margin = max(1.0, (self::ROLL_2_WIDTH_MM - 2 * $size['width'] - self::ROLL_2_GAP_MM) / 2);
+            foreach (array_chunk($labels, 2) as $row) {
+                $page = [['label' => $row[0], 'offset_x' => $margin, 'offset_y' => 0.0]];
+                if (isset($row[1])) {
+                    $page[] = [
+                        'label' => $row[1],
+                        'offset_x' => $margin + $size['width'] + self::ROLL_2_GAP_MM,
+                        'offset_y' => 0.0,
+                    ];
+                }
+                $pages[] = $page;
+            }
+        } else {
+            $pdfConfig['format'] = 'A4';
+            $cols = max(1, (int) floor((self::A4_WIDTH_MM - 2 * self::A4_MARGIN_MM + self::A4_GAP_MM) / ($size['width'] + self::A4_GAP_MM)));
+            $rowsPerPage = max(1, (int) floor((self::A4_HEIGHT_MM - 2 * self::A4_MARGIN_MM + self::A4_GAP_MM) / ($size['height'] + self::A4_GAP_MM)));
+            $gridWidth = $cols * $size['width'] + max(0, $cols - 1) * self::A4_GAP_MM;
+            $leftMargin = max(0, ((self::A4_WIDTH_MM - 2 * self::A4_MARGIN_MM) - $gridWidth) / 2);
+            $perPage = $cols * $rowsPerPage;
+
+            foreach (array_chunk($labels, $perPage) as $pageLabels) {
+                $page = [];
+                foreach ($pageLabels as $index => $label) {
+                    $row = (int) floor($index / $cols);
+                    $col = $index % $cols;
+                    $page[] = [
+                        'label' => $label,
+                        'offset_x' => self::A4_MARGIN_MM + $leftMargin + $col * ($size['width'] + self::A4_GAP_MM),
+                        'offset_y' => self::A4_MARGIN_MM + $row * ($size['height'] + self::A4_GAP_MM),
+                    ];
+                }
+                $pages[] = $page;
+            }
+        }
+
+        $pdf = new \Mpdf\Mpdf($pdfConfig);
+        foreach ($pages as $pageIndex => $page) {
+            if ($pageIndex > 0) {
+                $pdf->AddPage();
+            }
+            $html = view('products.labels.pdf_custom', [
+                'page' => $page,
+                'size' => $size,
+                'mode' => $mode,
+                'layout' => $layout,
+            ])->render();
+            $pdf->WriteHTML($html);
+        }
 
         return [
             'pdf' => $pdf->Output('etiquetas.pdf', 'S'),

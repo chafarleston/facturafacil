@@ -113,4 +113,42 @@ class ProductLabelServiceTest extends TestCase
         $this->assertStringEndsWith('…', $edited['extra_text']);
         $this->assertStringNotContainsString("\n", $edited['extra_text']);
     }
+
+    public function test_layout_por_defecto_y_normalizacion_limitan_elementos_a_la_etiqueta(): void
+    {
+        $service = new ProductLabelService();
+        $size = $service->getSize('50x25');
+        $default = $service->defaultLayout($size);
+
+        foreach (['descripcion', 'precio', 'codigo', 'extra'] as $key) {
+            $this->assertArrayHasKey($key, $default);
+        }
+
+        $layout = $service->normalizeLayout([
+            'descripcion' => ['x' => -5, 'y' => 99, 'w' => 999, 'h' => 1, 'font_size' => 99],
+            'codigo' => ['x' => 48, 'y' => 24, 'w' => 1, 'h' => 1, 'font_size' => 1],
+            'extra' => ['visible' => true, 'text' => '  OFERTA   ESPECIAL  '],
+        ], $size);
+
+        $this->assertGreaterThanOrEqual(0, $layout['descripcion']['x']);
+        $this->assertLessThanOrEqual($size['width'], $layout['descripcion']['x'] + $layout['descripcion']['w']);
+        $this->assertLessThanOrEqual($size['height'], $layout['descripcion']['y'] + $layout['descripcion']['h']);
+        $this->assertSame(30.0, $layout['descripcion']['font_size']);
+        $this->assertGreaterThanOrEqual(8.0, $layout['codigo']['w']);
+        $this->assertGreaterThanOrEqual(4.0, $layout['codigo']['h']);
+        $this->assertTrue($layout['extra']['visible']);
+        $this->assertSame('OFERTA ESPECIAL', $layout['extra']['text']);
+    }
+
+    public function test_ajusta_texto_a_la_caja_del_editor_grafico(): void
+    {
+        $service = new ProductLabelService();
+        $box = ['x' => 0, 'y' => 0, 'w' => 20, 'h' => 6, 'font_size' => 7];
+        $fitted = $service->fitTextInBox(str_repeat('Texto muy largo para la caja ', 5), $box);
+        $lines = explode("\n", $fitted);
+
+        $this->assertStringEndsWith('…', $fitted);
+        $this->assertLessThanOrEqual(2, count($lines));
+        $this->assertTrue(mb_check_encoding($fitted, 'UTF-8'));
+    }
 }

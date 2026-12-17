@@ -35,7 +35,21 @@ class ProductLabelController extends Controller
         $sizes = $this->labelService->sizes();
         $modes = $this->labelService->modes();
 
-        return view('products.labels.index', compact('companyId', 'categories', 'products', 'sizes', 'modes'));
+        $layouts = [];
+        foreach ($sizes as $sizeKey => $size) {
+            $layouts[$sizeKey] = $this->labelService->defaultLayout($size);
+        }
+
+        $sample = $products->first();
+        $sampleCode = $sample ? trim((string) ($sample->codigo_barras ?: $sample->codigo)) : '7501234567968';
+        $preview = [
+            'descripcion' => $sample?->descripcion ?: 'Producto de ejemplo',
+            'precio' => 'S/ ' . number_format((float) ($sample?->precio ?? 12.5), 2),
+            'barcode_text' => $sampleCode ?: '7501234567968',
+            'barcode_image' => $this->labelService->previewBarcodeDataUri($sampleCode ?: '7501234567968'),
+        ];
+
+        return view('products.labels.index', compact('companyId', 'categories', 'products', 'sizes', 'modes', 'layouts', 'preview'));
     }
 
     // Genera el PDF de etiquetas (vista previa en línea o descarga).
@@ -52,6 +66,8 @@ class ProductLabelController extends Controller
             'escala_texto' => 'nullable|numeric|min:0.5|max:1.5',
             'escala_codigo' => 'nullable|numeric|min:0.5|max:1.5',
             'texto_extra' => 'nullable|string|max:80',
+            'modo_grafico' => 'nullable|boolean',
+            'diseno' => 'nullable|string|max:8000',
             'accion' => 'nullable|in:ver,descargar',
         ]);
 
@@ -80,13 +96,23 @@ class ProductLabelController extends Controller
             ];
         }
 
+        $layout = null;
+        if ($request->boolean('modo_grafico')) {
+            $decoded = json_decode((string) ($validated['diseno'] ?? ''), true);
+            if (!is_array($decoded)) {
+                return back()->withInput()->with('error', 'El diseño de la etiqueta no es válido. Vuelva a abrir el editor gráfico.');
+            }
+            $layout = $decoded;
+        }
+
         try {
             $result = $this->labelService->generatePdf(
                 $products,
                 $copies,
                 $validated['tamano'],
                 $validated['formato'],
-                $edition
+                $edition,
+                $layout
             );
         } catch (\InvalidArgumentException $e) {
             return back()->withInput()->with('error', $e->getMessage());

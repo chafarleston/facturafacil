@@ -1659,11 +1659,12 @@ Opciones del formulario:
 - Layout PDF con divs flotantes y width/height en mm: mPDF no respeta height en tablas/celdas; evitar `page-break-inside:avoid` con floats (duplica filas). A4 calcula `rowsPerPage` y corta con `page-break-before`
 - Código de barras PNG (Picqer) requiere GD/Imagick; si falla o el código tiene caracteres no ASCII se registra warning en el log y la etiqueta muestra "SIN CÓDIGO"
 - Pruebas: `tests/Unit/ProductLabelServiceTest.php` (medidas, copias, fallback, truncado) y `tests/Feature/ProductLabelPdfTest.php` (PDF completo rollo 1/2 columnas y A4, validaciones)
-- Modo edición (opcional, `modo_edicion=1`):
-  - `escala_texto`: 0.85 / 1 / 1.25 / 1.5 (descripción y precio; servidor limita 0.5 a 1.5)
-  - `escala_codigo`: 0.85 / 1 / 1.25 / 1.5 (altura del código de barras; se limita para reservar espacio a descripción y texto extra)
-  - `texto_extra`: texto adicional de hasta 80 caracteres, se muestra debajo de la descripción en una línea con recorte por elipsis
-  - `ProductLabelService::resolveEdition()` calcula escalas y líneas disponibles; la vista muestra los controles solo cuando el switch está activo y los deshabilita si no se usa
+- Editor gráfico (opcional, `modo_grafico=1` + `diseno` JSON):
+  - Vista previa interactiva en `/products/labels`: arrastrar para mover, tirador inferior derecho para redimensionar, panel de propiedades (X/Y/ancho/alto en mm, tamaño de letra en pt, alineación, negrita, texto adicional).
+  - Elementos: `descripcion`, `precio`, `codigo` (imagen + texto del código) y `extra` (texto adicional opcional de hasta 80 caracteres).
+  - `defaultLayout()` genera posiciones iniciales por medida; `normalizeLayout()` limita coordenadas/tamaños/fuente a la etiqueta.
+  - El PDF personalizado se genera con posiciones absolutas mPDF (`pdf_custom.blade.php` + `_custom_label.blade.php`) y `AddPage()` por página; soporta rollo 1/2 columnas y A4.
+  - Se conserva compatibilidad backend con `modo_edicion` (`escala_texto`, `escala_codigo`, `texto_extra`) aunque la interfaz usa el editor gráfico.
 
 Permisos/acceso:
 - Rutas en el grupo admin, permitidas por IsAdmin a usuarios con view_products (admin, cajero y consulta)

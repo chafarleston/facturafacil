@@ -38,6 +38,59 @@
         color: #6c757d;
         margin-top: 4px;
     }
+    .label-canvas {
+        position: relative;
+        background: #ffffff;
+        border: 1px solid #adb5bd;
+        box-shadow: 0 2px 8px rgba(0,0,0,.08);
+        margin: 0 auto;
+        user-select: none;
+    }
+    .label-editor-el {
+        position: absolute;
+        box-sizing: border-box;
+        border: 1px dashed #6c757d;
+        cursor: move;
+        background: rgba(0, 123, 255, 0.03);
+    }
+    .label-editor-el.selected {
+        border: 2px solid #007bff;
+        background: rgba(0, 123, 255, 0.08);
+        z-index: 5;
+    }
+    .label-editor-el .editor-content {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        pointer-events: none;
+    }
+    .label-editor-el .editor-resize-handle {
+        position: absolute;
+        right: -6px;
+        bottom: -6px;
+        width: 12px;
+        height: 12px;
+        background: #007bff;
+        border: 1px solid #ffffff;
+        border-radius: 2px;
+        cursor: nwse-resize;
+        z-index: 6;
+    }
+    .label-editor-el .editor-tag {
+        position: absolute;
+        left: 0;
+        top: -18px;
+        font-size: 10px;
+        background: #007bff;
+        color: #fff;
+        padding: 1px 4px;
+        border-radius: 2px;
+        white-space: nowrap;
+        display: none;
+    }
+    .label-editor-el.selected .editor-tag {
+        display: block;
+    }
 </style>
 @endpush
 
@@ -109,45 +162,91 @@
                     <hr class="my-3">
                     <div class="form-group mb-2">
                         <div class="custom-control custom-switch">
-                            <input type="checkbox" class="custom-control-input" id="modoEdicion" name="modo_edicion" value="1" {{ old('modo_edicion') ? 'checked' : '' }}>
-                            <label class="custom-control-label" for="modoEdicion">
-                                <strong>Modo edición de etiqueta</strong> <span class="text-muted">(agrandar texto/código de barras o agregar un texto)</span>
+                            <input type="checkbox" class="custom-control-input" id="modoGrafico" name="modo_grafico" value="1" {{ old('modo_grafico') ? 'checked' : '' }}>
+                            <label class="custom-control-label" for="modoGrafico">
+                                <strong>Editor gráfico de etiqueta</strong> <span class="text-muted">(mover, redimensionar, agrandar texto/código y agregar texto)</span>
                             </label>
                         </div>
                     </div>
-                    <div id="edicionControles" class="row" style="display:none;">
-                        <div class="col-md-4">
-                            <div class="form-group mb-2">
-                                <label for="escalaTexto">Tamaño del texto (descripción y precio)</label>
-                                <select name="escala_texto" id="escalaTexto" class="form-control form-control-sm" disabled>
-                                    <option value="0.85" {{ (string) old('escala_texto', '1') === '0.85' ? 'selected' : '' }}>Pequeño (85%)</option>
-                                    <option value="1" {{ (string) old('escala_texto', '1') === '1' ? 'selected' : '' }}>Normal (100%)</option>
-                                    <option value="1.25" {{ (string) old('escala_texto', '1') === '1.25' ? 'selected' : '' }}>Grande (125%)</option>
-                                    <option value="1.5" {{ (string) old('escala_texto', '1') === '1.5' ? 'selected' : '' }}>Muy grande (150%)</option>
-                                </select>
+                    <input type="hidden" name="diseno" id="disenoInput" value="{{ old('diseno') }}">
+                    <div id="editorGrafico" style="display:none;">
+                        <div class="row">
+                            <div class="col-lg-8 mb-3">
+                                <div class="border rounded bg-light p-3 text-center" style="overflow:auto;">
+                                    <div id="labelCanvas" class="label-canvas"></div>
+                                    <div class="label-size-help mt-2">
+                                        Arrastra un elemento para moverlo y usa el cuadro azul inferior derecho para cambiar su tamaño. Haz clic para ajustar letra, alineación o texto.
+                                    </div>
+                                </div>
                             </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="form-group mb-2">
-                                <label for="escalaCodigo">Tamaño del código de barras</label>
-                                <select name="escala_codigo" id="escalaCodigo" class="form-control form-control-sm" disabled>
-                                    <option value="0.85" {{ (string) old('escala_codigo', '1') === '0.85' ? 'selected' : '' }}>Pequeño (85%)</option>
-                                    <option value="1" {{ (string) old('escala_codigo', '1') === '1' ? 'selected' : '' }}>Normal (100%)</option>
-                                    <option value="1.25" {{ (string) old('escala_codigo', '1') === '1.25' ? 'selected' : '' }}>Grande (125%)</option>
-                                    <option value="1.5" {{ (string) old('escala_codigo', '1') === '1.5' ? 'selected' : '' }}>Muy grande (150%)</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="form-group mb-2">
-                                <label for="textoExtra">Texto adicional (opcional)</label>
-                                <input type="text" name="texto_extra" id="textoExtra" class="form-control form-control-sm" maxlength="80"
-                                       value="{{ old('texto_extra') }}" placeholder="Ej: OFERTA, PRECIO MAYORISTA, CONTADO" disabled>
-                            </div>
-                        </div>
-                        <div class="col-12">
-                            <div class="label-size-help mb-0">
-                                Los ajustes se aplican a todas las etiquetas de esta generación. El texto adicional aparece debajo de la descripción y se ajusta a una línea.
+                            <div class="col-lg-4">
+                                <div class="card card-body bg-light mb-2" id="propiedadesPanel">
+                                    <div id="sinSeleccion" class="text-muted" style="font-size:12px;">
+                                        Selecciona un elemento de la etiqueta para editarlo.
+                                    </div>
+                                    <div id="propiedadesElemento" style="display:none;">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <strong id="elementoNombre"></strong>
+                                            <span class="badge badge-info" id="elementoBadge"></span>
+                                        </div>
+                                        <div class="form-row">
+                                            <div class="form-group col-6">
+                                                <label for="propX">X (mm)</label>
+                                                <input type="number" step="0.1" id="propX" class="form-control form-control-sm">
+                                            </div>
+                                            <div class="form-group col-6">
+                                                <label for="propY">Y (mm)</label>
+                                                <input type="number" step="0.1" id="propY" class="form-control form-control-sm">
+                                            </div>
+                                            <div class="form-group col-6">
+                                                <label for="propW">Ancho (mm)</label>
+                                                <input type="number" step="0.1" id="propW" class="form-control form-control-sm">
+                                            </div>
+                                            <div class="form-group col-6">
+                                                <label for="propH">Alto (mm)</label>
+                                                <input type="number" step="0.1" id="propH" class="form-control form-control-sm">
+                                            </div>
+                                            <div class="form-group col-6">
+                                                <label for="propFont">Tamaño letra (pt)</label>
+                                                <input type="number" step="0.5" min="3" max="30" id="propFont" class="form-control form-control-sm">
+                                            </div>
+                                            <div class="form-group col-6">
+                                                <label for="propAlign">Alineación</label>
+                                                <select id="propAlign" class="form-control form-control-sm">
+                                                    <option value="left">Izquierda</option>
+                                                    <option value="center">Centro</option>
+                                                    <option value="right">Derecha</option>
+                                                </select>
+                                            </div>
+                                            <div class="form-group col-12" id="propExtraWrap" style="display:none;">
+                                                <label for="propExtraText">Texto adicional</label>
+                                                <input type="text" id="propExtraText" class="form-control form-control-sm" maxlength="80" placeholder="Ej: OFERTA, PRECIO MAYORISTA">
+                                                <div class="custom-control custom-checkbox mt-1">
+                                                    <input type="checkbox" id="propExtraVisible" class="custom-control-input">
+                                                    <label class="custom-control-label" for="propExtraVisible" style="font-size:12px;">Mostrar texto adicional</label>
+                                                </div>
+                                            </div>
+                                            <div class="form-group col-12 mb-0" id="propBoldWrap">
+                                                <div class="custom-control custom-checkbox">
+                                                    <input type="checkbox" id="propBold" class="custom-control-input">
+                                                    <label class="custom-control-label" for="propBold">Negrita</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <hr class="my-2">
+                                    <div class="d-flex flex-wrap" style="gap:6px;">
+                                        <button type="button" class="btn btn-outline-info btn-sm" id="btnAgregarTexto">
+                                            <i class="fas fa-plus"></i> Agregar texto
+                                        </button>
+                                        <button type="button" class="btn btn-outline-secondary btn-sm" id="btnResetLayout">
+                                            <i class="fas fa-undo"></i> Restablecer
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="label-size-help">
+                                    El diseño se guarda al generar el PDF y se aplica a todas las etiquetas de esta medida.
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -288,19 +387,7 @@
     const totalLabels = document.getElementById('totalLabels');
     const btnPreview = document.getElementById('btnPreviewLabels');
     const btnDownload = document.getElementById('btnDownloadLabels');
-    const modoEdicion = document.getElementById('modoEdicion');
-    const edicionControles = document.getElementById('edicionControles');
     const rows = Array.from(document.querySelectorAll('.label-product-row'));
-
-    function syncEdition() {
-        const enabled = !!(modoEdicion && modoEdicion.checked);
-        if (edicionControles) edicionControles.style.display = enabled ? '' : 'none';
-        if (edicionControles) {
-            edicionControles.querySelectorAll('select, input').forEach(function (control) {
-                control.disabled = !enabled;
-            });
-        }
-    }
 
     function normalizeText(value) {
         return String(value || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -368,7 +455,6 @@
         }
     }
 
-    if (modoEdicion) modoEdicion.addEventListener('change', syncEdition);
     formato.addEventListener('change', function () {
         syncRollTwoCompatibility();
         updateHelp();
@@ -428,8 +514,327 @@
 
     syncRollTwoCompatibility();
     updateHelp();
-    syncEdition();
     updateSummary();
+})();
+</script>
+@endpush
+
+@push('scripts')
+<script>
+(function () {
+    const sizesData = {!! json_encode($sizes, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) !!};
+    const layoutsBase = {!! json_encode($layouts, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) !!};
+    const previewData = {!! json_encode($preview, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) !!};
+
+    const scale = 7;
+    const canvas = document.getElementById('labelCanvas');
+    const modoGrafico = document.getElementById('modoGrafico');
+    const editorGrafico = document.getElementById('editorGrafico');
+    const disenoInput = document.getElementById('disenoInput');
+    const sizeSelect = document.getElementById('tamano');
+    const sinSeleccion = document.getElementById('sinSeleccion');
+    const propiedadesElemento = document.getElementById('propiedadesElemento');
+    const elementoNombre = document.getElementById('elementoNombre');
+    const elementoBadge = document.getElementById('elementoBadge');
+    const propX = document.getElementById('propX');
+    const propY = document.getElementById('propY');
+    const propW = document.getElementById('propW');
+    const propH = document.getElementById('propH');
+    const propFont = document.getElementById('propFont');
+    const propAlign = document.getElementById('propAlign');
+    const propBold = document.getElementById('propBold');
+    const propBoldWrap = document.getElementById('propBoldWrap');
+    const propExtraWrap = document.getElementById('propExtraWrap');
+    const propExtraText = document.getElementById('propExtraText');
+    const propExtraVisible = document.getElementById('propExtraVisible');
+    const btnAgregarTexto = document.getElementById('btnAgregarTexto');
+    const btnResetLayout = document.getElementById('btnResetLayout');
+
+    if (!canvas || !modoGrafico || !disenoInput) return;
+
+    const labelsMap = {
+        descripcion: 'Descripción',
+        precio: 'Precio',
+        codigo: 'Código de barras',
+        extra: 'Texto adicional'
+    };
+    const layoutCache = {};
+    let currentSizeKey = sizeSelect ? sizeSelect.value : '50x25';
+    let layout = null;
+    let selectedKey = null;
+    let dragState = null;
+
+    function clone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+    }
+
+    function clamp(value, min, max) {
+        return Math.max(min, Math.min(max, value));
+    }
+
+    function round1(value) {
+        return Math.round(value * 10) / 10;
+    }
+
+    function escapeHtml(value) {
+        return String(value || '').replace(/[&<>"']/g, function (ch) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+        });
+    }
+
+    function minSize(key) {
+        return key === 'codigo' ? { w: 8, h: 4 } : { w: 5, h: 2 };
+    }
+
+    function syncInput() {
+        disenoInput.value = layout ? JSON.stringify(layout) : '';
+    }
+
+    function updateProperties() {
+        if (!selectedKey || !layout || !layout[selectedKey]) {
+            sinSeleccion.style.display = '';
+            propiedadesElemento.style.display = 'none';
+            return;
+        }
+        sinSeleccion.style.display = 'none';
+        propiedadesElemento.style.display = '';
+        const el = layout[selectedKey];
+        elementoNombre.textContent = labelsMap[selectedKey] || selectedKey;
+        elementoBadge.textContent = selectedKey === 'extra' ? (el.visible ? 'Visible' : 'Oculto') : 'Elemento';
+        propX.value = el.x;
+        propY.value = el.y;
+        propW.value = el.w;
+        propH.value = el.h;
+        propFont.value = el.font_size;
+        propAlign.value = el.align || 'left';
+        propBold.checked = !!el.bold;
+        propBoldWrap.style.display = selectedKey === 'codigo' ? 'none' : '';
+        propExtraWrap.style.display = selectedKey === 'extra' ? '' : 'none';
+        propExtraText.value = el.text || '';
+        propExtraVisible.checked = !!el.visible;
+    }
+
+    function renderCanvas() {
+        if (!modoGrafico.checked || !layout || !sizesData[currentSizeKey]) return;
+        const size = sizesData[currentSizeKey];
+        canvas.style.width = (size.width * scale) + 'px';
+        canvas.style.height = (size.height * scale) + 'px';
+        canvas.innerHTML = '';
+
+        ['descripcion', 'precio', 'codigo', 'extra'].forEach(function (key) {
+            const el = layout[key];
+            if (!el) return;
+            if (key === 'extra' && !el.visible) return;
+
+            const node = document.createElement('div');
+            node.className = 'label-editor-el' + (selectedKey === key ? ' selected' : '');
+            node.dataset.key = key;
+            node.style.left = (el.x * scale) + 'px';
+            node.style.top = (el.y * scale) + 'px';
+            node.style.width = (el.w * scale) + 'px';
+            node.style.height = (el.h * scale) + 'px';
+
+            const tag = document.createElement('span');
+            tag.className = 'editor-tag';
+            tag.textContent = labelsMap[key] || key;
+            node.appendChild(tag);
+
+            const content = document.createElement('div');
+            content.className = 'editor-content';
+
+            if (key === 'codigo') {
+                const fontPx = Math.max(5, el.font_size * 0.352778 * scale);
+                const codeLine = Math.min(el.h * scale * 0.45, fontPx * 1.2);
+                const imageHeight = Math.max(4, el.h * scale - codeLine);
+                content.innerHTML = '<div style="width:100%;height:' + imageHeight + 'px;overflow:hidden;">' +
+                    '<img src="' + (previewData.barcode_image || '') + '" style="width:100%;height:100%;display:block;object-fit:fill;" alt="Código de barras"></div>' +
+                    '<div style="font-size:' + fontPx + 'px;line-height:1.1;text-align:' + (el.align || 'center') + ';white-space:nowrap;overflow:hidden;">' +
+                    escapeHtml(previewData.barcode_text || '') + '</div>';
+            } else {
+                const fontPx = Math.max(6, el.font_size * 0.352778 * scale);
+                let text = previewData.descripcion || 'Producto de ejemplo';
+                if (key === 'precio') text = previewData.precio || 'S/ 12.50';
+                if (key === 'extra') text = el.text || 'Texto adicional';
+                content.style.fontSize = fontPx + 'px';
+                content.style.fontWeight = el.bold ? '700' : '400';
+                content.style.textAlign = el.align || 'left';
+                content.style.lineHeight = key === 'precio' ? '1' : '1.08';
+                content.style.whiteSpace = key === 'precio' ? 'nowrap' : 'pre-wrap';
+                content.style.wordBreak = 'break-word';
+                content.textContent = text;
+            }
+
+            node.appendChild(content);
+
+            const handle = document.createElement('span');
+            handle.className = 'editor-resize-handle';
+            handle.title = 'Redimensionar';
+            node.appendChild(handle);
+
+            node.addEventListener('pointerdown', function (ev) {
+                startInteraction(ev, key, false);
+            });
+            handle.addEventListener('pointerdown', function (ev) {
+                ev.stopPropagation();
+                startInteraction(ev, key, true);
+            });
+
+            canvas.appendChild(node);
+        });
+    }
+
+    function onPointerMove(ev) {
+        if (!dragState) return;
+        const dx = (ev.clientX - dragState.startX) / scale;
+        const dy = (ev.clientY - dragState.startY) / scale;
+        const el = layout[dragState.key];
+        const origin = dragState.origin;
+        const size = dragState.size;
+        if (dragState.resizing) {
+            el.w = round1(clamp(origin.w + dx, dragState.min.w, size.width - origin.x));
+            el.h = round1(clamp(origin.h + dy, dragState.min.h, size.height - origin.y));
+        } else {
+            el.x = round1(clamp(origin.x + dx, 0, size.width - el.w));
+            el.y = round1(clamp(origin.y + dy, 0, size.height - el.h));
+        }
+        renderCanvas();
+        updateProperties();
+        syncInput();
+    }
+
+    function onPointerUp() {
+        dragState = null;
+        window.removeEventListener('pointermove', onPointerMove);
+    }
+
+    function startInteraction(ev, key, resizing) {
+        if (!modoGrafico.checked || (ev.button !== undefined && ev.button !== 0)) return;
+        ev.preventDefault();
+        selectedKey = key;
+        renderCanvas();
+        updateProperties();
+        const el = layout[key];
+        dragState = {
+            key: key,
+            resizing: resizing,
+            startX: ev.clientX,
+            startY: ev.clientY,
+            origin: { x: el.x, y: el.y, w: el.w, h: el.h },
+            min: minSize(key),
+            size: sizesData[currentSizeKey]
+        };
+        window.addEventListener('pointermove', onPointerMove);
+        window.addEventListener('pointerup', onPointerUp, { once: true });
+    }
+
+    function applyProperties(updateInputs) {
+        if (!selectedKey || !layout || !layout[selectedKey]) return;
+        const size = sizesData[currentSizeKey];
+        const el = layout[selectedKey];
+        const mins = minSize(selectedKey);
+        el.w = round1(clamp(parseFloat(propW.value) || el.w, mins.w, size.width));
+        el.h = round1(clamp(parseFloat(propH.value) || el.h, mins.h, size.height));
+        el.x = round1(clamp(parseFloat(propX.value) || 0, 0, Math.max(0, size.width - el.w)));
+        el.y = round1(clamp(parseFloat(propY.value) || 0, 0, Math.max(0, size.height - el.h)));
+        el.font_size = round1(clamp(parseFloat(propFont.value) || el.font_size, 3, 30));
+        el.align = propAlign.value;
+        el.bold = propBold.checked;
+        if (selectedKey === 'extra') {
+            el.text = propExtraText.value;
+            el.visible = propExtraVisible.checked || el.text.trim() !== '';
+            if (!el.visible) {
+                selectedKey = null;
+            }
+        }
+        if (updateInputs) updateProperties();
+        renderCanvas();
+        syncInput();
+    }
+
+    [propX, propY, propW, propH, propFont].forEach(function (input) {
+        input.addEventListener('input', function () { applyProperties(false); });
+        input.addEventListener('change', function () { applyProperties(true); });
+    });
+    propAlign.addEventListener('change', function () { applyProperties(false); });
+    propBold.addEventListener('change', function () { applyProperties(false); });
+    propExtraText.addEventListener('input', function () {
+        if (selectedKey !== 'extra' || !layout) return;
+        layout.extra.text = propExtraText.value;
+        if (layout.extra.text.trim() !== '') layout.extra.visible = true;
+        renderCanvas();
+        syncInput();
+    });
+    propExtraText.addEventListener('change', function () { applyProperties(true); });
+    propExtraVisible.addEventListener('change', function () { applyProperties(true); });
+
+    btnAgregarTexto.addEventListener('click', function () {
+        if (!layout) return;
+        if (!layout.extra.text) layout.extra.text = 'OFERTA';
+        layout.extra.visible = true;
+        selectedKey = 'extra';
+        renderCanvas();
+        updateProperties();
+        syncInput();
+        propExtraText.focus();
+    });
+
+    btnResetLayout.addEventListener('click', function () {
+        if (!layoutsBase[currentSizeKey]) return;
+        layout = clone(layoutsBase[currentSizeKey]);
+        layoutCache[currentSizeKey] = clone(layout);
+        selectedKey = null;
+        renderCanvas();
+        updateProperties();
+        syncInput();
+    });
+
+    function loadLayoutForKey(key, saved) {
+        currentSizeKey = key;
+        layout = saved ? clone(saved) : clone(layoutCache[key] || layoutsBase[key]);
+        layoutCache[key] = clone(layout);
+        selectedKey = null;
+        renderCanvas();
+        updateProperties();
+        syncInput();
+    }
+
+    function syncGrafico() {
+        const enabled = !!modoGrafico.checked;
+        if (editorGrafico) editorGrafico.style.display = enabled ? '' : 'none';
+        if (!enabled) return;
+        if (!layout || !sizesData[currentSizeKey]) {
+            loadLayoutForKey(currentSizeKey, null);
+        } else {
+            renderCanvas();
+            updateProperties();
+            syncInput();
+        }
+    }
+
+    modoGrafico.addEventListener('change', syncGrafico);
+
+    if (sizeSelect) {
+        sizeSelect.addEventListener('change', function () {
+            if (!modoGrafico.checked) return;
+            if (layout) layoutCache[currentSizeKey] = clone(layout);
+            loadLayoutForKey(sizeSelect.value, null);
+        });
+    }
+
+    // Restaurar diseño si el formulario volvió con error de validación.
+    if (disenoInput.value) {
+        try {
+            const parsed = JSON.parse(disenoInput.value);
+            if (parsed && typeof parsed === 'object') {
+                layout = parsed;
+                layoutCache[currentSizeKey] = clone(parsed);
+            }
+        } catch (e) {}
+    }
+
+    if (modoGrafico.checked) {
+        syncGrafico();
+    }
 })();
 </script>
 @endpush

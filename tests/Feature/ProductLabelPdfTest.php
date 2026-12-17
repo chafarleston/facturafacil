@@ -78,6 +78,33 @@ class ProductLabelPdfTest extends TestCase
         $this->assertSame(1, $this->contarPaginas($result['pdf']));
     }
 
+    public function test_genera_pdf_con_diseno_personalizado_del_editor_grafico(): void
+    {
+        $service = new ProductLabelService();
+        $layout = $service->defaultLayout($service->getSize('50x25'));
+        $layout['descripcion']['font_size'] = 9;
+        $layout['precio']['y'] = 16;
+        $layout['extra'] = array_merge($layout['extra'], [
+            'visible' => true,
+            'text' => 'OFERTA',
+            'y' => 10,
+            'h' => 4,
+        ]);
+
+        $result = $service->generatePdf(
+            collect([$this->product()]),
+            [10 => 2],
+            '50x25',
+            ProductLabelService::MODE_ROLL_1,
+            [],
+            $layout
+        );
+
+        $this->assertSame(2, $result['labels_count']);
+        $this->assertStringStartsWith('%PDF', $result['pdf']);
+        $this->assertSame(2, $this->contarPaginas($result['pdf']));
+    }
+
     public function test_rechaza_rollo_de_dos_columnas_con_medida_incompatible(): void
     {
         $this->expectException(\InvalidArgumentException::class);
