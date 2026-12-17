@@ -383,6 +383,12 @@ class ProductLabelService
 
         $asciiValue = preg_replace('/[^\x20-\x7E]/', '', $value) ?? '';
         if ($asciiValue === '') {
+            $this->logBarcodeWarning('El código "' . $value . '" contiene caracteres no compatibles con Code 128.');
+            return $this->barcodeCache[$value] = null;
+        }
+
+        if (!extension_loaded('gd') && !extension_loaded('imagick')) {
+            $this->logBarcodeWarning('No se puede generar el código de barras: faltan las extensiones GD/Imagick.');
             return $this->barcodeCache[$value] = null;
         }
 
@@ -391,7 +397,22 @@ class ProductLabelService
             $png = $generator->getBarcode($asciiValue, $generator::TYPE_CODE_128, 4, 80, [0, 0, 0]);
             return $this->barcodeCache[$value] = 'data:image/png;base64,' . base64_encode($png);
         } catch (\Throwable $e) {
+            $this->logBarcodeWarning('No se pudo generar el código de barras "' . $value . '": ' . $e->getMessage());
             return $this->barcodeCache[$value] = null;
+        }
+    }
+
+    // Registra advertencia de código de barras sin romper la generación de etiquetas.
+    private function logBarcodeWarning(string $message): void
+    {
+        if (!function_exists('logger')) {
+            return;
+        }
+
+        try {
+            logger()->warning($message);
+        } catch (\Throwable $e) {
+            // Si el logger no está disponible, la etiqueta se genera igualmente.
         }
     }
 }

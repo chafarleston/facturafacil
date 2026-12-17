@@ -1656,6 +1656,9 @@ Opciones del formulario:
 - Vista previa PDF en línea o descarga (parámetro accion=ver|descargar)
 - Máximo 2000 etiquetas por PDF y descripción ajustada en líneas según la medida
 - La configuración se valida en el servidor (medida/forma) y el PDF se genera con Mpdf (salida 'S')
+- Layout PDF con divs flotantes y width/height en mm: mPDF no respeta height en tablas/celdas; evitar `page-break-inside:avoid` con floats (duplica filas). A4 calcula `rowsPerPage` y corta con `page-break-before`
+- Código de barras PNG (Picqer) requiere GD/Imagick; si falla o el código tiene caracteres no ASCII se registra warning en el log y la etiqueta muestra "SIN CÓDIGO"
+- Pruebas: `tests/Unit/ProductLabelServiceTest.php` (medidas, copias, fallback, truncado) y `tests/Feature/ProductLabelPdfTest.php` (PDF completo rollo 1/2 columnas y A4, validaciones)
 
 Permisos/acceso:
 - Rutas en el grupo admin, permitidas por IsAdmin a usuarios con view_products (admin, cajero y consulta)
