@@ -10,12 +10,18 @@
 - **Comentarios de código**: TODOS los comentarios (PHP, Blade, JS, CSS, comandos) deben escribirse en **español**, breves y descriptivos. Mantenerlo en los desarrollos y cambios futuros.
 - **Antes de corregir un error**: revisar qué hace el código y qué afecta (GitNexus `impact`/`context`); proponer la solución sin eliminar funciones ni flujos existentes, y conservar compatibilidad.
 
-## Skill ub-mode
+## Skill ub-mode (obligatoria por defecto)
 - Ubicación: `.opencode/skills/ub-mode/SKILL.md`.
-- Se invoca con `/ub-mode` o cuando se pida aplicar los principios reducidos.
+- **Es obligatoria y está activa por defecto en toda tarea del proyecto**: debe cargarse y aplicarse siempre al analizar, corregir, refactorizar, implementar o documentar cambios, sin necesidad de ejecutar `/ub-mode` ni de que el usuario la pida.
+- También puede invocarse explícitamente con `/ub-mode`.
 - Es un complemento de GitNexus, no un reemplazo.
-- Precedencia: instrucciones del proyecto > GitNexus > ub-mode.
+- Precedencia: instrucciones del proyecto > GitNexus > ub-mode > buenas prácticas generales.
 - No elimina la regla de commit automático sin push ni la revisión de impacto.
+- Principios mínimos que deben respetarse siempre:
+  - **First Make it Work:** cambio pequeño y verificable; entender los datos antes de escribir lógica; usar transacción/bloqueo si hay escritores concurrentes; operaciones idempotentes ante doble clic/reintento; no agregar complejidad antes de quitar la que sobra.
+  - **Then Make it Right:** reproducir el problema antes de corregirlo; corregir la causa y no ocultar el error; probar el comportamiento visible del usuario, no solo la implementación; no escribir pruebas falsas (si una prueba honesta es impráctica, documentar la verificación manual); refactorizar solo con red de seguridad.
+  - **Follow Practice:** comentarios en español, breves y descriptivos; no eliminar funciones o flujos existentes sin autorización; conservar compatibilidad con datos y flujos históricos; no mezclar cambios no relacionados en el mismo commit; revisar alcance con GitNexus antes de commitear; commit seguro solo con las rutas previstas y sin push.
+- Si alguna herramienta mencionada por la skill original (`crapper`, `dryer`, `mutator`) no está disponible, hacer la revisión manual y avisarlo explícitamente.
 
 ## Regla obligatoria: GitNexus antes de razonar o editar
 

@@ -1,15 +1,20 @@
 ---
 name: ub-mode
 description: >
-  Usa esta skill cuando el usuario ejecute /ub-mode o pida aplicar los
-  principios reducidos al cambiar código. Complementa a GitNexus: GitNexus
+  OBLIGATORIA por defecto en FacturaFácil: úsala siempre en toda tarea de
+  análisis, corrección, refactorización, implementación o documentación de
+  cambios, sin necesidad de que el usuario ejecute /ub-mode. También se puede
+  invocar explícitamente con /ub-mode. Complementa a GitNexus: GitNexus
   determina el impacto y esta skill define cómo hacer el cambio con el menor
   alcance posible, preservando compatibilidad.
 ---
 
 # ub-mode
 
-Esta skill es un complemento de GitNexus, no un reemplazo.
+> **Modo obligatorio por defecto en FacturaFácil.** Esta skill se aplica siempre
+> que se analice, corrija, refactorice, implemente o documente un cambio en el
+> proyecto, aunque el usuario no escriba `/ub-mode`. Es un complemento de
+> GitNexus, no un reemplazo.
 
 ## Precedencia
 
