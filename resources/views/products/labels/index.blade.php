@@ -106,6 +106,51 @@
                         Cada etiqueta incluye <strong>descripción</strong>, <strong>precio</strong> y <strong>código de barras Code 128</strong>.
                         Si el producto no tiene código de barras, se usa su código interno.
                     </div>
+                    <hr class="my-3">
+                    <div class="form-group mb-2">
+                        <div class="custom-control custom-switch">
+                            <input type="checkbox" class="custom-control-input" id="modoEdicion" name="modo_edicion" value="1" {{ old('modo_edicion') ? 'checked' : '' }}>
+                            <label class="custom-control-label" for="modoEdicion">
+                                <strong>Modo edición de etiqueta</strong> <span class="text-muted">(agrandar texto/código de barras o agregar un texto)</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div id="edicionControles" class="row" style="display:none;">
+                        <div class="col-md-4">
+                            <div class="form-group mb-2">
+                                <label for="escalaTexto">Tamaño del texto (descripción y precio)</label>
+                                <select name="escala_texto" id="escalaTexto" class="form-control form-control-sm" disabled>
+                                    <option value="0.85" {{ (string) old('escala_texto', '1') === '0.85' ? 'selected' : '' }}>Pequeño (85%)</option>
+                                    <option value="1" {{ (string) old('escala_texto', '1') === '1' ? 'selected' : '' }}>Normal (100%)</option>
+                                    <option value="1.25" {{ (string) old('escala_texto', '1') === '1.25' ? 'selected' : '' }}>Grande (125%)</option>
+                                    <option value="1.5" {{ (string) old('escala_texto', '1') === '1.5' ? 'selected' : '' }}>Muy grande (150%)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group mb-2">
+                                <label for="escalaCodigo">Tamaño del código de barras</label>
+                                <select name="escala_codigo" id="escalaCodigo" class="form-control form-control-sm" disabled>
+                                    <option value="0.85" {{ (string) old('escala_codigo', '1') === '0.85' ? 'selected' : '' }}>Pequeño (85%)</option>
+                                    <option value="1" {{ (string) old('escala_codigo', '1') === '1' ? 'selected' : '' }}>Normal (100%)</option>
+                                    <option value="1.25" {{ (string) old('escala_codigo', '1') === '1.25' ? 'selected' : '' }}>Grande (125%)</option>
+                                    <option value="1.5" {{ (string) old('escala_codigo', '1') === '1.5' ? 'selected' : '' }}>Muy grande (150%)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group mb-2">
+                                <label for="textoExtra">Texto adicional (opcional)</label>
+                                <input type="text" name="texto_extra" id="textoExtra" class="form-control form-control-sm" maxlength="80"
+                                       value="{{ old('texto_extra') }}" placeholder="Ej: OFERTA, PRECIO MAYORISTA, CONTADO" disabled>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="label-size-help mb-0">
+                                Los ajustes se aplican a todas las etiquetas de esta generación. El texto adicional aparece debajo de la descripción y se ajusta a una línea.
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -243,7 +288,19 @@
     const totalLabels = document.getElementById('totalLabels');
     const btnPreview = document.getElementById('btnPreviewLabels');
     const btnDownload = document.getElementById('btnDownloadLabels');
+    const modoEdicion = document.getElementById('modoEdicion');
+    const edicionControles = document.getElementById('edicionControles');
     const rows = Array.from(document.querySelectorAll('.label-product-row'));
+
+    function syncEdition() {
+        const enabled = !!(modoEdicion && modoEdicion.checked);
+        if (edicionControles) edicionControles.style.display = enabled ? '' : 'none';
+        if (edicionControles) {
+            edicionControles.querySelectorAll('select, input').forEach(function (control) {
+                control.disabled = !enabled;
+            });
+        }
+    }
 
     function normalizeText(value) {
         return String(value || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -311,6 +368,7 @@
         }
     }
 
+    if (modoEdicion) modoEdicion.addEventListener('change', syncEdition);
     formato.addEventListener('change', function () {
         syncRollTwoCompatibility();
         updateHelp();
@@ -370,6 +428,7 @@
 
     syncRollTwoCompatibility();
     updateHelp();
+    syncEdition();
     updateSummary();
 })();
 </script>

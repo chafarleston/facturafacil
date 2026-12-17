@@ -78,4 +78,39 @@ class ProductLabelServiceTest extends TestCase
         $this->assertStringEndsWith('…', $description);
         $this->assertTrue(mb_check_encoding($description, 'UTF-8'));
     }
+
+    public function test_modo_edicion_agranda_texto_codigo_y_agrega_texto_extra(): void
+    {
+        $service = new ProductLabelService();
+        $size = $service->getSize('50x25');
+
+        $edited = $service->resolveEdition($size, [
+            'escala_texto' => 1.5,
+            'escala_codigo' => 1.5,
+            'texto_extra' => '  OFERTA   ESPECIAL  ',
+        ]);
+
+        $this->assertGreaterThan($size['desc_pt'], $edited['desc_pt']);
+        $this->assertGreaterThan($size['price_pt'], $edited['price_pt']);
+        $this->assertGreaterThan($size['barcode_height'], $edited['barcode_height']);
+        $this->assertSame('OFERTA ESPECIAL', $edited['extra_text']);
+        $this->assertGreaterThanOrEqual(1, $edited['desc_lines']);
+        $this->assertGreaterThanOrEqual(3.5, $edited['extra_pt']);
+    }
+
+    public function test_modo_edicion_limita_escalas_y_conserva_texto_largo_en_una_linea(): void
+    {
+        $service = new ProductLabelService();
+        $size = $service->getSize('33x19');
+
+        $edited = $service->resolveEdition($size, [
+            'escala_texto' => 9,
+            'escala_codigo' => 9,
+            'texto_extra' => str_repeat('Texto extra muy largo ', 10),
+        ]);
+
+        $this->assertSame(round($size['desc_pt'] * 1.5, 2), $edited['desc_pt']);
+        $this->assertStringEndsWith('…', $edited['extra_text']);
+        $this->assertStringNotContainsString("\n", $edited['extra_text']);
+    }
 }

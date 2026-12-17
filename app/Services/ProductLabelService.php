@@ -201,9 +201,64 @@ class ProductLabelService
         return $size;
     }
 
-    // Construye la lista de etiquetas repetidas según las copias por producto.
-    public function buildLabels(Collection $products, array $copies, array $size): array
+    // Aplica el modo edición: escala texto/código y agrega un texto extra ajustado a la medida.
+    public function resolveEdition(array $size, array $options = []): array
     {
+        $scaleText = max(0.5, min(1.5, (float) ($options['escala_texto'] ?? 1)));
+        $scaleCode = max(0.5, min(1.5, (float) ($options['escala_codigo'] ?? 1)));
+        $extra = trim((string) ($options['texto_extra'] ?? ''));
+        $extra = trim(preg_replace('/\s+/u', ' ', $extra) ?? $extra);
+
+        $padding = (float) $size['padding'];
+        $contentHeight = max(1.0, (float) $size['height'] - 2 * $padding);
+        $descPt = round((float) $size['desc_pt'] * $scaleText, 2);
+        $pricePt = round((float) $size['price_pt'] * $scaleText, 2);
+        $codeHeight = (float) $size['code_pt'] * 0.352778;
+        $lineHeight = max(0.5, $descPt * 0.352778 * 1.08);
+        $extraPt = $extra !== '' ? round(max(3.5, $descPt * 0.85), 2) : 0.0;
+        $extraHeight = $extra !== '' ? ($extraPt * 0.352778 * 1.12 + 0.2) : 0.0;
+
+        // Reserva al menos una línea de descripción y el texto extra antes de agrandar el código.
+        $minDescHeight = $lineHeight + $extraHeight + 0.25;
+        $maxBarcodeHeight = max(2.0, $contentHeight - $minDescHeight - $codeHeight - 0.4);
+        $barcodeHeight = max(2.0, min(round((float) $size['barcode_height'] * $scaleCode, 2), $maxBarcodeHeight));
+        $bottomHeight = $barcodeHeight + $codeHeight + 0.4;
+        $descHeight = max($minDescHeight, $contentHeight - $bottomHeight);
+        $availableForDesc = max(0.0, $descHeight - $extraHeight - 0.15);
+        $maxLinesByHeight = max(1, (int) floor($availableForDesc / $lineHeight));
+        $descLines = max(1, min((int) $size['desc_lines'], $maxLinesByHeight));
+
+        return array_merge($size, [
+            'desc_pt' => $descPt,
+            'price_pt' => $pricePt,
+            'barcode_height' => $barcodeHeight,
+            'desc_lines' => $descLines,
+            'extra_text' => $extra !== '' ? $this->fitSingleLine($extra, $size, $extraPt) : '',
+            'extra_pt' => $extraPt,
+        ]);
+    }
+
+    // Recorta un texto adicional a una sola línea según el ancho disponible.
+    private function fitSingleLine(string $text, array $size, float $fontPt): string
+    {
+        $availableWidth = max(6.0, (float) $size['width'] - 2 * (float) $size['padding']);
+        $charWidthMm = max(0.7, $fontPt * 0.352778 * 0.56);
+        $maxChars = max(6, (int) floor($availableWidth / $charWidthMm));
+
+        if (mb_strlen($text, 'UTF-8') > $maxChars) {
+            $text = rtrim(mb_substr($text, 0, max(0, $maxChars - 1), 'UTF-8')) . '…';
+        }
+
+        return $text;
+    }
+
+    // Construye la lista de etiquetas repetidas según las copias por producto.
+    public function buildLabels(Collection $products, array $copies, array $size, array $edition = []): array
+    {
+        if (!empty($edition)) {
+            $size = $this->resolveEdition($size, $edition);
+        }
+
         $labels = [];
 
         foreach ($products as $product) {
@@ -218,6 +273,7 @@ class ProductLabelService
                 'precio' => 'S/ ' . number_format((float) $product->precio, 2),
                 'barcode_text' => $barcodeText,
                 'barcode_image' => $barcodeImage,
+                'texto_extra' => $size['extra_text'] ?? '',
             ];
 
             for ($i = 0; $i < $quantity; $i++) {
@@ -229,9 +285,9 @@ class ProductLabelService
     }
 
     // Genera el PDF (etiquetas en rollo o A4) y devuelve el binario y el total.
-    public function generatePdf(Collection $products, array $copies, string $sizeKey, string $mode): array
+    public function generatePdf(Collection $products, array $copies, string $sizeKey, string $mode, array $edition = []): array
     {
-        $size = $this->validateConfiguration($mode, $sizeKey);
+        $size = $this->resolveEdition($this->validateConfiguration($mode, $sizeKey), $edition);
         $totalLabels = 0;
         foreach ($products as $product) {
             $totalLabels += max(1, min(500, (int) ($copies[$product->id] ?? $copies[(string) $product->id] ?? 1)));

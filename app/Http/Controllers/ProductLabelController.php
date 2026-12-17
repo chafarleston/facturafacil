@@ -48,6 +48,10 @@ class ProductLabelController extends Controller
             'copies.*' => 'nullable|integer|min:1|max:500',
             'tamano' => ['required', Rule::in(array_keys($this->labelService->sizes()))],
             'formato' => ['required', Rule::in(array_keys($this->labelService->modes()))],
+            'modo_edicion' => 'nullable|boolean',
+            'escala_texto' => 'nullable|numeric|min:0.5|max:1.5',
+            'escala_codigo' => 'nullable|numeric|min:0.5|max:1.5',
+            'texto_extra' => 'nullable|string|max:80',
             'accion' => 'nullable|in:ver,descargar',
         ]);
 
@@ -67,13 +71,22 @@ class ProductLabelController extends Controller
         }
 
         $copies = $validated['copies'] ?? [];
+        $edition = [];
+        if ($request->boolean('modo_edicion')) {
+            $edition = [
+                'escala_texto' => (float) ($validated['escala_texto'] ?? 1),
+                'escala_codigo' => (float) ($validated['escala_codigo'] ?? 1),
+                'texto_extra' => $validated['texto_extra'] ?? '',
+            ];
+        }
 
         try {
             $result = $this->labelService->generatePdf(
                 $products,
                 $copies,
                 $validated['tamano'],
-                $validated['formato']
+                $validated['formato'],
+                $edition
             );
         } catch (\InvalidArgumentException $e) {
             return back()->withInput()->with('error', $e->getMessage());

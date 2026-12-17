@@ -13,6 +13,7 @@
     $barcodeCellWidth = $contentWidth * $barcodeWidth / 100;
     $priceCellWidth = $contentWidth * $priceWidth / 100;
     $mm = fn ($value) => rtrim(rtrim(number_format((float) $value, 3, '.', ''), '0'), '.') . 'mm';
+    $extraText = $label['texto_extra'] ?? '';
 @endphp
 {{-- Etiqueta con dimensiones explícitas en divs: mPDF no respeta height en tablas. --}}
 <div class="product-label {{ !empty($bordered) ? 'bordered' : '' }}"
@@ -21,7 +22,13 @@
          style="width:{{ $mm($contentWidth) }}; height:{{ $mm($contentHeight) }}; padding:{{ $mm($pad) }}; overflow:hidden;">
         <div class="label-desc"
              style="width:{{ $mm($contentWidth) }}; height:{{ $mm($descHeight) }}; font-size:{{ $size['desc_pt'] }}pt; font-weight:bold; line-height:1.08; overflow:hidden;">
-            {!! nl2br(e($label['descripcion'])) !!}
+            <div class="label-desc-main">{!! nl2br(e($label['descripcion'])) !!}</div>
+            @if($extraText !== '')
+                <div class="label-extra"
+                     style="font-size:{{ $size['extra_pt'] ?? 0 }}pt; font-weight:normal; line-height:1.12; margin-top:0.2mm; overflow:hidden; white-space:nowrap;">
+                    {{ $extraText }}
+                </div>
+            @endif
         </div>
         <table class="label-bottom" cellpadding="0" cellspacing="0"
                style="width:{{ $mm($contentWidth) }}; border-collapse:collapse; table-layout:fixed; margin:0; padding:0;">
