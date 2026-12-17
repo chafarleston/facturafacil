@@ -1,0 +1,357 @@
+la guia de remision tiene tres puntos que tienes que permitir ingresar en modales: Modal Trasnportistas, Modal Conductores y Modal Vehiculo
+- el modo de traslado es importante ya que depende de lo que este seleccionado, los campos de Datos modo de traslado van a variar
+
+1. si esta seleccionado trasnporte privado los datos del modo de traslado cambian a una caja de texto "Datos del conductor" donde permit la busqueda de conductores y un signo de "+ Añadir" 
+donde permita abrirse el Modal de conductores para agregar datos, si  hay busqueda de datos en la caja de texto datos del conductor y se seleccionan o esta ya un conductor de marena predeterminada el comportamiento sera mostrar 
+los datos Documento de identidad, Numero, Nombre, Licencia, Telefono, de igual forma aparecen los datos de Vehiculo con una caja que permita buscar los vehiculos registrados y debe aparecer un signo "+ Añadir"
+donde deba abrirse el modal de Vehiculo para agregar datos, y si hay busqueda en la caja de buscar vehiculos y se seleccionas o ya esta un vehiculo de forma predeterminada el comportamiento sera mostrar 
+los datos Vehículo, Placa,	Modelo y Marca.
+
+2. si esta seleccionado trasnporte publico se añade una caja "Fecha de entrega al transporte", los datos del modo de traslado cambian a una caja de texto "Datos del conductor" donde permit la busqueda de conductores y un signo de "+ Añadir" 
+donde permita abrirse el Modal de conductores para agregar datos, si  hay busqueda de datos y se seleccionan o esta ya un conductor de marena predeterminada el comportamiento sera mostrar 
+los datos: por ejemplo Tipo Doc. Identidad: ruc, Número: 104322229381, Nombre: charles paul requena palomino, Dirección fiscal: calle tres 503 Buenos aires Sullana piura, MTC: 5465d4f6s6
+
+improtante en ambos modo ya sea el 1 o el 2, ay un selector que dice traslados de vehiculos de la cateforia M1 o L si es que este es seleccionado, solo aparece un campo para rellenar llamada Número de placa donde se tiene que ingresar el numero de placa este campo es obligatorios.
+
+Modal Conductores: esta opcion es cuando el transporte es privado y el modal de ingreso de datos son:
+Titulo: Nuevo Conductor 
+Documento de identidad: es es una lista despegable simple que contiene Ruc, Dni, CE, Pasaporte
+Numero: es Una caja de texto donde se ingresa el tipo de documento en el caso de Dni el numero de campos numericos Son 8 digitos y en el caso de ruc el numero de digitos son 11
+Busqueda: es un boton que solo aparece cuando seleccionas el tipo de documento Dni o Ruc este hace la busqueda en el padron sunat o por dni
+Nombre:caja de texto donde se ingresa el nombre del trasnportista, este campo se debe de rellenar automticamente con los datos del boton de busqueda
+Licencia: es una caja de texto donde se ingresa el codigo de la licencia, Aqui hay una condicion el usurio debe de ingresar solamente una letray enseguida se debe concatenar el numero del dni si el usuario ingresa B inmediatamente se debe de concatenar el numero de dni quedando como resultado Final B43222938, tambien debe de haber una condicional que el campo dni debe estar rellenado
+Telefono: este es una caja de texto donde va el numero de telefono del conductor
+Predeterminado: es un boton tipo selector que hace que este Conductor aparezca de manera automatica cuando se entra a las guias de remision y el modo de traslado este seleccionado transporte Publico
+Cancelar; boton donde se cancela el modal y se cierra
+Guardar: Boton donde se guarda los datos ojo campos como documento de identidad, numero y nombre son campos obligatorios estos campos no deben estar vacios
+
+Modal Vehiculo: esta opcion es cuando el transporte es privado y el modal de ingreso de datos son:
+Titulo: Nuevo Vehículo
+Nro. de Placa: es es una caja de Texto donde se ingresa el numero de placa
+Modelo: es Una caja de texto donde se ingresa el modelo del vehiculo
+Marca:caja de texto donde se ingresa la marca del Vehiculo
+Certificado de habilitación vehicular: este es una caja de texto donde va el numero del certificado de habilitación Vehicular
+Predeterminado: es un boton tipo selector que hace que este Vehiculo aparezca como prederteminado
+Cancelar; boton donde se cancela el modal y se cierra
+Guardar: Boton donde se guarda los datos ojo campos como Nro. de Placa son campos obligatorios estos campos no deben estar vacios
+
+Modal Transportistas: esta opcion es cuando el transporte es publico y el modal de ingreso de datos son:
+Titulo: Nuevo Transportista 
+Documento de identidad: es es una lista despegable simple que contiene Ruc, Dni, CE, Pasaporte
+Numero: es Una caja de texto donde se ingresa el tipo de documento
+Busqueda: es un boton que solo aparece cuando seleccionas el tipo de documento Dni o Ruc este hace la busqueda en el padron sunat o por dni
+Nombre:caja de texto donde se ingresa el nombre del trasnportista, este campo se debe de rellenar automticamente con los datos del boton de busqueda
+Direccion Fiscal: es una caja de texto donde se ingresa la direccion fiscal. esta se debe de rellenar cuando se selecciona el boton de busqueda pero que el documento seleccionado sea ruc y que el ruc empiece con numero 2 ya que los ruc que empiezan con numero 1 no figura direccion en el padron sunat
+MTC: este es una caja de texto donde va el codigo de inscripcion hay una pagina web https://www.mtc.gob.pe/tramitesenlinea/tweb_tLinea/tw_ConsultaDGTT/ntransporte_pasajeros.aspx, si puedes hacer webcraping para validar este campo cuando haces click en el boton guardar
+Predeterminado: es un boton tipo selector que hace que este transportista aparezca de manera automatica cuando se entra a las guias de remision y el modo de traslado este seleccionado transporte privado
+Cancelar; boton donde se cancela el modal y se cierra
+Guardar: Boton donde se guarda los datos ojo campos como documento de identidad, numero y nombre son campos obligatorios estos campos no deben estar vacios
+
+
+=====================================================================
+PLAN DE IMPLEMENTACION - COMPLEMENTO (14/12/2026)
+=====================================================================
+NOTA: este bloque es solo verificacion + plan. No se ha modificado codigo
+para las tareas descritas aqui; el plan queda pendiente de confirmacion.
+
+---------------------------------------------------------------------
+A. VERIFICACION DEL ESTADO ACTUAL DE LA GUIA DE REMISION (09)
+---------------------------------------------------------------------
+Ya implementado (commit 919606f) y validado en Beta GRE (Nubefact):
+
+- Migracion 2026_12_14_000001_add_fields_to_special_documents_guide:
+  special_documents: orden_pedido, rel_doc_tipo, rel_doc_numero,
+  comprador_tipo_doc/num_doc/razon_social, fecha_entrega_transportista,
+  indicador_m1_l, vehiculo_placa_semirremolque, chofer_licencia_vencimiento,
+  observacion TEXT (1500).
+  special_document_items: lote, serie.
+- Formulario (resources/views/documents/create.blade.php):
+  catalogo 20 vigente (09=Exportacion, 13=Otros, etc.), destinatario
+  DNI/RUC, documento relacionado (catalogo 61), comprador, transporte
+  completo (tipo doc transportista/conductor, codigo emisor, nro
+  autorizacion, semirremolque, vencimiento licencia, M1/L, fecha entrega),
+  items manuales con lote/serie y observacion hasta 1500.
+- XML GRE (SpecialDocumentService::buildDespatch):
+  comprador, addDocs (documento relacionado), indicador M1/L
+  (SUNAT_Envio_IndicadorTrasladoVehiculoM1L), vehiculo secundario
+  (semirremolque), fecha de entrega al transportista; buildDriver() usa
+  setTipo('Principal') (corregia rechazo 3357).
+- Validado en Beta GRE: guia publica con transportista + comprador + doc
+  relacionado; guia privada con vehiculo + semirremolque + conductor; y
+  guia M1/L sin vehiculo/conductor -> todas ACEPTADAS.
+- Orden de pedido: se guarda en BD pero NO se envia en el XML porque el
+  catalogo 61 no tiene codigo 99 (Beta lo rechazo con error 2692).
+
+Lo que NO existe todavia (lo que pide este archivo):
+- No hay tablas/catalogos de Transportistas, Conductores ni Vehiculos.
+  Hoy son campos de texto libre en cada guia (special_documents).
+- No hay modales de alta/busqueda/edicion ni botones "+ Anadir".
+- El formulario muestra SIEMPRE todos los campos de transporte; no cambia
+  segun el modo de traslado (privado/publico).
+- No hay "Predeterminado" ni preseleccion automatica por modo.
+- No hay busqueda de RUC/DNI en el padron desde el formulario de guia.
+- No hay concatenacion automatica de licencia (letra + DNI).
+- No hay validacion del codigo MTC (ni webscraping ni cache/estado).
+- M1/L es solo un checkbox: no oculta secciones ni exige un campo
+  "Numero de placa" obligatorio.
+- No hay campos "Modelo", "Marca", "Certificado de habilitacion vehicular"
+  ni "Telefono" en catalogos (solo existen los campos de guia actuales).
+
+---------------------------------------------------------------------
+B. COMPLEMENTO CON LA REVISION DE LA GUIA MODELO (pregunta anterior)
+---------------------------------------------------------------------
+Estado tras la revision y lo ya hecho:
+- Resuelto en el ultimo cambio: catalogo de motivos (con 09/13 correctos),
+  documento relacionado (catalogo 61), comprador, M1/L, semirremolque,
+  fecha entrega, tipo doc transportista/conductor, codigo emisor/nro
+  autorizacion, vencimiento licencia (BD), observacion 1500, items
+  manuales y lote/serie.
+- Pendiente de la comparacion con la guia modelo:
+  1. G.R. Transportista (tipo 31): no existe flujo/emisor de transportista
+     (solo guia remitente 09). Es un desarrollo aparte (empresa emisora =
+     transportista, remitente/destinatario distintos, XML tipo 31).
+  2. Sucursal multi-sede: solo se usa companies.codigo_establecimiento;
+     no hay selector de sucursal ni direccion por sucursal.
+  3. Catalogos reutilizables de Transportistas, Conductores y Vehiculos
+     (justamente el punto 1 de este archivo).
+  4. Punto de partida/llegada "+ Nuevo" (catalogo de direcciones): hoy
+     ubigeo + direccion son texto libre; faltaria catalogo/selector.
+  5. Orden de pedido: solo BD; no hay codigo SUNAT aplicable en catalogo
+     61 para enviarla en el XML (se mantiene como referencia interna).
+  6. Transporte publico con "Registrar vehiculos y conductores del
+     transportista" (indicador SUNAT_Envio_IndicadorVehiculoConductoresTransp):
+     no existe todavia; hoy en publico solo se envia transportista.
+  7. Campos de la guia modelo no implementados: marca/modelo/color de
+     vehiculo en el XML (solo referencia interna), vencimiento de licencia
+     en el XML (Greenter no lo expone; solo BD), y sucursal.
+
+---------------------------------------------------------------------
+C. AMBIGUEDADES DEL TEXTO A CONFIRMAR ANTES DE PROGRAMAR
+---------------------------------------------------------------------
+1. Transporte publico: el texto dice que se muestra "Datos del conductor"
+   con el ejemplo (RUC 104322229381, nombre, direccion fiscal, MTC). Esos
+   datos corresponden al TRANSPORTISTA, no al conductor. Propuesta:
+   - Publico: bloque "Datos del transportista" (RUC, nombre, direccion
+     fiscal, MTC) + fecha de entrega al transportista. Opcionalmente
+     conductor/vehiculo si se activa "Registrar vehiculos y conductores
+     del transportista".
+   - Privado: bloque "Datos del conductor" + "Datos del vehiculo".
+2. Predeterminado: el texto dice conductor predeterminado cuando es
+   publico y transportista predeterminado cuando es privado (parece
+   invertido). Propuesta: conductor/vehiculo predeterminados aplican a
+   PRIVADO; transportista predeterminado aplica a PUBLICO. Confirmar.
+3. M1/L: el texto pide un campo obligatorio "Numero de placa" al activar
+   M1/L. SUNAT solo exige el indicador M1/L y no exige transportista,
+   vehiculo ni conductor. Definir si la placa se guarda solo como
+   referencia o si se envia como vehiculo (probar en Beta ambas variantes).
+4. Licencia: regla "1 letra + DNI" (ej. B + 43222938 = B43222938). Solo
+   aplica si el documento del conductor es DNI. Definir para RUC/CE/
+   Pasaporte (permitir licencia completa manual o letra + numero).
+5. MTC: el scraping a
+   https://www.mtc.gob.pe/tramitesenlinea/tweb_tLinea/tw_ConsultaDGTT/ntransporte_pasajeros.aspx
+   puede requerir sesion/captcha y bloquearse; propuesta: validacion
+   opcional (timeout 5s, cache por RUC+MTC, guardar estado "validado/no
+   validado") sin bloquear el guardado si el sitio no responde.
+6. Busqueda DNI: el padron local SUNAT es solo de RUC (SunatPadronService).
+   Para RUC se usa el padron importado; para DNI no hay fuente local.
+   Definir: busqueda DNI contra clientes existentes / API externa
+   autorizada / ingreso manual. La direccion fiscal solo aplica a RUC
+   que empieza con 2 (regla del texto).
+7. Transportista con DNI/CE/Pasaporte: el texto permite RUC, DNI, CE y
+   Pasaporte; validar en Beta si GRE acepta transportista sin RUC (en el
+   XML actual CarrierParty usa schemeID del tipo doc). Si SUNAT exige RUC,
+   restringir el selector a RUC para transportista.
+8. Certificado de habilitacion vehicular: mapear a
+   vehiculo_nro_autorizacion + vehiculo_cod_emisor (MTC); modelo y marca
+   quedan en el catalogo (no existen en el XML UBL de Greenter).
+9. "Datos del conductor" en publico y "Datos del transportista" en
+   privado: confirmar la correccion del punto 1 y 2 antes de UI/XML.
+
+---------------------------------------------------------------------
+D. PLAN DE IMPLEMENTACION POR FASES
+---------------------------------------------------------------------
+FASE 0 - Definiciones (sin codigo)
+- Confirmar puntos C.1 a C.9.
+- Definir permisos: administrar catalogos (admin; opcional cajero con
+  send_sunat) y usar catalogos en guias.
+- Definir alcance de "predeterminado": uno por tipo por empresa.
+
+FASE 1 - Base de datos (migraciones)
+- Tabla `transportistas`:
+  id, company_id (FK), tipo_doc (2), num_doc (15), nombre (255),
+  direccion_fiscal (255 nullable), nro_mtc (50 nullable),
+  predeterminado (boolean default false), timestamps;
+  unique(company_id, num_doc); indice (company_id, predeterminado).
+- Tabla `conductores`:
+  id, company_id, tipo_doc, num_doc, nombre, licencia (50 nullable),
+  telefono (30 nullable), predeterminado, timestamps;
+  unique(company_id, num_doc).
+- Tabla `vehiculos`:
+  id, company_id, placa (20), modelo (100 nullable), marca (100 nullable),
+  certificado_habilitacion (50 nullable), predeterminado, timestamps;
+  unique(company_id, placa).
+- `special_documents`: agregar transportista_id, conductor_id,
+  vehiculo_id (FK nullable, onDelete set null) y mantener las columnas
+  de texto existentes como snapshot (compatibilidad y XML).
+- Backfill opcional: por cada guia existente con texto crear/reutilizar
+  registros en catalogos (solo si se confirma; no obligatorio).
+- Migracion reversible; no romper guias historicas sin IDs.
+
+FASE 2 - Backend (modelos, controladores, endpoints)
+- Modelos: Transportista, Conductor, Vehiculo (fillable/casts,
+  scopePredeterminado, relacion company).
+- CRUD (JSON + vistas/partials):
+  - GET/POST/PUT/DELETE /guias/transportistas (o /transportistas)
+  - GET/POST/PUT/DELETE /guias/conductores
+  - GET/POST/PUT/DELETE /guias/vehiculos
+  - GET /guias/conductores/buscar?q= / /guias/vehiculos/buscar?q= /
+    /guias/transportistas/buscar?q=
+- Busqueda de documento (RUC): reutilizar SunatPadronService (SQLite
+  local). RUC que empieza con 2 -> autocompletar nombre y direccion
+  fiscal; otros -> solo nombre. DNI: segun decision C.6.
+- Predeterminado: al guardar true, desactivar los demas del mismo
+  company/tipo en transaccion.
+- Licencia: helper que, si tipo_doc=1 (DNI) y licencia tiene 1 letra,
+  concatene la letra + num_doc (8 digitos); validar en frontend y
+  backend; requerir DNI para autoconcatenar.
+- MTC: servicio ValidacionMtcService (HTTP con timeout corto, cache,
+  estado validado/no_validado; nunca bloquear el guardado si falla).
+- Guia (DocumentController::store/update):
+  - Validar combinaciones por modalidad:
+    * Privado: conductor + vehiculo obligatorios (salvo M1/L).
+    * Publico: transportista obligatorio + fecha_entrega_transportista.
+    * M1/L: solo placa obligatoria (sin transportista/conductor/vehiculo).
+    * Semirremolque opcional en privado.
+  - Cargar registros seleccionados y copiar a los campos snapshot
+    existentes (transportista_*, chofer_*, vehiculo_*).
+  - Guardar IDs + snapshots.
+- Validaciones: tipos de documento permitidos, longitud DNI (8)/RUC (11),
+  placa (formato SUNAT, sin guion, 6-8 alfanumericos), licencia,
+  obligatorios de cada modal, MTC.
+
+FASE 3 - UI (formulario de guia + modales)
+- Modales Bootstrap/AdminLTE con el titulo y campos de este archivo:
+  * Modal Conductor: Documento de identidad (RUC/DNI/CE/Pasaporte),
+    Numero, Busqueda (DNI/RUC), Nombre, Licencia (letra+DNI automatico),
+    Telefono, Predeterminado, Cancelar, Guardar.
+  * Modal Vehiculo: Nro. de Placa, Modelo, Marca, Certificado de
+    habilitacion vehicular, Predeterminado, Cancelar, Guardar.
+  * Modal Transportista: Documento de identidad, Numero, Busqueda,
+    Nombre, Direccion Fiscal (solo RUC que empieza con 2), MTC
+    (validacion/boton), Predeterminado, Cancelar, Guardar.
+- Formulario de guia:
+  * Al cambiar "Modo de traslado" (01 publico / 02 privado) mostrar/
+    ocultar los bloques correspondientes.
+  * Cajas de busqueda con "+ Anadir" que abren el modal; al seleccionar
+    (o al cargar el predeterminado) mostrar solo los datos de resumen
+    pedidos (conductor: doc/numero/nombre/licencia/telefono; vehiculo:
+    placa/modelo/marca; transportista: doc/numero/nombre/direccion/MTC).
+  * Preseleccionar el registro predeterminado al cargar la guia y al
+    cambiar de modalidad.
+  * Checkbox "Traslados de vehiculos de la categoria M1 o L": al marcar
+    ocultar transportista/conductor/vehiculo y mostrar solo "Numero de
+    placa" obligatorio (segun C.3).
+  * Mostrar "Fecha de entrega al transportista" en publico.
+  * Mantener compatibilidad con los campos de texto existentes para
+    guias viejas sin IDs.
+- JS: fetch con Accept/JSON + X-Requested-With, validaciones en vivo,
+  refresco de listas, no recargar la pagina.
+
+FASE 4 - XML GRE (SpecialDocumentService)
+- Privado: vehiculo seleccionado (placa, TUCE/nro circulacion, cod
+  emisor, nro autorizacion, semirremolque) + conductor (tipo 'Principal',
+  tipo doc, numero, nombres, apellidos, licencia).
+- Publico: transportista (tipo doc, num doc, razon social, MTC) +
+  fecEntregaBienes; opcional vehiculo/conductor si se implementa el
+  indicador "Registrar vehiculos y conductores del transportista".
+- M1/L: indicador SUNAT_Envio_IndicadorTrasladoVehiculoM1L; sin
+  transportista/conductor/vehiculo (o solo placa si C.3 lo define).
+- Mantener comprador, addDocs (catalogo 61), observacion, items.
+- Probar en Beta GRE cada combinacion.
+
+FASE 5 - Pruebas
+- Unit/Feature: CRUD catalogos, unique por empresa, un solo
+  predeterminado, busqueda RUC en padron, direccion solo RUC 2xx,
+  concatenacion licencia, validaciones por modalidad, M1/L, snapshots.
+- E2E (Playwright): abrir modales, guardar con validaciones, marcar
+  predeterminado, buscar/seleccionar, cambio de modo, M1/L, guardar
+  guia y verificar datos mostrados.
+- Beta GRE: matriz privada (catalogo conductor/vehiculo), publica
+  (transportista), publica con conductor/vehiculo (si aplica), M1/L,
+  predeterminados; verificar ACEPTADO + CDR.
+- Regresion: guias antiguas con texto libre siguen mostrando/enviando
+  datos; facturas/boletas sin cambios.
+
+FASE 6 - Documentacion y despliegue
+- Actualizar AGENTS.md, DOCUMENTACION_SISTEMA.md y este archivo con el
+  resultado final.
+- Migracion + backup; actualizar_cliente.bat.
+- Limpiar datos de prueba de Beta.
+
+---------------------------------------------------------------------
+E. ARCHIVOS PREVISTOS (cuando se apruebe)
+---------------------------------------------------------------------
+- database/migrations/2026_12_XX_000001_create_guias_catalogos_tables.php
+  (transportistas, conductores, vehiculos + FKs en special_documents)
+- app/Models/Transportista.php, Conductor.php, Vehiculo.php
+- app/Http/Controllers/GuiaCatalogoController.php (o controladores por
+  catalogo) + rutas
+- app/Services/ValidacionMtcService.php (opcional, con cache)
+- app/Services/SpecialDocumentService.php (mapeo XML)
+- app/Http/Controllers/DocumentController.php (validacion/seleccion)
+- resources/views/documents/create.blade.php (+ partials de modales)
+- resources/views/documents/show.blade.php (mostrar catalogos)
+- resources/views/guias/modales/*.blade.php
+- public/js/guias-catalogos.js (o inline)
+- tests/Feature/GuiaCatalogosTest.php, tests/e2e/guias-catalogos.spec.js
+- AGENTS.md, DOCUMENTACION_SISTEMA.md, detalles-GR.txt
+
+---------------------------------------------------------------------
+F. RIESGOS Y MITIGACIONES
+---------------------------------------------------------------------
+- Webscraping MTC: fragilidad/bloqueo/captcha/ToS -> validacion
+  opcional con timeout y fallback; nunca perder datos del modal.
+- Busqueda DNI: sin fuente local -> no prometer busqueda DNI si no hay
+  API autorizada; permitir ingreso manual.
+- Catalogos con duplicados: unique por empresa + normalizar documento y
+  placa (mayusculas, sin guiones/espacios).
+- Predeterminados duplicados: transaccion al guardar.
+- Guias historicas: mantener campos de texto y snapshots; no romper
+  buildDespatch si no hay IDs.
+- SUNAT: validar en Beta las combinaciones publico/privado/M1L y los
+  formatos de placa (sin guion), licencia (letra+8 digitos) y MTC.
+- Permisos: definir quien administra catalogos (admin; opcional cajero).
+- Rendimiento: endpoints ligeros y cache de padron/MTC.
+
+---------------------------------------------------------------------
+G. CRITERIOS DE ACEPTACION
+---------------------------------------------------------------------
+1. Desde el formulario de guia se pueden crear/buscar/seleccionar
+   transportista, conductor y vehiculo en modales, con "+ Anadir".
+2. El modo de traslado cambia los bloques mostrados y los obligatorios.
+3. Existe un predeterminado por tipo/empresa y se preselecciona al
+   entrar a la guia segun la modalidad.
+4. M1/L muestra solo "Numero de placa" obligatorio (o la variante que se
+   confirme) y envia el indicador correcto.
+5. Busqueda RUC autocompleta nombre y direccion fiscal (RUC 2xx);
+   licencia concatena letra + DNI; MTC se valida sin bloquear si falla.
+6. Las guias se guardan con IDs + snapshot y se envian a GRE Beta:
+   privada, publica y M1/L ACEPTADAS con CDR.
+7. Guias historicas siguen funcionando; tests unitarios/E2E en verde.
+8. Documentacion y AGENTS.md actualizados.
+
+---------------------------------------------------------------------
+H. FUERA DE ALCANCE EN ESTA FASE (pendientes ya identificados)
+---------------------------------------------------------------------
+- G.R. Transportista (tipo 31).
+- Sucursal multi-sede con direccion por sucursal.
+- Catalogo de direcciones "Punto de partida/llegada + Nuevo".
+- Envio de "Orden de pedido" en XML (no hay codigo en catalogo 61).
+- Indicador "Registrar vehiculos y conductores del transportista" en
+  publico (si se confirma, agregar en fase posterior).
+- Cualquier cambio en facturas/boletas/SUNAT SEE.
+
+FIN DEL PLAN.
+
+
+
