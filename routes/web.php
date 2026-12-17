@@ -10,6 +10,7 @@ use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\CostaRicaInvoiceController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductLabelController;
+use App\Http\Controllers\ProductLabelTemplateController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\SerieController;
 use App\Http\Controllers\CategoryController;
@@ -103,6 +104,9 @@ Route::middleware(['auth', \App\Http\Middleware\RestaurantAccess::class])->group
         // Generación de etiquetas de productos (descripción, precio y código de barras).
         Route::get('/products/labels', [ProductLabelController::class, 'index'])->name('products.labels.index');
         Route::post('/products/labels/pdf', [ProductLabelController::class, 'pdf'])->name('products.labels.pdf');
+        Route::post('/products/labels/templates', [ProductLabelTemplateController::class, 'store'])->name('products.labels.templates.store');
+        Route::put('/products/labels/templates/{productLabelTemplate}', [ProductLabelTemplateController::class, 'update'])->name('products.labels.templates.update');
+        Route::delete('/products/labels/templates/{productLabelTemplate}', [ProductLabelTemplateController::class, 'destroy'])->name('products.labels.templates.destroy');
         Route::post('/products/{product}/duplicate', [ProductController::class, 'duplicate'])->name('products.duplicate');
         Route::resource('products', ProductController::class);
         Route::get('/products/composite/create', [ProductController::class, 'createComposite'])->name('products.composite.create');

@@ -141,7 +141,7 @@
                                         <option value="{{ $sizeKey }}"
                                                 data-width="{{ $size['width'] }}"
                                                 data-info="{{ $size['nombre'] }} ({{ $size['pulgadas'] }}) · {{ $size['uso'] }} Datos: {{ $size['datos'] }}"
-                                                {{ old('tamano', '50x25') === $sizeKey ? 'selected' : '' }}>
+                                                {{ old('tamano', request('tamano', '50x25')) === $sizeKey ? 'selected' : '' }}>
                                             {{ $size['nombre'] }} ({{ $size['pulgadas'] }}) — {{ $size['uso'] }}
                                         </option>
                                     @endforeach
@@ -180,6 +180,33 @@
                                 </div>
                             </div>
                             <div class="col-lg-4">
+                                <div class="card card-body bg-light mb-2">
+                                    <h6 class="mb-2"><i class="fas fa-save"></i> Plantillas de etiqueta</h6>
+                                    <div class="form-group mb-2">
+                                        <label for="plantillaSelect">Plantilla guardada</label>
+                                        <select id="plantillaSelect" class="form-control form-control-sm"></select>
+                                    </div>
+                                    <div class="form-group mb-2">
+                                        <label for="plantillaNombre">Nombre de plantilla</label>
+                                        <input type="text" id="plantillaNombre" class="form-control form-control-sm" maxlength="80" placeholder="Ej: Oferta 50x25">
+                                    </div>
+                                    <div class="custom-control custom-checkbox mb-2">
+                                        <input type="checkbox" id="plantillaPredeterminada" class="custom-control-input">
+                                        <label class="custom-control-label" for="plantillaPredeterminada" style="font-size:12px;">Usar como predeterminada para esta medida</label>
+                                    </div>
+                                    <div class="d-flex flex-wrap" style="gap:6px;">
+                                        <button type="button" class="btn btn-primary btn-sm" id="btnGuardarPlantilla">
+                                            <i class="fas fa-save"></i> Guardar plantilla
+                                        </button>
+                                        <button type="button" class="btn btn-success btn-sm" id="btnActualizarPlantilla" style="display:none;">
+                                            <i class="fas fa-sync"></i> Actualizar
+                                        </button>
+                                        <button type="button" class="btn btn-outline-danger btn-sm" id="btnEliminarPlantilla" style="display:none;">
+                                            <i class="fas fa-trash"></i> Eliminar
+                                        </button>
+                                    </div>
+                                    <div id="plantillaStatus" class="label-size-help"></div>
+                                </div>
                                 <div class="card card-body bg-light mb-2" id="propiedadesPanel">
                                     <div id="sinSeleccion" class="text-muted" style="font-size:12px;">
                                         Selecciona un elemento de la etiqueta para editarlo.
@@ -525,6 +552,10 @@
     const sizesData = {!! json_encode($sizes, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) !!};
     const layoutsBase = {!! json_encode($layouts, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) !!};
     const previewData = {!! json_encode($preview, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) !!};
+    let templatesData = {!! json_encode($templates, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) !!};
+    const oldInputFlag = {!! json_encode($oldInput) !!};
+    const templateStoreUrl = {!! json_encode(route('products.labels.templates.store')) !!};
+    const templateBaseUrl = {!! json_encode(url('/products/labels/templates')) !!};
 
     const scale = 7;
     const canvas = document.getElementById('labelCanvas');
@@ -549,6 +580,13 @@
     const propExtraVisible = document.getElementById('propExtraVisible');
     const btnAgregarTexto = document.getElementById('btnAgregarTexto');
     const btnResetLayout = document.getElementById('btnResetLayout');
+    const plantillaSelect = document.getElementById('plantillaSelect');
+    const plantillaNombre = document.getElementById('plantillaNombre');
+    const plantillaPredeterminada = document.getElementById('plantillaPredeterminada');
+    const btnGuardarPlantilla = document.getElementById('btnGuardarPlantilla');
+    const btnActualizarPlantilla = document.getElementById('btnActualizarPlantilla');
+    const btnEliminarPlantilla = document.getElementById('btnEliminarPlantilla');
+    const plantillaStatus = document.getElementById('plantillaStatus');
 
     if (!canvas || !modoGrafico || !disenoInput) return;
 
@@ -563,6 +601,7 @@
     let layout = null;
     let selectedKey = null;
     let dragState = null;
+    let currentTemplateId = null;
 
     function clone(obj) {
         return JSON.parse(JSON.stringify(obj));
@@ -588,6 +627,77 @@
 
     function syncInput() {
         disenoInput.value = layout ? JSON.stringify(layout) : '';
+    }
+
+    function templatesForSize(sizeKey) {
+        return templatesData
+            .filter(function (t) { return t.size_key === sizeKey; })
+            .sort(function (a, b) { return String(a.nombre).localeCompare(String(b.nombre)); });
+    }
+
+    function getTemplate(id) {
+        return templatesData.find(function (t) { return Number(t.id) === Number(id); }) || null;
+    }
+
+    function refreshTemplateSelect(selectedId) {
+        if (!plantillaSelect) return;
+        plantillaSelect.innerHTML = '';
+        const base = document.createElement('option');
+        base.value = '';
+        base.textContent = 'Diseño base (sin plantilla)';
+        plantillaSelect.appendChild(base);
+        templatesForSize(currentSizeKey).forEach(function (t) {
+            const opt = document.createElement('option');
+            opt.value = String(t.id);
+            opt.textContent = t.nombre + (t.es_predeterminada ? ' (predeterminada)' : '');
+            plantillaSelect.appendChild(opt);
+        });
+        plantillaSelect.value = selectedId ? String(selectedId) : '';
+        if (plantillaSelect.value !== String(selectedId || '')) {
+            plantillaSelect.value = '';
+        }
+    }
+
+    function updateTemplateUI() {
+        const t = currentTemplateId ? getTemplate(currentTemplateId) : null;
+        if (btnActualizarPlantilla) btnActualizarPlantilla.style.display = t ? '' : 'none';
+        if (btnEliminarPlantilla) btnEliminarPlantilla.style.display = t ? '' : 'none';
+        if (t) {
+            if (document.activeElement !== plantillaNombre) plantillaNombre.value = t.nombre;
+            plantillaPredeterminada.checked = !!t.es_predeterminada;
+        } else {
+            plantillaPredeterminada.checked = false;
+        }
+    }
+
+    function showTemplateStatus(message, isError) {
+        if (!plantillaStatus) return;
+        plantillaStatus.textContent = message || '';
+        plantillaStatus.style.color = isError ? '#dc3545' : '#28a745';
+    }
+
+    async function templateRequest(url, method, payload) {
+        const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
+        const options = {
+            method: method,
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRF-TOKEN': csrf
+            },
+            credentials: 'same-origin'
+        };
+        if (method !== 'DELETE' && payload !== undefined) {
+            options.body = JSON.stringify(payload);
+        }
+        const response = await fetch(url, options);
+        let data = {};
+        try { data = await response.json(); } catch (e) {}
+        if (!response.ok || data.success === false) {
+            throw new Error(data.message || 'No se pudo completar la operación con la plantilla.');
+        }
+        return data;
     }
 
     function updateProperties() {
@@ -782,17 +892,36 @@
         if (!layoutsBase[currentSizeKey]) return;
         layout = clone(layoutsBase[currentSizeKey]);
         layoutCache[currentSizeKey] = clone(layout);
+        currentTemplateId = null;
+        plantillaNombre.value = '';
+        plantillaPredeterminada.checked = false;
         selectedKey = null;
+        refreshTemplateSelect(null);
+        updateTemplateUI();
         renderCanvas();
         updateProperties();
         syncInput();
+        showTemplateStatus('Diseño base restablecido.', false);
     });
 
     function loadLayoutForKey(key, saved) {
         currentSizeKey = key;
-        layout = saved ? clone(saved) : clone(layoutCache[key] || layoutsBase[key]);
+        let chosenTemplate = null;
+        if (saved) {
+            layout = clone(saved);
+        } else if (layoutCache[key]) {
+            layout = clone(layoutCache[key]);
+        } else {
+            chosenTemplate = templatesForSize(key).find(function (t) { return t.es_predeterminada; }) || null;
+            layout = clone(chosenTemplate ? chosenTemplate.layout_json : layoutsBase[key]);
+        }
         layoutCache[key] = clone(layout);
+        currentTemplateId = chosenTemplate ? chosenTemplate.id : null;
+        plantillaNombre.value = chosenTemplate ? chosenTemplate.nombre : '';
+        plantillaPredeterminada.checked = !!(chosenTemplate && chosenTemplate.es_predeterminada);
         selectedKey = null;
+        refreshTemplateSelect(currentTemplateId);
+        updateTemplateUI();
         renderCanvas();
         updateProperties();
         syncInput();
@@ -805,6 +934,8 @@
         if (!layout || !sizesData[currentSizeKey]) {
             loadLayoutForKey(currentSizeKey, null);
         } else {
+            refreshTemplateSelect(currentTemplateId);
+            updateTemplateUI();
             renderCanvas();
             updateProperties();
             syncInput();
@@ -818,19 +949,167 @@
             if (!modoGrafico.checked) return;
             if (layout) layoutCache[currentSizeKey] = clone(layout);
             loadLayoutForKey(sizeSelect.value, null);
+            showTemplateStatus('', false);
         });
     }
 
-    // Restaurar diseño si el formulario volvió con error de validación.
+    if (plantillaSelect) {
+        plantillaSelect.addEventListener('change', function () {
+            const id = parseInt(plantillaSelect.value, 10);
+            if (!id) {
+                currentTemplateId = null;
+                layout = clone(layoutsBase[currentSizeKey]);
+                layoutCache[currentSizeKey] = clone(layout);
+                plantillaNombre.value = '';
+                plantillaPredeterminada.checked = false;
+                selectedKey = null;
+                renderCanvas();
+                updateProperties();
+                syncInput();
+                updateTemplateUI();
+                showTemplateStatus('Diseño base cargado.', false);
+                return;
+            }
+            const template = getTemplate(id);
+            if (!template) return;
+            currentTemplateId = template.id;
+            layout = clone(template.layout_json);
+            layoutCache[currentSizeKey] = clone(layout);
+            plantillaNombre.value = template.nombre;
+            plantillaPredeterminada.checked = !!template.es_predeterminada;
+            selectedKey = null;
+            renderCanvas();
+            updateProperties();
+            syncInput();
+            updateTemplateUI();
+            showTemplateStatus('Plantilla "' + template.nombre + '" cargada.', false);
+        });
+    }
+
+    if (btnGuardarPlantilla) {
+        btnGuardarPlantilla.addEventListener('click', async function () {
+            if (!layout) return;
+            const nombre = plantillaNombre.value.trim();
+            if (!nombre) {
+                showTemplateStatus('Escriba un nombre para la plantilla.', true);
+                plantillaNombre.focus();
+                return;
+            }
+            try {
+                syncInput();
+                const data = await templateRequest(templateStoreUrl, 'POST', {
+                    nombre: nombre,
+                    size_key: currentSizeKey,
+                    diseno: JSON.stringify(layout),
+                    es_predeterminada: plantillaPredeterminada.checked
+                });
+                const template = data.template;
+                if (template.es_predeterminada) {
+                    templatesData.forEach(function (t) {
+                        if (t.size_key === template.size_key && Number(t.id) !== Number(template.id)) {
+                            t.es_predeterminada = false;
+                        }
+                    });
+                }
+                const index = templatesData.findIndex(function (t) { return Number(t.id) === Number(template.id); });
+                if (index >= 0) templatesData[index] = template; else templatesData.push(template);
+                currentTemplateId = template.id;
+                layoutCache[currentSizeKey] = clone(layout);
+                refreshTemplateSelect(currentTemplateId);
+                updateTemplateUI();
+                showTemplateStatus(data.message || 'Plantilla guardada correctamente.', false);
+            } catch (e) {
+                showTemplateStatus(e.message || 'No se pudo guardar la plantilla.', true);
+            }
+        });
+    }
+
+    if (btnActualizarPlantilla) {
+        btnActualizarPlantilla.addEventListener('click', async function () {
+            if (!layout || !currentTemplateId) return;
+            const nombre = plantillaNombre.value.trim();
+            if (!nombre) {
+                showTemplateStatus('Escriba un nombre para la plantilla.', true);
+                plantillaNombre.focus();
+                return;
+            }
+            try {
+                syncInput();
+                const data = await templateRequest(templateBaseUrl + '/' + currentTemplateId, 'PUT', {
+                    nombre: nombre,
+                    size_key: currentSizeKey,
+                    diseno: JSON.stringify(layout),
+                    es_predeterminada: plantillaPredeterminada.checked
+                });
+                const template = data.template;
+                if (template.es_predeterminada) {
+                    templatesData.forEach(function (t) {
+                        if (t.size_key === template.size_key && Number(t.id) !== Number(template.id)) {
+                            t.es_predeterminada = false;
+                        }
+                    });
+                }
+                const index = templatesData.findIndex(function (t) { return Number(t.id) === Number(template.id); });
+                if (index >= 0) templatesData[index] = template; else templatesData.push(template);
+                layoutCache[currentSizeKey] = clone(layout);
+                refreshTemplateSelect(currentTemplateId);
+                updateTemplateUI();
+                showTemplateStatus(data.message || 'Plantilla actualizada correctamente.', false);
+            } catch (e) {
+                showTemplateStatus(e.message || 'No se pudo actualizar la plantilla.', true);
+            }
+        });
+    }
+
+    if (btnEliminarPlantilla) {
+        btnEliminarPlantilla.addEventListener('click', async function () {
+            if (!currentTemplateId) return;
+            const template = getTemplate(currentTemplateId);
+            if (!template) return;
+            if (!confirm('¿Eliminar la plantilla "' + template.nombre + '"? Esta acción no se puede deshacer.')) return;
+            try {
+                const data = await templateRequest(templateBaseUrl + '/' + currentTemplateId, 'DELETE');
+                templatesData = templatesData.filter(function (t) { return Number(t.id) !== Number(template.id); });
+                currentTemplateId = null;
+                plantillaNombre.value = '';
+                plantillaPredeterminada.checked = false;
+                refreshTemplateSelect(null);
+                updateTemplateUI();
+                showTemplateStatus(data.message || 'Plantilla eliminada correctamente.', false);
+            } catch (e) {
+                showTemplateStatus(e.message || 'No se pudo eliminar la plantilla.', true);
+            }
+        });
+    }
+
+    // Restaurar diseño si el formulario volvió con error de validación o cargar plantilla predeterminada.
+    let initialSaved = null;
     if (disenoInput.value) {
         try {
             const parsed = JSON.parse(disenoInput.value);
             if (parsed && typeof parsed === 'object') {
+                initialSaved = parsed;
                 layout = parsed;
                 layoutCache[currentSizeKey] = clone(parsed);
             }
         } catch (e) {}
     }
+
+    const defaultTemplate = (!oldInputFlag && !initialSaved)
+        ? (templatesForSize(currentSizeKey).find(function (t) { return t.es_predeterminada; }) || null)
+        : null;
+
+    if (defaultTemplate) {
+        modoGrafico.checked = true;
+        layout = clone(defaultTemplate.layout_json);
+        layoutCache[currentSizeKey] = clone(layout);
+        currentTemplateId = defaultTemplate.id;
+        plantillaNombre.value = defaultTemplate.nombre;
+        plantillaPredeterminada.checked = true;
+    }
+
+    refreshTemplateSelect(currentTemplateId);
+    updateTemplateUI();
 
     if (modoGrafico.checked) {
         syncGrafico();

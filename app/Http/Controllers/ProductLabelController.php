@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Company;
 use App\Models\Product;
+use App\Models\ProductLabelTemplate;
 use App\Services\ProductLabelService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -49,7 +50,22 @@ class ProductLabelController extends Controller
             'barcode_image' => $this->labelService->previewBarcodeDataUri($sampleCode ?: '7501234567968'),
         ];
 
-        return view('products.labels.index', compact('companyId', 'categories', 'products', 'sizes', 'modes', 'layouts', 'preview'));
+        $templates = ProductLabelTemplate::where('company_id', $companyId)
+            ->orderBy('size_key')
+            ->orderBy('nombre')
+            ->get()
+            ->map(fn ($template) => [
+                'id' => $template->id,
+                'nombre' => $template->nombre,
+                'size_key' => $template->size_key,
+                'layout_json' => $template->layout_json,
+                'es_predeterminada' => (bool) $template->es_predeterminada,
+            ])
+            ->values();
+
+        $oldInput = session()->hasOldInput();
+
+        return view('products.labels.index', compact('companyId', 'categories', 'products', 'sizes', 'modes', 'layouts', 'preview', 'templates', 'oldInput'));
     }
 
     // Genera el PDF de etiquetas (vista previa en línea o descarga).

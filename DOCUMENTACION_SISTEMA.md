@@ -1665,6 +1665,13 @@ Opciones del formulario:
   - `defaultLayout()` genera posiciones iniciales por medida; `normalizeLayout()` limita coordenadas/tamaños/fuente a la etiqueta.
   - El PDF personalizado se genera con posiciones absolutas mPDF (`pdf_custom.blade.php` + `_custom_label.blade.php`) y `AddPage()` por página; soporta rollo 1/2 columnas y A4.
   - Se conserva compatibilidad backend con `modo_edicion` (`escala_texto`, `escala_codigo`, `texto_extra`) aunque la interfaz usa el editor gráfico.
+- Plantillas de etiqueta (`product_label_templates`, migración `2026_12_17_000001`):
+  - Campos: `company_id`, `nombre` (máx. 80), `size_key`, `layout_json` (JSON del diseño), `es_predeterminada`, timestamps; índice `(company_id, size_key)`.
+  - Modelo `ProductLabelTemplate` (`layout_json` cast array, `es_predeterminada` boolean).
+  - `ProductLabelTemplateController`: `store` (`POST /products/labels/templates`), `update` (`PUT /products/labels/templates/{id}`), `destroy` (`DELETE /products/labels/templates/{id}`); responde JSON si `expectsJson()`.
+  - Nombre único por empresa + medida; al marcar predeterminada se desmarca la anterior de la misma medida.
+  - Permisos en `IsAdmin`: `store` → `create_products`, `update` → `edit_products`, `destroy` → `delete_products`; ver plantillas con `view_products`.
+  - En el editor: selector de plantillas de la medida, nombre, checkbox predeterminada, guardar/actualizar/eliminar vía fetch con CSRF; si hay plantilla predeterminada se activa el editor y se carga automáticamente al entrar o cambiar de medida.
 
 Permisos/acceso:
 - Rutas en el grupo admin, permitidas por IsAdmin a usuarios con view_products (admin, cajero y consulta)
