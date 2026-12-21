@@ -1,0 +1,16 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+    - phpstan-baseline.neon
+
+parameters:
+    paths:
+        - app
+    excludePaths:
+        analyse:
+            # Archivo legado con un trait importado con namespace antiguo; fuera del alcance de calidad.
+            - app/CoreFacturalo/Services/Cpe/ConsultCdrService.php
+    level: 5
+    treatPhpDocTypesAsCertain: false
+    parallel:
+        maximumNumberOfProcesses: 4
+        minimumNumberOfJobsPerProcess: 1

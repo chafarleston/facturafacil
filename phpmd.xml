@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<ruleset name="FacturaFacil"
+         xmlns="http://pmd.sf.net/ruleset/1.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://pmd.sf.net/ruleset/1.0.0 https://pmd.github.io/phpmd/release-3.0.0/xsd/ruleset_2_0_0.xsd">
+
+    <description>Reglas de complejidad y código sin uso para FacturaFácil (equivalente PHP de crapper).</description>
+
+    <!-- Complejidad ciclomática, tamaño de métodos/clases y exceso de parámetros. -->
+    <rule ref="rulesets/codesize.xml"/>
+
+    <!-- Variables, parámetros, campos y métodos sin uso. -->
+    <rule ref="rulesets/unusedcode.xml"/>
+</ruleset>

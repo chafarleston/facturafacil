@@ -1,0 +1,1849 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Variable \$zipPath might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: app/Console/Commands/DownloadSunatPadron.php
+
+		-
+			message: '#^Relation ''category'' is not found in App\\Models\\Product model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Console/Commands/FetchProductImages.php
+
+		-
+			message: '#^Relation ''category'' is not found in App\\Models\\Product model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Console/Commands/GenerateProductImages.php
+
+		-
+			message: '#^Called ''count'' on Laravel collection, but could have been retrieved as a query\.$#'
+			identifier: larastan.noUnnecessaryCollectionCall
+			count: 1
+			path: app/Console/Commands/RenumberDuplicateOrderNumbers.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Console\\Scheduling\\Event\:\:sunday\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Console/Kernel.php
+
+		-
+			message: '#^Call to static method create\(\) on an unknown class App\\Models\\Document\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/CoreFacturalo/Documents/DocumentBuilder.php
+
+		-
+			message: '#^Call to static method create\(\) on an unknown class App\\Models\\Summary\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/CoreFacturalo/Documents/SummaryBuilder.php
+
+		-
+			message: '#^Call to static method create\(\) on an unknown class App\\Models\\Voided\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/CoreFacturalo/Documents/VoidedBuilder.php
+
+		-
+			message: '#^Comparison operation "\>" between int\<1, max\> and 0 is always true\.$#'
+			identifier: greater.alwaysTrue
+			count: 3
+			path: app/CoreFacturalo/Helpers/Number/NumberLetter.php
+
+		-
+			message: '#^Call to method displayPNG\(\) on an unknown class Mpdf\\QrCode\\QrCode\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/CoreFacturalo/Helpers/QrCode/QrCodeGenerate.php
+
+		-
+			message: '#^Instantiated class Mpdf\\QrCode\\QrCode not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/CoreFacturalo/Helpers/QrCode/QrCodeGenerate.php
+
+		-
+			message: '#^Access to property \$apellidoMaterno on an unknown class App\\Core\\Services\\Models\\Person\.$#'
+			identifier: class.notFound
+			count: 2
+			path: app/CoreFacturalo/Services/Dni/Reniec.php
+
+		-
+			message: '#^Access to property \$apellidoPaterno on an unknown class App\\Core\\Services\\Models\\Person\.$#'
+			identifier: class.notFound
+			count: 2
+			path: app/CoreFacturalo/Services/Dni/Reniec.php
+
+		-
+			message: '#^Access to property \$codVerifica on an unknown class App\\Core\\Services\\Models\\Person\.$#'
+			identifier: class.notFound
+			count: 2
+			path: app/CoreFacturalo/Services/Dni/Reniec.php
+
+		-
+			message: '#^Access to property \$nombres on an unknown class App\\Core\\Services\\Models\\Person\.$#'
+			identifier: class.notFound
+			count: 2
+			path: app/CoreFacturalo/Services/Dni/Reniec.php
+
+		-
+			message: '#^Call to method get\(\) on an unknown class App\\Core\\Services\\Helpers\\Http\\ClientInterface\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/CoreFacturalo/Services/Dni/Reniec.php
+
+		-
+			message: '#^Call to method getLetter\(\) on an unknown class App\\Core\\Services\\Helpers\\CaptchaCodes\.$#'
+			identifier: class.notFound
+			count: 4
+			path: app/CoreFacturalo/Services/Dni/Reniec.php
+
+		-
+			message: '#^Call to method post\(\) on an unknown class App\\Core\\Services\\Helpers\\Http\\ClientInterface\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/CoreFacturalo/Services/Dni/Reniec.php
+
+		-
+			message: '#^Instantiated class App\\Core\\Services\\Helpers\\CaptchaCodes not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/CoreFacturalo/Services/Dni/Reniec.php
+
+		-
+			message: '#^Instantiated class App\\Core\\Services\\Helpers\\Http\\ContextClient not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/CoreFacturalo/Services/Dni/Reniec.php
+
+		-
+			message: '#^Instantiated class App\\Core\\Services\\Models\\Person not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/CoreFacturalo/Services/Dni/Reniec.php
+
+		-
+			message: '#^Method App\\CoreFacturalo\\Services\\Dni\\Reniec\:\:get\(\) has invalid return type App\\Core\\Services\\Models\\Person\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/CoreFacturalo/Services/Dni/Reniec.php
+
+		-
+			message: '#^Parameter \$person of method App\\CoreFacturalo\\Services\\Dni\\Reniec\:\:setCodVerifica\(\) has invalid type App\\Core\\Services\\Models\\Person\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/CoreFacturalo/Services/Dni/Reniec.php
+
+		-
+			message: '#^Property App\\CoreFacturalo\\Services\\Dni\\Reniec\:\:\$client \(App\\Core\\Services\\Helpers\\Http\\ClientInterface\) does not accept App\\Core\\Services\\Helpers\\Http\\ContextClient\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/CoreFacturalo/Services/Dni/Reniec.php
+
+		-
+			message: '#^Property App\\CoreFacturalo\\Services\\Dni\\Reniec\:\:\$client has unknown class App\\Core\\Services\\Helpers\\Http\\ClientInterface as its type\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/CoreFacturalo/Services/Dni/Reniec.php
+
+		-
+			message: '#^Property App\\CoreFacturalo\\Services\\Dni\\Reniec\:\:\$codes has unknown class App\\Core\\Services\\Helpers\\CaptchaCodes as its type\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/CoreFacturalo/Services/Dni/Reniec.php
+
+		-
+			message: '#^Call to method annotate\(\) on an unknown class GoogleCloudVision\\GoogleCloudVision\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/CoreFacturalo/Services/Extras/ValidateCpe.php
+
+		-
+			message: '#^Call to method find\(\) on an unknown class DiDom\\Document\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/CoreFacturalo/Services/Extras/ValidateCpe.php
+
+		-
+			message: '#^Call to method setFeature\(\) on an unknown class GoogleCloudVision\\Request\\AnnotateImageRequest\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/CoreFacturalo/Services/Extras/ValidateCpe.php
+
+		-
+			message: '#^Call to method setImage\(\) on an unknown class GoogleCloudVision\\Request\\AnnotateImageRequest\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/CoreFacturalo/Services/Extras/ValidateCpe.php
+
+		-
+			message: '#^Call to static method first\(\) on an unknown class App\\Models\\Tenant\\Company\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/CoreFacturalo/Services/Extras/ValidateCpe.php
+
+		-
+			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
+			identifier: larastan.noEnvCallsOutsideOfConfig
+			count: 1
+			path: app/CoreFacturalo/Services/Extras/ValidateCpe.php
+
+		-
+			message: '#^Instantiated class DiDom\\Document not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/CoreFacturalo/Services/Extras/ValidateCpe.php
+
+		-
+			message: '#^Instantiated class GoogleCloudVision\\GoogleCloudVision not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/CoreFacturalo/Services/Extras/ValidateCpe.php
+
+		-
+			message: '#^Instantiated class GoogleCloudVision\\Request\\AnnotateImageRequest not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/CoreFacturalo/Services/Extras/ValidateCpe.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$item \\DOMNode\)\: Unexpected token "\$item", expected type at offset 9 on line 1$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: app/CoreFacturalo/Services/Helpers/HtmlParser.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$item2 \\DOMNode\)\: Unexpected token "\$item2", expected type at offset 9 on line 1$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: app/CoreFacturalo/Services/Helpers/HtmlParser.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$opt \\DOMNode\)\: Unexpected token "\$opt", expected type at offset 9 on line 1$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: app/CoreFacturalo/Services/Helpers/HtmlParser.php
+
+		-
+			message: '#^Access to an undefined property App\\CoreFacturalo\\Services\\Ruc\\ExchangeRate\:\:\$curDate\.$#'
+			identifier: property.notFound
+			count: 8
+			path: app/CoreFacturalo/Services/Ruc/ExchangeRate.php
+
+		-
+			message: '#^Access to property \$month on an unknown class App\\CoreFacturalo\\Services\\Ruc\\date\.$#'
+			identifier: class.notFound
+			count: 2
+			path: app/CoreFacturalo/Services/Ruc/ExchangeRate.php
+
+		-
+			message: '#^Call to method filter\(\) on an unknown class App\\CoreFacturalo\\Services\\Ruc\\Crawler\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/CoreFacturalo/Services/Ruc/ExchangeRate.php
+
+		-
+			message: '#^Call to method request\(\) on an unknown class App\\CoreFacturalo\\Services\\Ruc\\Client\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/CoreFacturalo/Services/Ruc/ExchangeRate.php
+
+		-
+			message: '#^Call to method submit\(\) on an unknown class App\\CoreFacturalo\\Services\\Ruc\\Client\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/CoreFacturalo/Services/Ruc/ExchangeRate.php
+
+		-
+			message: '#^Call to method toDateString\(\) on an unknown class App\\CoreFacturalo\\Services\\Ruc\\date\.$#'
+			identifier: class.notFound
+			count: 5
+			path: app/CoreFacturalo/Services/Ruc/ExchangeRate.php
+
+		-
+			message: '#^Call to static method create\(\) on an unknown class App\\CoreFacturalo\\Services\\Ruc\\CarbonPeriod\.$#'
+			identifier: class.notFound
+			count: 2
+			path: app/CoreFacturalo/Services/Ruc/ExchangeRate.php
+
+		-
+			message: '#^Call to static method parse\(\) on an unknown class App\\CoreFacturalo\\Services\\Ruc\\Carbon\.$#'
+			identifier: class.notFound
+			count: 5
+			path: app/CoreFacturalo/Services/Ruc/ExchangeRate.php
+
+		-
+			message: '#^Instantiated class App\\CoreFacturalo\\Services\\Ruc\\Client not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/CoreFacturalo/Services/Ruc/ExchangeRate.php
+
+		-
+			message: '#^Method App\\CoreFacturalo\\Services\\Ruc\\ExchangeRate\:\:getError\(\) should return string but returns App\\CoreFacturalo\\Services\\Ruc\\Crawler\.$#'
+			identifier: return.type
+			count: 1
+			path: app/CoreFacturalo/Services/Ruc/ExchangeRate.php
+
+		-
+			message: '#^Property App\\CoreFacturalo\\Services\\Ruc\\ExchangeRate\:\:\$client has unknown class App\\CoreFacturalo\\Services\\Ruc\\Client as its type\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/CoreFacturalo/Services/Ruc/ExchangeRate.php
+
+		-
+			message: '#^Property App\\CoreFacturalo\\Services\\Ruc\\ExchangeRate\:\:\$crawler has unknown class App\\CoreFacturalo\\Services\\Ruc\\Crawler as its type\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/CoreFacturalo/Services/Ruc/ExchangeRate.php
+
+		-
+			message: '#^Property App\\CoreFacturalo\\Services\\Ruc\\ExchangeRate\:\:\$error \(App\\CoreFacturalo\\Services\\Ruc\\Crawler\) does not accept string\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/CoreFacturalo/Services/Ruc/ExchangeRate.php
+
+		-
+			message: '#^Property App\\CoreFacturalo\\Services\\Ruc\\ExchangeRate\:\:\$error has unknown class App\\CoreFacturalo\\Services\\Ruc\\Crawler as its type\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/CoreFacturalo/Services/Ruc/ExchangeRate.php
+
+		-
+			message: '#^Property App\\CoreFacturalo\\Services\\Ruc\\ExchangeRate\:\:\$lastDate \(App\\CoreFacturalo\\Services\\Ruc\\date\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/CoreFacturalo/Services/Ruc/ExchangeRate.php
+
+		-
+			message: '#^Property App\\CoreFacturalo\\Services\\Ruc\\ExchangeRate\:\:\$lastDate has unknown class App\\CoreFacturalo\\Services\\Ruc\\date as its type\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/CoreFacturalo/Services/Ruc/ExchangeRate.php
+
+		-
+			message: '#^Access to an undefined property App\\CoreFacturalo\\Services\\Models\\Company\:\:\$condicion\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/CoreFacturalo/Services/Ruc/Sunat.php
+
+		-
+			message: '#^Access to an undefined property App\\CoreFacturalo\\Services\\Models\\Company\:\:\$departamento\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/CoreFacturalo/Services/Ruc/Sunat.php
+
+		-
+			message: '#^Access to an undefined property App\\CoreFacturalo\\Services\\Models\\Company\:\:\$direccion\.$#'
+			identifier: property.notFound
+			count: 5
+			path: app/CoreFacturalo/Services/Ruc/Sunat.php
+
+		-
+			message: '#^Access to an undefined property App\\CoreFacturalo\\Services\\Models\\Company\:\:\$distrito\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/CoreFacturalo/Services/Ruc/Sunat.php
+
+		-
+			message: '#^Access to an undefined property App\\CoreFacturalo\\Services\\Models\\Company\:\:\$estado\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/CoreFacturalo/Services/Ruc/Sunat.php
+
+		-
+			message: '#^Access to an undefined property App\\CoreFacturalo\\Services\\Models\\Company\:\:\$fechaInscripcion\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/CoreFacturalo/Services/Ruc/Sunat.php
+
+		-
+			message: '#^Access to an undefined property App\\CoreFacturalo\\Services\\Models\\Company\:\:\$nombreComercial\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/CoreFacturalo/Services/Ruc/Sunat.php
+
+		-
+			message: '#^Access to an undefined property App\\CoreFacturalo\\Services\\Models\\Company\:\:\$provincia\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/CoreFacturalo/Services/Ruc/Sunat.php
+
+		-
+			message: '#^Access to an undefined property App\\CoreFacturalo\\Services\\Models\\Company\:\:\$razonSocial\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/CoreFacturalo/Services/Ruc/Sunat.php
+
+		-
+			message: '#^Access to an undefined property App\\CoreFacturalo\\Services\\Models\\Company\:\:\$ruc\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/CoreFacturalo/Services/Ruc/Sunat.php
+
+		-
+			message: '#^Access to an undefined property App\\CoreFacturalo\\Services\\Models\\Company\:\:\$telefonos\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/CoreFacturalo/Services/Ruc/Sunat.php
+
+		-
+			message: '#^Access to an undefined property App\\CoreFacturalo\\Services\\Models\\Company\:\:\$tipo\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/CoreFacturalo/Services/Ruc/Sunat.php
+
+		-
+			message: '#^Call to static method getXpathFromHtml\(\) on an unknown class App\\CoreFacturalo\\Services\\Ruc\\HtmlParser\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/CoreFacturalo/Services/Ruc/UserValidator.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Company\:\:active\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 2
+			path: app/CoreFacturalo/Transforms/Inputs/DocumentInput.php
+
+		-
+			message: '#^Call to static method select\(\) on an unknown class App\\Models\\Document\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/CoreFacturalo/Transforms/Inputs/DocumentInput.php
+
+		-
+			message: '#^Call to static method where\(\) on an unknown class App\\Models\\Document\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/CoreFacturalo/Transforms/Inputs/DocumentInput.php
+
+		-
+			message: '#^Call to static method where\(\) on an unknown class App\\Models\\Document\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/CoreFacturalo/Transforms/Inputs/NoteInput.php
+
+		-
+			message: '#^Call to static method find\(\) on an unknown class App\\Models\\Catalogs\\Country\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/CoreFacturalo/Transforms/Inputs/Partials/CustomerInput.php
+
+		-
+			message: '#^Call to static method find\(\) on an unknown class App\\Models\\Catalogs\\Department\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/CoreFacturalo/Transforms/Inputs/Partials/CustomerInput.php
+
+		-
+			message: '#^Call to static method find\(\) on an unknown class App\\Models\\Catalogs\\District\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/CoreFacturalo/Transforms/Inputs/Partials/CustomerInput.php
+
+		-
+			message: '#^Call to static method find\(\) on an unknown class App\\Models\\Catalogs\\IdentityDocumentType\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/CoreFacturalo/Transforms/Inputs/Partials/CustomerInput.php
+
+		-
+			message: '#^Call to static method find\(\) on an unknown class App\\Models\\Catalogs\\Province\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/CoreFacturalo/Transforms/Inputs/Partials/CustomerInput.php
+
+		-
+			message: '#^Call to static method find\(\) on an unknown class App\\Models\\Catalogs\\Country\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/CoreFacturalo/Transforms/Inputs/Partials/EstablishmentInput.php
+
+		-
+			message: '#^Call to static method find\(\) on an unknown class App\\Models\\Catalogs\\Department\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/CoreFacturalo/Transforms/Inputs/Partials/EstablishmentInput.php
+
+		-
+			message: '#^Call to static method find\(\) on an unknown class App\\Models\\Catalogs\\District\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/CoreFacturalo/Transforms/Inputs/Partials/EstablishmentInput.php
+
+		-
+			message: '#^Call to static method find\(\) on an unknown class App\\Models\\Catalogs\\Province\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/CoreFacturalo/Transforms/Inputs/Partials/EstablishmentInput.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Company\:\:active\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/CoreFacturalo/Transforms/Inputs/SummaryInput.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Company\:\:getSoapTypeId\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/CoreFacturalo/Transforms/Inputs/SummaryInput.php
+
+		-
+			message: '#^Call to static method where\(\) on an unknown class App\\Models\\Document\.$#'
+			identifier: class.notFound
+			count: 2
+			path: app/CoreFacturalo/Transforms/Inputs/SummaryInput.php
+
+		-
+			message: '#^Call to static method where\(\) on an unknown class App\\Models\\Summary\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/CoreFacturalo/Transforms/Inputs/SummaryInput.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Company\:\:active\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/CoreFacturalo/Transforms/Inputs/VoidedInput.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Company\:\:getSoapTypeId\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/CoreFacturalo/Transforms/Inputs/VoidedInput.php
+
+		-
+			message: '#^Call to static method where\(\) on an unknown class App\\Models\\Document\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/CoreFacturalo/Transforms/Inputs/VoidedInput.php
+
+		-
+			message: '#^Call to static method where\(\) on an unknown class App\\Models\\Voided\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/CoreFacturalo/Transforms/Inputs/VoidedInput.php
+
+		-
+			message: '#^Method App\\CoreFacturalo\\WS\\Reader\\DomCdrReader\:\:getResponseByXpath\(\) should return App\\CoreFacturalo\\WS\\Response\\CdrResponse but returns null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/CoreFacturalo/WS/Reader/DomCdrReader.php
+
+		-
+			message: '#^Property App\\CoreFacturalo\\WS\\Services\\BaseSunat\:\:\$codeProvider \(App\\CoreFacturalo\\WS\\Validator\\XmlErrorCodeProvider\) in empty\(\) is not falsy\.$#'
+			identifier: empty.property
+			count: 1
+			path: app/CoreFacturalo/WS/Services/BaseSunat.php
+
+		-
+			message: '#^Method App\\CoreFacturalo\\WS\\Signed\\Certificate\\X509Certificate\:\:getExpiration\(\) should return DateTime\|null but returns array\|float\|int\|string\|false\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/CoreFacturalo/WS/Signed/Certificate/X509Certificate.php
+
+		-
+			message: '#^Method App\\CoreFacturalo\\WS\\Signed\\Certificate\\X509Certificate\:\:getValidFrom\(\) should return DateTime\|null but returns array\|float\|int\|string\|false\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/CoreFacturalo/WS/Signed/Certificate/X509Certificate.php
+
+		-
+			message: '#^Property App\\CoreFacturalo\\WS\\Signed\\Certificate\\X509Certificate\:\:\$password is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/CoreFacturalo/WS/Signed/Certificate/X509Certificate.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$node \\DOMElement\)\: Unexpected token "\$node", expected type at offset 9 on line 1$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: app/CoreFacturalo/WS/Validator/XmlErrorCodeProvider.php
+
+		-
+			message: '#^Parameter \#1 \$view of function view expects view\-string\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Auth/ConfirmablePasswordController.php
+
+		-
+			message: '#^Parameter \#1 \$view of function view expects view\-string\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Auth/EmailVerificationPromptController.php
+
+		-
+			message: '#^Parameter \#1 \$user of class Illuminate\\Auth\\Events\\Verified constructor expects Illuminate\\Contracts\\Auth\\MustVerifyEmail, App\\Models\\User\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Auth/VerifyEmailController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$auxiliary_items\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/AutoPedidoController.php
+
+		-
+			message: '#^Access to protected property App\\Models\\RestaurantOrder\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\RestaurantOrder\>\:\:\$items\.$#'
+			identifier: property.protected
+			count: 1
+			path: app/Http/Controllers/AutoPedidoController.php
+
+		-
+			message: '#^Relation ''disposableProduct'' is not found in App\\Models\\Product model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/AutoPedidoController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 3
+			path: app/Http/Controllers/AuxiliaryItemController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CashMovement\:\:\$cashRegister\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/CashMovementController.php
+
+		-
+			message: '#^Relation ''user'' is not found in App\\Models\\CashMovement model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/CashMovementController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Invoice\:\:\$items\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/CashRegisterController.php
+
+		-
+			message: '#^Call to function compact\(\) contains possibly undefined variable \$boletas\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: app/Http/Controllers/CashRegisterController.php
+
+		-
+			message: '#^Call to function compact\(\) contains possibly undefined variable \$categoriasVentas\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: app/Http/Controllers/CashRegisterController.php
+
+		-
+			message: '#^Call to function compact\(\) contains possibly undefined variable \$facturas\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: app/Http/Controllers/CashRegisterController.php
+
+		-
+			message: '#^Call to function compact\(\) contains possibly undefined variable \$lineasEliminadas\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: app/Http/Controllers/CashRegisterController.php
+
+		-
+			message: '#^Call to function compact\(\) contains possibly undefined variable \$movimientos\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: app/Http/Controllers/CashRegisterController.php
+
+		-
+			message: '#^Call to function compact\(\) contains possibly undefined variable \$nvs\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: app/Http/Controllers/CashRegisterController.php
+
+		-
+			message: '#^Call to function compact\(\) contains possibly undefined variable \$productosVendidos\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: app/Http/Controllers/CashRegisterController.php
+
+		-
+			message: '#^Call to function compact\(\) contains possibly undefined variable \$totalEgresos\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: app/Http/Controllers/CashRegisterController.php
+
+		-
+			message: '#^Call to function compact\(\) contains possibly undefined variable \$totalIngresos\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: app/Http/Controllers/CashRegisterController.php
+
+		-
+			message: '#^Call to function compact\(\) contains possibly undefined variable \$ventas\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: app/Http/Controllers/CashRegisterController.php
+
+		-
+			message: '#^Relation ''customer'' is not found in App\\Models\\Invoice model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/CashRegisterController.php
+
+		-
+			message: '#^Relation ''items'' is not found in App\\Models\\Invoice model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/CashRegisterController.php
+
+		-
+			message: '#^Relation ''user'' is not found in App\\Models\\CashMovement model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/CashRegisterController.php
+
+		-
+			message: '#^Relation ''user'' is not found in App\\Models\\CashRegister model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/CashRegisterController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/CashRegisterController.php
+
+		-
+			message: '#^Variable \$ventas might not be defined\.$#'
+			identifier: variable.undefined
+			count: 4
+			path: app/Http/Controllers/CashRegisterController.php
+
+		-
+			message: '#^Parameter \#1 \$view of function view expects view\-string\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/CategoryController.php
+
+		-
+			message: '#^Relation ''customer'' is not found in App\\Models\\Invoice model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/DashboardController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Invoice\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Invoice\>\:\:\$customer\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/DocumentController.php
+
+		-
+			message: '#^Access to protected property Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Invoice\>\:\:\$items\.$#'
+			identifier: property.protected
+			count: 1
+			path: app/Http/Controllers/DocumentController.php
+
+		-
+			message: '#^Cannot call method map\(\) on array\<int, App\\Models\\Invoice\>\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/DocumentController.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: mixed$#'
+			identifier: match.unhandled
+			count: 3
+			path: app/Http/Controllers/DocumentController.php
+
+		-
+			message: '#^Parameter \#1 \$string of function str_pad expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/DocumentController.php
+
+		-
+			message: '#^Relation ''customer'' is not found in App\\Models\\Invoice model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/DocumentController.php
+
+		-
+			message: '#^Relation ''entity'' is not found in App\\Models\\SpecialDocument model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/DocumentController.php
+
+		-
+			message: '#^Relation ''items'' is not found in App\\Models\\Invoice model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/DocumentController.php
+
+		-
+			message: '#^Relation ''items'' is not found in App\\Models\\SpecialDocument model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/DocumentController.php
+
+		-
+			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
+			identifier: larastan.noEnvCallsOutsideOfConfig
+			count: 1
+			path: app/Http/Controllers/Internal/AuthCheckController.php
+
+		-
+			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
+			identifier: larastan.noEnvCallsOutsideOfConfig
+			count: 1
+			path: app/Http/Controllers/Internal/SunatController.php
+
+		-
+			message: '#^Parameter \#1 \$string of function str_pad expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Internal/SunatController.php
+
+		-
+			message: '#^Relation ''company'' is not found in App\\Models\\Invoice model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/Internal/SunatController.php
+
+		-
+			message: '#^Relation ''customer'' is not found in App\\Models\\Invoice model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/Internal/SunatController.php
+
+		-
+			message: '#^Relation ''items'' is not found in App\\Models\\Invoice model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/Internal/SunatController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Invoice\:\:\$company\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/InvoiceController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Invoice\:\:\$customer\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/InvoiceController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Product\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Product\>\:\:\$components\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/InvoiceController.php
+
+		-
+			message: '#^Parameter \#1 \$string of function str_pad expects string, int given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/InvoiceController.php
+
+		-
+			message: '#^Relation ''company'' is not found in App\\Models\\Invoice model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/InvoiceController.php
+
+		-
+			message: '#^Relation ''components'' is not found in App\\Models\\Product model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/InvoiceController.php
+
+		-
+			message: '#^Relation ''customer'' is not found in App\\Models\\Invoice model\.$#'
+			identifier: larastan.relationExistence
+			count: 3
+			path: app/Http/Controllers/InvoiceController.php
+
+		-
+			message: '#^Relation ''items'' is not found in App\\Models\\Invoice model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/InvoiceController.php
+
+		-
+			message: '#^Variable \$customerId in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: app/Http/Controllers/InvoiceController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Product\:\:\$components\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/PosController.php
+
+		-
+			message: '#^Parameter \#1 \$string of function str_pad expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/PosController.php
+
+		-
+			message: '#^Relation ''category'' is not found in App\\Models\\Product model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/PosController.php
+
+		-
+			message: '#^Relation ''company'' is not found in App\\Models\\Invoice model\.$#'
+			identifier: larastan.relationExistence
+			count: 3
+			path: app/Http/Controllers/PosController.php
+
+		-
+			message: '#^Relation ''components'' is not found in App\\Models\\Product model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/PosController.php
+
+		-
+			message: '#^Relation ''customer'' is not found in App\\Models\\Invoice model\.$#'
+			identifier: larastan.relationExistence
+			count: 4
+			path: app/Http/Controllers/PosController.php
+
+		-
+			message: '#^Relation ''items'' is not found in App\\Models\\Invoice model\.$#'
+			identifier: larastan.relationExistence
+			count: 4
+			path: app/Http/Controllers/PosController.php
+
+		-
+			message: '#^Relation ''products'' is not found in App\\Models\\Category model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/PosController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Preventa\:\:\$items\.$#'
+			identifier: property.notFound
+			count: 10
+			path: app/Http/Controllers/PreventaController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Product\:\:\$components\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/PreventaController.php
+
+		-
+			message: '#^Relation ''children'' is not found in App\\Models\\Preventa model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/PreventaController.php
+
+		-
+			message: '#^Relation ''components'' is not found in App\\Models\\Product model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/PreventaController.php
+
+		-
+			message: '#^Relation ''items'' is not found in App\\Models\\Preventa model\.$#'
+			identifier: larastan.relationExistence
+			count: 3
+			path: app/Http/Controllers/PreventaController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>codigo" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/PreventaController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>tipo_afectacion" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/PreventaController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>umedida_codigo" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/PreventaController.php
+
+		-
+			message: '#^Parameter \#1 \$string of function str_pad expects string, int given\.$#'
+			identifier: argument.type
+			count: 3
+			path: app/Http/Controllers/ProductController.php
+
+		-
+			message: '#^Parameter \#1 \$string of function str_pad expects string, int\<0, max\> given\.$#'
+			identifier: argument.type
+			count: 3
+			path: app/Http/Controllers/ProductController.php
+
+		-
+			message: '#^Relation ''category'' is not found in App\\Models\\Product model\.$#'
+			identifier: larastan.relationExistence
+			count: 5
+			path: app/Http/Controllers/ProductController.php
+
+		-
+			message: '#^Relation ''components'' is not found in App\\Models\\Product model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/ProductController.php
+
+		-
+			message: '#^Relation ''category'' is not found in App\\Models\\Product model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/ProductLabelController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>precio" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/ProductLabelController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Purchase\:\:\$items\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/PurchaseController.php
+
+		-
+			message: '#^Relation ''items'' is not found in App\\Models\\Purchase model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/PurchaseController.php
+
+		-
+			message: '#^Relation ''supplier'' is not found in App\\Models\\Purchase model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/PurchaseController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\HasMany\:\:excludeKiosko\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Http/Controllers/Restaurant/FloorController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Product\:\:\$components\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Restaurant/RestaurantController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$auxiliary_items\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Restaurant/RestaurantController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$batch_number\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Restaurant/RestaurantController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$cancelled_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Restaurant/RestaurantController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$cancelled_by\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Restaurant/RestaurantController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$cancelled_from\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Restaurant/RestaurantController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$finished_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Restaurant/RestaurantController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$floor\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Restaurant/RestaurantController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 7
+			path: app/Http/Controllers/Restaurant/RestaurantController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$items\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Restaurant/RestaurantController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$kds_destination\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Controllers/Restaurant/RestaurantController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$kitchen_status\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Restaurant/RestaurantController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$locked_by\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Restaurant/RestaurantController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Http/Controllers/Restaurant/RestaurantController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$order_number\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Restaurant/RestaurantController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$preparing_started_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Restaurant/RestaurantController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$product_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Restaurant/RestaurantController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$quantity\.$#'
+			identifier: property.notFound
+			count: 6
+			path: app/Http/Controllers/Restaurant/RestaurantController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$sent_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Restaurant/RestaurantController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Restaurant/RestaurantController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$total\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Restaurant/RestaurantController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$unit_price\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Controllers/Restaurant/RestaurantController.php
+
+		-
+			message: '#^Access to protected property App\\Models\\RestaurantKitchenBatch\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\RestaurantKitchenBatch\>\:\:\$items\.$#'
+			identifier: property.protected
+			count: 1
+			path: app/Http/Controllers/Restaurant/RestaurantController.php
+
+		-
+			message: '#^Access to protected property App\\Models\\RestaurantOrder\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\RestaurantOrder\>\:\:\$items\.$#'
+			identifier: property.protected
+			count: 12
+			path: app/Http/Controllers/Restaurant/RestaurantController.php
+
+		-
+			message: '#^Anonymous function has an unused use \$companyId\.$#'
+			identifier: closure.unusedUse
+			count: 1
+			path: app/Http/Controllers/Restaurant/RestaurantController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:isLockExpired\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Restaurant/RestaurantController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:isLockedBy\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Restaurant/RestaurantController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\HasMany\:\:excludeKiosko\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Restaurant/RestaurantController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\RestaurantOrder\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Restaurant/RestaurantController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\RestaurantTable\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Restaurant/RestaurantController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Restaurant/RestaurantController.php
+
+		-
+			message: '#^Parameter \#1 \$string of function str_pad expects string, int given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/Restaurant/RestaurantController.php
+
+		-
+			message: '#^Relation ''components'' is not found in App\\Models\\Product model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Restaurant/RestaurantController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\StockOutput\:\:\$items\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/StockOutputController.php
+
+		-
+			message: '#^Relation ''company'' is not found in App\\Models\\StockOutput model\.$#'
+			identifier: larastan.relationExistence
+			count: 3
+			path: app/Http/Controllers/StockOutputController.php
+
+		-
+			message: '#^Relation ''items'' is not found in App\\Models\\StockOutput model\.$#'
+			identifier: larastan.relationExistence
+			count: 6
+			path: app/Http/Controllers/StockOutputController.php
+
+		-
+			message: '#^Relation ''user'' is not found in App\\Models\\StockOutput model\.$#'
+			identifier: larastan.relationExistence
+			count: 4
+			path: app/Http/Controllers/StockOutputController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Http/Controllers/StockOutputController.php
+
+		-
+			message: '#^Parameter \#1 \$view of function view expects view\-string\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/SupplierController.php
+
+		-
+			message: '#^Method App\\Http\\Middleware\\Authenticate\:\:redirectTo\(\) should return string\|null but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: app/Http/Middleware/Authenticate.php
+
+		-
+			message: '#^Call to function str_starts_with\(\) with non\-falsy\-string and ''restaurant\.floors'' will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: app/Http/Middleware/RestaurantAccess.php
+
+		-
+			message: '#^Parameter \#1 \$string of function str_pad expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/Invoice.php
+
+		-
+			message: '#^Unsafe call to private method App\\Models\\Product\:\:recordStockAdjustment\(\) through static\:\:\.$#'
+			identifier: staticClassAccess.privateMethod
+			count: 2
+			path: app/Models/Product.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$auxiliary_items\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/RestaurantOrder.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$cancelled_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/RestaurantOrder.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/RestaurantOrder.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$kitchen_status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/RestaurantOrder.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$notes\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/RestaurantOrder.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$paid_invoice_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/RestaurantOrder.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$quantity\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/RestaurantOrder.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$sent_to_kitchen_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/RestaurantOrder.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$total\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/RestaurantOrder.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$unit_price\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/RestaurantOrder.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Models/RestaurantOrder.php
+
+		-
+			message: '#^Match arm comparison between \*NEVER\* and ''CANCELLED'' is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Models/RestaurantOrderItem.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$company\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^PHPDoc tag @var above a method has no effect\.$#'
+			identifier: varTag.misplaced
+			count: 1
+			path: app/Providers/RouteServiceProvider.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$tipo\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/AttendanceService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$tolerancia_1\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/AttendanceService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$tolerancia_2\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/AttendanceService.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:eventSequence\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/AttendanceService.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:isWorkingDay\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: app/Services/AttendanceService.php
+
+		-
+			message: '#^Parameter \#1 \$schedule of method App\\Services\\AttendanceService\:\:endOfShift\(\) expects App\\Models\\Schedule, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/AttendanceService.php
+
+		-
+			message: '#^Parameter \#3 \$sueldo of method App\\Services\\AttendanceService\:\:applyDiscount\(\) expects float, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Services/AttendanceService.php
+
+		-
+			message: '#^Property App\\Models\\Attendance\:\:\$entrada_1 \(Carbon\\Carbon\|null\) does not accept string\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Services/AttendanceService.php
+
+		-
+			message: '#^Property App\\Models\\Attendance\:\:\$entrada_2 \(Carbon\\Carbon\|null\) does not accept string\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Services/AttendanceService.php
+
+		-
+			message: '#^Property App\\Models\\Attendance\:\:\$estado \(''DESCANSO''\|''FALTA''\|''PUNTUAL''\|''TARDANZA''\) does not accept ''FALTA_GRAVE''\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Services/AttendanceService.php
+
+		-
+			message: '#^Property App\\Models\\Attendance\:\:\$salida_1 \(Carbon\\Carbon\|null\) does not accept string\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Services/AttendanceService.php
+
+		-
+			message: '#^Property App\\Models\\Attendance\:\:\$salida_2 \(Carbon\\Carbon\|null\) does not accept string\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Services/AttendanceService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>company_id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/AttendanceService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Invoice\:\:\$company\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/CostaRicaInvoiceService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Invoice\:\:\$customer\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/CostaRicaInvoiceService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Invoice\:\:\$items\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/CostaRicaInvoiceService.php
+
+		-
+			message: '#^Relation ''company'' is not found in App\\Models\\Invoice model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Services/CostaRicaInvoiceService.php
+
+		-
+			message: '#^Relation ''customer'' is not found in App\\Models\\Invoice model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Services/CostaRicaInvoiceService.php
+
+		-
+			message: '#^Relation ''items'' is not found in App\\Models\\Invoice model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Services/CostaRicaInvoiceService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Invoice\:\:\$items\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Services/GreenterService.php
+
+		-
+			message: '#^Call to an undefined method Greenter\\Model\\Response\\BaseResult\:\:getCdrResponse\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/GreenterService.php
+
+		-
+			message: '#^Call to an undefined method Greenter\\Model\\Response\\BaseResult\:\:getCdrZip\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/GreenterService.php
+
+		-
+			message: '#^Parameter \#1 \$correlativo of method Greenter\\Model\\Sale\\BaseSale\:\:setCorrelativo\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/GreenterService.php
+
+		-
+			message: '#^Parameter \#1 \$correlativo of method Greenter\\Model\\Voided\\VoidedDetail\:\:setCorrelativo\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/GreenterService.php
+
+		-
+			message: '#^Parameter \#1 \$string of function str_pad expects string, int given\.$#'
+			identifier: argument.type
+			count: 5
+			path: app/Services/GreenterService.php
+
+		-
+			message: '#^Parameter \#1 \$string of function str_pad expects string, int\<1, 999\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/GreenterService.php
+
+		-
+			message: '#^Property App\\Services\\GreenterService\:\:\$company is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Services/GreenterService.php
+
+		-
+			message: '#^Relation ''company'' is not found in App\\Models\\Invoice model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Services/GreenterService.php
+
+		-
+			message: '#^Relation ''customer'' is not found in App\\Models\\Invoice model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Services/GreenterService.php
+
+		-
+			message: '#^Relation ''items'' is not found in App\\Models\\Invoice model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Services/GreenterService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$kds_destination\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/KitchenBatchService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/KitchenBatchService.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:isActive\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/KitchenBatchService.php
+
+		-
+			message: '#^Parameter \#1 \$order of method App\\Services\\KitchenBatchService\:\:syncOrderStatus\(\) expects App\\Models\\RestaurantOrder, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Services/KitchenBatchService.php
+
+		-
+			message: '#^Property App\\Models\\RestaurantOrder\:\:\$status \(''CANCELLED''\|''COMPLETED''\|''DELIVERED''\|''OPEN''\|''READY''\|''SENT_TO_KITCHEN''\) does not accept ''PREPARING''\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Services/KitchenBatchService.php
+
+		-
+			message: '#^Property App\\Services\\PlainTextTicket\:\:\$format is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Services/PlainTextTicket.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$cancelled_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/RestaurantOrderHealthService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$cancelled_by\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/RestaurantOrderHealthService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$cancelled_from\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/RestaurantOrderHealthService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$kitchen_batch_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/RestaurantOrderHealthService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$kitchen_status\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/RestaurantOrderHealthService.php
+
+		-
+			message: '#^Called ''count'' on Laravel collection, but could have been retrieved as a query\.$#'
+			identifier: larastan.noUnnecessaryCollectionCall
+			count: 1
+			path: app/Services/RestaurantOrderHealthService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SpecialDocument\:\:\$chofer_apellidos\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/SpecialDocumentService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SpecialDocument\:\:\$chofer_licencia\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/SpecialDocumentService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SpecialDocument\:\:\$chofer_nombres\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/SpecialDocumentService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SpecialDocument\:\:\$chofer_num_doc\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/SpecialDocumentService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SpecialDocument\:\:\$chofer_tipo_doc\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/SpecialDocumentService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SpecialDocument\:\:\$cod_traslado\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/SpecialDocumentService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SpecialDocument\:\:\$des_traslado\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/SpecialDocumentService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SpecialDocument\:\:\$entity\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Services/SpecialDocumentService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SpecialDocument\:\:\$fecha_traslado\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/SpecialDocumentService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SpecialDocument\:\:\$items\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/SpecialDocumentService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SpecialDocument\:\:\$mod_traslado\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/SpecialDocumentService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SpecialDocument\:\:\$num_bultos\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/SpecialDocumentService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SpecialDocument\:\:\$peso_total\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/SpecialDocumentService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SpecialDocument\:\:\$transportista_nro_mtc\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/SpecialDocumentService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SpecialDocument\:\:\$transportista_num_doc\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/SpecialDocumentService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SpecialDocument\:\:\$transportista_razon_social\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/SpecialDocumentService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SpecialDocument\:\:\$transportista_tipo_doc\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/SpecialDocumentService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SpecialDocument\:\:\$ubigeo_llegada\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/SpecialDocumentService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SpecialDocument\:\:\$ubigeo_partida\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/SpecialDocumentService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SpecialDocument\:\:\$und_peso_total\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/SpecialDocumentService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SpecialDocument\:\:\$vehiculo_cod_emisor\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/SpecialDocumentService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SpecialDocument\:\:\$vehiculo_nro_autorizacion\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/SpecialDocumentService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SpecialDocument\:\:\$vehiculo_nro_circulacion\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/SpecialDocumentService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SpecialDocument\:\:\$vehiculo_placa\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/SpecialDocumentService.php
+
+		-
+			message: '#^Call to an undefined method Greenter\\Model\\Perception\\Perception\:\:setImpPercepcion\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/SpecialDocumentService.php
+
+		-
+			message: '#^Call to an undefined method Greenter\\Model\\Perception\\Perception\:\:setImpTotalPagar\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/SpecialDocumentService.php
+
+		-
+			message: '#^Parameter \#1 \$string of function str_pad expects string, int given\.$#'
+			identifier: argument.type
+			count: 5
+			path: app/Services/SpecialDocumentService.php
+
+		-
+			message: '#^Call to an undefined method Greenter\\Model\\Response\\BaseResult\:\:getTicket\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: app/Services/SummaryService.php
+
+		-
+			message: '#^Call to an undefined method Greenter\\Model\\Sale\\Document\:\:setSerieNro\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/SummaryService.php
+
+		-
+			message: '#^Parameter \#1 \$string of function str_pad expects string, int given\.$#'
+			identifier: argument.type
+			count: 6
+			path: app/Services/SummaryService.php
+
+		-
+			message: '#^Instanceof between PDO and PDO will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: app/Services/SunatPadronImporter.php
+
+		-
+			message: '#^Offset 0 on non\-empty\-list\<string\> on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/SunatPadronImporter.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Invoice\:\:\$customer\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/SunatQrService.php
+
+		-
+			message: '#^Call to function method_exists\(\) with ''Endroid\\\\QrCode\\\\QrCode'' and ''create'' will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: app/Services/SunatQrService.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: app/Services/SunatQrService.php
+
+		-
+			message: '#^Argument of an invalid type Illuminate\\Routing\\RouteCollectionInterface supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 1
+			path: app/Services/SystemMapService.php
+
+		-
+			message: '#^Call to function method_exists\(\) with ''Endroid\\\\QrCode\\\\QrCode'' and ''create'' will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: app/Services/VirtualPrebillQrService.php

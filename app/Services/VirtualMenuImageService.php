@@ -11,12 +11,14 @@ class VirtualMenuImageService
     public const STYLES = ['moderno', 'clasico', 'trama', 'formas', 'oscuro'];
 
     private const WIDTH = 1200;
+
     private const HEIGHT = 1700;
 
     private string $serifBold;
+
     private string $serif;
+
     private string $sansBold;
-    private string $sans;
 
     public function __construct()
     {
@@ -44,7 +46,6 @@ class VirtualMenuImageService
         $this->serifBold = $bold ?? $regular;
         $this->serif = $regular;
         $this->sansBold = $sansBold ?? $sans;
-        $this->sans = $sans;
     }
 
     /**
@@ -70,7 +71,7 @@ class VirtualMenuImageService
 
         $backgroundPath = Setting::virtualMenuGeneratedBackground();
         $backgroundFile = ($backgroundPath !== '' && Storage::disk('public')->exists($backgroundPath))
-            ? storage_path('app/public/' . $backgroundPath)
+            ? storage_path('app/public/'.$backgroundPath)
             : null;
 
         $im = imagecreatetruecolor(self::WIDTH, self::HEIGHT);
@@ -292,11 +293,6 @@ class VirtualMenuImageService
 
         $srcW = imagesx($src);
         $srcH = imagesy($src);
-        if ($srcW <= 0 || $srcH <= 0) {
-            imagedestroy($src);
-
-            return false;
-        }
 
         $scale = max(self::WIDTH / $srcW, self::HEIGHT / $srcH);
         $cropW = (int) round(self::WIDTH / $scale);
@@ -537,7 +533,7 @@ class VirtualMenuImageService
 
             $ops[] = [
                 'type' => 'text',
-                'text' => $section['title'] . ':',
+                'text' => $section['title'].':',
                 'size' => $sectionSize,
                 'y' => $y + $sectionSize,
                 'font' => $this->serifBold,
@@ -547,7 +543,7 @@ class VirtualMenuImageService
             $y += (int) round($sectionSize * 1.35) + 6;
 
             foreach ($section['items'] as $item) {
-                $priceStr = $item['price'] !== null ? 'S/ ' . number_format((float) $item['price'], 2) : '';
+                $priceStr = $item['price'] !== null ? 'S/ '.number_format((float) $item['price'], 2) : '';
                 $priceWidth = $priceStr !== ''
                     ? $this->textWidth($itemSize, $this->serifBold, $priceStr) + 22
                     : 0;
@@ -619,7 +615,7 @@ class VirtualMenuImageService
             if ($phone !== '') {
                 $ops[] = [
                     'type' => 'text',
-                    'text' => 'DELIVERY: ' . $phone,
+                    'text' => 'DELIVERY: '.$phone,
                     'size' => 34,
                     'y' => $y + 34,
                     'font' => $this->sansBold,
@@ -737,7 +733,7 @@ class VirtualMenuImageService
         $current = '';
 
         foreach ($words as $word) {
-            $test = $current === '' ? $word : $current . ' ' . $word;
+            $test = $current === '' ? $word : $current.' '.$word;
             if ($this->textWidth($size, $font, $test) > $maxWidth && $current !== '') {
                 $lines[] = $current;
                 $current = $word;
@@ -808,8 +804,8 @@ class VirtualMenuImageService
             }
 
             $locations = [
-                storage_path('app/public/' . $path),
-                public_path('storage/' . $path),
+                storage_path('app/public/'.$path),
+                public_path('storage/'.$path),
                 public_path($path),
             ];
 
@@ -850,7 +846,7 @@ class VirtualMenuImageService
     private function findFont(array $names): ?string
     {
         $dirs = [
-            rtrim((string) (getenv('WINDIR') ?: 'C:\\Windows'), '\\') . '\\Fonts\\',
+            rtrim((string) (getenv('WINDIR') ?: 'C:\\Windows'), '\\').'\\Fonts\\',
             '/usr/share/fonts/truetype/dejavu/',
             '/usr/share/fonts/truetype/liberation/',
             '/usr/share/fonts/truetype/msttcorefonts/',
@@ -860,8 +856,8 @@ class VirtualMenuImageService
 
         foreach ($names as $name) {
             foreach ($dirs as $dir) {
-                if (is_file($dir . $name)) {
-                    return $dir . $name;
+                if (is_file($dir.$name)) {
+                    return $dir.$name;
                 }
             }
         }

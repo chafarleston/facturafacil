@@ -1,0 +1,14 @@
+{
+    "path": ["app"],
+    "format": ["php"],
+    "minTokens": 70,
+    "threshold": 10,
+    "reporters": ["console"],
+    "ignore": [
+        "**/vendor/**",
+        "**/node_modules/**",
+        "**/storage/**",
+        "**/public/**",
+        "**/CoreFacturalo/Templates/**"
+    ]
+}

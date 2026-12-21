@@ -34,9 +34,12 @@
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
+        "infection/infection": "^0.35.16",
+        "larastan/larastan": "^3.16",
         "laravel/pint": "^1.27",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.6",
+        "phpmd/phpmd": "^3.0",
         "phpunit/phpunit": "^12.5"
     },
     "autoload": {
@@ -64,7 +67,18 @@
         ],
         "post-create-project-cmd": [
             "@php artisan key:generate --ansi"
-        ]
+        ],
+        "quality": [
+            "@quality:stan",
+            "@quality:complexity",
+            "@quality:duplicates"
+        ],
+        "quality:stan": "phpstan analyse --configuration=phpstan.neon --memory-limit=1G --no-progress",
+        "quality:complexity": "phpmd analyze app --format=text --ruleset=phpmd.xml --no-progress",
+        "quality:duplicates": "npx jscpd --config .jscpd.json --baseline .jscpd-baseline.json --fail-on-new-clones --new-only",
+        "quality:style": "pint --dirty",
+        "quality:mutation": "infection --configuration=infection.json5 --no-progress",
+        "quality:coverage": "phpunit --coverage-text"
     },
     "extra": {
         "laravel": {
@@ -77,7 +91,8 @@
         "sort-packages": true,
         "allow-plugins": {
             "pestphp/pest-plugin": true,
-            "php-http/discovery": true
+            "php-http/discovery": true,
+            "infection/extension-installer": false
         }
     },
     "minimum-stability": "stable",

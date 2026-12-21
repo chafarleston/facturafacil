@@ -38,6 +38,8 @@ test_pdf.php
 CLAUDE.md
 /.VSCodeCounter
 /test-results/
+/storage/logs/quality/
+/storage/framework/testing/infection/
 /playwright-report/
 /blob-report/
 /playwright/.cache/

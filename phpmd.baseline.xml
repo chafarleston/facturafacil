@@ -1,0 +1,225 @@
+<?xml version="1.0"?>
+<phpmd-baseline>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Console/Commands/DownloadSunatPadron.php" method="handle"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Console/Commands/DownloadSunatPadron.php" method="handle"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveMethodLength" file="app/Console/Commands/DownloadSunatPadron.php" method="handle"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Console/Commands/FetchCategoryImages.php" method="handle"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Console/Commands/FetchCategoryImages.php" method="handle"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Console/Commands/FetchCategoryImages.php" method="buildQueries"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Console/Commands/FetchProductImages.php" method="handle"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Console/Commands/FetchProductImages.php" method="handle"/>
+  <violation rule="PHPMD\Rule\UnusedLocalVariable" file="app/Console/Commands/FetchProductImages.php"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Console/Commands/FetchProductImages.php" method="buildQueries"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Console/Commands/FetchProductImages.php" method="buildQueries"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Console/Commands/RenumberDuplicateOrderNumbers.php" method="handle"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Console/Commands/RenumberDuplicateOrderNumbers.php" method="handle"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveMethodLength" file="app/Console/Commands/RenumberDuplicateOrderNumbers.php" method="handle"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Console/Commands/RetryPendingInvoices.php" method="handle"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Console/Commands/RetryPendingInvoices.php" method="handle"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/CoreFacturalo/Helpers/Number/NumberLetter.php" method="convertToLetter"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/CoreFacturalo/Helpers/Number/NumberLetter.php" method="convertToLetter"/>
+  <violation rule="PHPMD\Rule\UnusedFormalParameter" file="app/CoreFacturalo/Helpers/Number/NumberLetter.php"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/CoreFacturalo/Transforms/Inputs/DocumentInput.php" method="transform"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/CoreFacturalo/Transforms/Inputs/DocumentInput.php" method="transform"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/CoreFacturalo/Transforms/Inputs/Partials/ItemInput.php" method="transform"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/CoreFacturalo/Transforms/Inputs/Partials/ItemInput.php" method="transform"/>
+  <violation rule="PHPMD\Rule\UnusedFormalParameter" file="app/Exceptions/Handler.php"/>
+  <violation rule="PHPMD\Rule\UnusedFormalParameter" file="app/Http/Controllers/AttendanceReportController.php"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Http/Controllers/AutoPedidoController.php" method="branding"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Http/Controllers/AutoPedidoController.php" method="confirmOrder"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Http/Controllers/AutoPedidoController.php" method="confirmOrder"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveMethodLength" file="app/Http/Controllers/AutoPedidoController.php" method="confirmOrder"/>
+  <violation rule="PHPMD\Rule\UnusedFormalParameter" file="app/Http/Controllers/CashMovementController.php"/>
+  <violation rule="PHPMD\Rule\Design\TooManyPublicMethods" file="app/Http/Controllers/CashRegisterController.php"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveClassComplexity" file="app/Http/Controllers/CashRegisterController.php"/>
+  <violation rule="PHPMD\Rule\UnusedFormalParameter" file="app/Http/Controllers/CashRegisterController.php"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Http/Controllers/CashRegisterController.php" method="close"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Http/Controllers/CashRegisterController.php" method="close"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveMethodLength" file="app/Http/Controllers/CashRegisterController.php" method="close"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Http/Controllers/CashRegisterController.php" method="getCashRegisterData"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Http/Controllers/CashRegisterController.php" method="getCashRegisterData"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveMethodLength" file="app/Http/Controllers/CashRegisterController.php" method="getCashRegisterData"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Http/Controllers/CashRegisterController.php" method="buildSalesReport"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Http/Controllers/CashRegisterController.php" method="buildSalesReport"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveMethodLength" file="app/Http/Controllers/CashRegisterController.php" method="buildSalesReport"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Http/Controllers/CashRegisterController.php" method="buildSalesReportSpreadsheet"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Http/Controllers/CashRegisterController.php" method="buildSalesReportSpreadsheet"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveMethodLength" file="app/Http/Controllers/CashRegisterController.php" method="buildSalesReportSpreadsheet"/>
+  <violation rule="PHPMD\Rule\UnusedLocalVariable" file="app/Http/Controllers/CashReportSettingController.php"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Http/Controllers/CompanyController.php" method="update"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Http/Controllers/CompanyController.php" method="update"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveMethodLength" file="app/Http/Controllers/CompanyController.php" method="update"/>
+  <violation rule="PHPMD\Rule\UnusedLocalVariable" file="app/Http/Controllers/CompanyController.php"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveMethodLength" file="app/Http/Controllers/DashboardController.php" method="index"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveClassComplexity" file="app/Http/Controllers/DecolectaController.php"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Http/Controllers/DecolectaController.php" method="search"/>
+  <violation rule="PHPMD\Rule\UnusedLocalVariable" file="app/Http/Controllers/DocumentController.php"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Http/Controllers/DocumentController.php" method="store"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Http/Controllers/DocumentController.php" method="store"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveMethodLength" file="app/Http/Controllers/DocumentController.php" method="store"/>
+  <violation rule="PHPMD\Rule\UnusedFormalParameter" file="app/Http/Controllers/DocumentController.php"/>
+  <violation rule="PHPMD\Rule\UnusedFormalParameter" file="app/Http/Controllers/EmployeeController.php"/>
+  <violation rule="PHPMD\Rule\Design\TooManyPublicMethods" file="app/Http/Controllers/InvoiceController.php"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveClassComplexity" file="app/Http/Controllers/InvoiceController.php"/>
+  <violation rule="PHPMD\Rule\UnusedFormalParameter" file="app/Http/Controllers/InvoiceController.php"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Http/Controllers/InvoiceController.php" method="store"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Http/Controllers/InvoiceController.php" method="store"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveMethodLength" file="app/Http/Controllers/InvoiceController.php" method="store"/>
+  <violation rule="PHPMD\Rule\UnusedLocalVariable" file="app/Http/Controllers/InvoiceController.php"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveClassComplexity" file="app/Http/Controllers/PosController.php"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Http/Controllers/PosController.php" method="store"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Http/Controllers/PosController.php" method="store"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveMethodLength" file="app/Http/Controllers/PosController.php" method="store"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Http/Controllers/PosController.php" method="preparePayments"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Http/Controllers/PosController.php" method="preparePayments"/>
+  <violation rule="PHPMD\Rule\UnusedFormalParameter" file="app/Http/Controllers/PosController.php"/>
+  <violation rule="PHPMD\Rule\UnusedFormalParameter" file="app/Http/Controllers/PrecuadreSettingController.php"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveClassComplexity" file="app/Http/Controllers/PreventaController.php"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Http/Controllers/PreventaController.php" method="convertToOrder"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Http/Controllers/PreventaController.php" method="convertToOrder"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveMethodLength" file="app/Http/Controllers/PreventaController.php" method="convertToOrder"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Http/Controllers/PreventaController.php" method="generateInvoice"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Http/Controllers/PreventaController.php" method="generateInvoice"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveMethodLength" file="app/Http/Controllers/PreventaController.php" method="generateInvoice"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveClassLength" file="app/Http/Controllers/ProductController.php"/>
+  <violation rule="PHPMD\Rule\Design\TooManyMethods" file="app/Http/Controllers/ProductController.php"/>
+  <violation rule="PHPMD\Rule\Design\TooManyPublicMethods" file="app/Http/Controllers/ProductController.php"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveClassComplexity" file="app/Http/Controllers/ProductController.php"/>
+  <violation rule="PHPMD\Rule\UnusedLocalVariable" file="app/Http/Controllers/ProductController.php"/>
+  <violation rule="PHPMD\Rule\UnusedFormalParameter" file="app/Http/Controllers/ProductController.php"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Http/Controllers/ProductController.php" method="importStore"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Http/Controllers/ProductController.php" method="importStore"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveMethodLength" file="app/Http/Controllers/ProductController.php" method="importStore"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Http/Controllers/ProductController.php" method="previewImport"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Http/Controllers/ProductController.php" method="previewImport"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveMethodLength" file="app/Http/Controllers/ProductController.php" method="previewImport"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Http/Controllers/ProductLabelTemplateController.php" method="saveTemplate"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveClassLength" file="app/Http/Controllers/Restaurant/RestaurantController.php"/>
+  <violation rule="PHPMD\Rule\Design\TooManyMethods" file="app/Http/Controllers/Restaurant/RestaurantController.php"/>
+  <violation rule="PHPMD\Rule\Design\TooManyPublicMethods" file="app/Http/Controllers/Restaurant/RestaurantController.php"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveClassComplexity" file="app/Http/Controllers/Restaurant/RestaurantController.php"/>
+  <violation rule="PHPMD\Rule\UnusedFormalParameter" file="app/Http/Controllers/Restaurant/RestaurantController.php"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Http/Controllers/Restaurant/RestaurantController.php" method="removeItem"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveMethodLength" file="app/Http/Controllers/Restaurant/RestaurantController.php" method="removeItem"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Http/Controllers/Restaurant/RestaurantController.php" method="sendToKitchen"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Http/Controllers/Restaurant/RestaurantController.php" method="sendToKitchen"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveMethodLength" file="app/Http/Controllers/Restaurant/RestaurantController.php" method="sendToKitchen"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Http/Controllers/Restaurant/RestaurantController.php" method="moveTable"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveMethodLength" file="app/Http/Controllers/Restaurant/RestaurantController.php" method="moveTable"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Http/Controllers/Restaurant/RestaurantController.php" method="mergeOrder"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveMethodLength" file="app/Http/Controllers/Restaurant/RestaurantController.php" method="mergeOrder"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Http/Controllers/Restaurant/RestaurantController.php" method="cancelOrder"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveMethodLength" file="app/Http/Controllers/Restaurant/RestaurantController.php" method="getKitchenOrders"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Http/Controllers/Restaurant/RestaurantController.php" method="kitchenHistory"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Http/Controllers/Restaurant/RestaurantController.php" method="kitchenHistory"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Http/Controllers/Restaurant/RestaurantController.php" method="chargeOrder"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveMethodLength" file="app/Http/Controllers/Restaurant/RestaurantController.php" method="chargeOrder"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Http/Controllers/Restaurant/RestaurantController.php" method="splitChargeOrder"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveMethodLength" file="app/Http/Controllers/Restaurant/RestaurantController.php" method="splitChargeOrder"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Http/Controllers/Restaurant/RestaurantController.php" method="createInvoiceFromItems"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Http/Controllers/Restaurant/RestaurantController.php" method="createInvoiceFromItems"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveMethodLength" file="app/Http/Controllers/Restaurant/RestaurantController.php" method="createInvoiceFromItems"/>
+  <violation rule="PHPMD\Rule\UnusedLocalVariable" file="app/Http/Controllers/Restaurant/RestaurantController.php"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Http/Controllers/SummaryController.php" method="retryPending"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Http/Controllers/SummaryController.php" method="retryPending"/>
+  <violation rule="PHPMD\Rule\UnusedFormalParameter" file="app/Http/Controllers/SystemLockController.php"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Http/Controllers/VirtualMenuController.php" method="update"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Http/Controllers/VirtualMenuController.php" method="update"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveMethodLength" file="app/Http/Controllers/VirtualMenuController.php" method="update"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Http/Controllers/VirtualPrebillController.php" method="branding"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Http/Controllers/VirtualPrebillController.php" method="branding"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Http/Controllers/WebsiteController.php" method="index"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Http/Controllers/WebsiteController.php" method="index"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Http/Controllers/WebsiteController.php" method="update"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Http/Controllers/WebsiteController.php" method="update"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveMethodLength" file="app/Http/Controllers/WebsiteController.php" method="update"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Http/Middleware/IsAdmin.php" method="handle"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Http/Middleware/IsAdmin.php" method="handle"/>
+  <violation rule="PHPMD\Rule\Design\TooManyPublicMethods" file="app/Models/Company.php"/>
+  <violation rule="PHPMD\Rule\Design\TooManyPublicMethods" file="app/Models/Invoice.php"/>
+  <violation rule="PHPMD\Rule\Design\TooManyPublicMethods" file="app/Models/Preventa.php"/>
+  <violation rule="PHPMD\Rule\Design\TooManyPublicMethods" file="app/Models/RestaurantOrderItem.php"/>
+  <violation rule="PHPMD\Rule\ExcessivePublicCount" file="app/Models/Setting.php"/>
+  <violation rule="PHPMD\Rule\Design\TooManyPublicMethods" file="app/Models/Setting.php"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveClassComplexity" file="app/Models/Setting.php"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveClassComplexity" file="app/Services/AttendanceService.php"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Services/AttendanceService.php" method="recordMark"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Services/AttendanceService.php" method="recordMark"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveMethodLength" file="app/Services/AttendanceService.php" method="recordMark"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Services/AttendanceService.php" method="finalizeDay"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveClassComplexity" file="app/Services/CostaRicaInvoiceService.php"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Services/CostaRicaInvoiceService.php" method="comprobanteDesdeInvoice"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Services/CostaRicaInvoiceService.php" method="comprobanteDesdeInvoice"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveClassLength" file="app/Services/GreenterService.php"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveClassComplexity" file="app/Services/GreenterService.php"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Services/GreenterService.php" method="sendCreditNote"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Services/GreenterService.php" method="sendCreditNote"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveMethodLength" file="app/Services/GreenterService.php" method="sendCreditNote"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Services/GreenterService.php" method="sendDebitNote"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Services/GreenterService.php" method="sendDebitNote"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveMethodLength" file="app/Services/GreenterService.php" method="sendDebitNote"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Services/GreenterService.php" method="sendNoteViaSummary"/>
+  <violation rule="PHPMD\Rule\UnusedFormalParameter" file="app/Services/GreenterService.php"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Services/GreenterService.php" method="buildTicketHtml"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Services/GreenterService.php" method="buildTicketHtml"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveMethodLength" file="app/Services/GreenterService.php" method="buildTicketHtml"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Services/GreenterService.php" method="buildStyledHtml"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Services/GreenterService.php" method="buildStyledHtml"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveMethodLength" file="app/Services/GreenterService.php" method="buildStyledHtml"/>
+  <violation rule="PHPMD\Rule\UnusedLocalVariable" file="app/Services/GreenterService.php"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Services/GreenterService.php" method="sendInvoice"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Services/GreenterService.php" method="sendInvoice"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveMethodLength" file="app/Services/GreenterService.php" method="sendInvoice"/>
+  <violation rule="PHPMD\Rule\UnusedFormalParameter" file="app/Services/InventoryService.php"/>
+  <violation rule="PHPMD\Rule\Design\TooManyMethods" file="app/Services/PlainTextTicket.php"/>
+  <violation rule="PHPMD\Rule\Design\TooManyPublicMethods" file="app/Services/PlainTextTicket.php"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveClassComplexity" file="app/Services/PlainTextTicket.php"/>
+  <violation rule="PHPMD\Rule\UnusedFormalParameter" file="app/Services/PlainTextTicket.php"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Services/PlainTextTicket.php" method="kitchenTicket"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Services/PlainTextTicket.php" method="kitchenTicket"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Services/PlainTextTicket.php" method="cashRegisterSummary"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Services/PlainTextTicket.php" method="cashRegisterSummary"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Services/PlainTextTicket.php" method="buildPrebillHeader"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Services/PlainTextTicket.php" method="buildPrebillHeader"/>
+  <violation rule="PHPMD\Rule\Design\TooManyPublicMethods" file="app/Services/ProductLabelService.php"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveClassComplexity" file="app/Services/ProductLabelService.php"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Services/ProductLabelService.php" method="generatePdfWithLayout"/>
+  <violation rule="PHPMD\Rule\UnusedFormalParameter" file="app/Services/ProductLabelService.php"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveClassComplexity" file="app/Services/SpecialDocumentService.php"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Services/SpecialDocumentService.php" method="setupSee"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Services/SpecialDocumentService.php" method="sendDespatch"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Services/SpecialDocumentService.php" method="sendDespatch"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Services/SpecialDocumentService.php" method="greErrorDescription"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Services/SpecialDocumentService.php" method="greErrorDescription"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Services/SpecialDocumentService.php" method="checkDespatchTicket"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Services/SpecialDocumentService.php" method="checkDespatchTicket"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Services/SpecialDocumentService.php" method="buildDespatch"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Services/SpecialDocumentService.php" method="buildDespatch"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveMethodLength" file="app/Services/SpecialDocumentService.php" method="buildDespatch"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveClassComplexity" file="app/Services/SummaryService.php"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Services/SummaryService.php" method="sendDailySummary"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Services/SummaryService.php" method="sendDailySummary"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveMethodLength" file="app/Services/SummaryService.php" method="sendDailySummary"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveMethodLength" file="app/Services/SummaryService.php" method="sendBoletaToSummary"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Services/SunatPadronImporter.php" method="import"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Services/SunatPadronImporter.php" method="import"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveMethodLength" file="app/Services/SunatPadronImporter.php" method="import"/>
+  <violation rule="PHPMD\Rule\Design\TooManyPublicMethods" file="app/Services/SunatPadronUpdateService.php"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Services/SunatQrService.php" method="generateForInvoice"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveClassComplexity" file="app/Services/SystemMapService.php"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Services/SystemMapService.php" method="build"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Services/SystemMapService.php" method="build"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveMethodLength" file="app/Services/SystemMapService.php" method="build"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Services/VirtualMenuDataService.php" method="data"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Services/VirtualMenuDataService.php" method="data"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveClassComplexity" file="app/Services/VirtualMenuImageService.php"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Services/VirtualMenuImageService.php" method="render"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Services/VirtualMenuImageService.php" method="render"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Services/VirtualMenuImageService.php" method="drawBackground"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Services/VirtualMenuImageService.php" method="layout"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Services/VirtualMenuImageService.php" method="layout"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveMethodLength" file="app/Services/VirtualMenuImageService.php" method="layout"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="app/Services/WebBrandingService.php" method="for"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="app/Services/WebBrandingService.php" method="for"/>
+  <violation rule="PHPMD\Rule\UnusedFormalParameter" file="app/Services/WikimediaImageFetcher.php"/>
+</phpmd-baseline>

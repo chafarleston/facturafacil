@@ -1,0 +1,27 @@
+{
+    "$schema": "vendor/infection/infection/resources/schema.json",
+    "source": {
+        "directories": [
+            "app"
+        ],
+        "excludes": [
+            "CoreFacturalo/Templates"
+        ]
+    },
+    "logs": {
+        "text": "storage/logs/quality/infection.log",
+        "html": "storage/logs/quality/infection.html",
+        "summary": "storage/logs/quality/infection-summary.log"
+    },
+    "tmpDir": "storage/framework/testing/infection",
+    "phpUnit": {
+        "configDir": ".",
+        "customPath": "vendor/bin/phpunit"
+    },
+    "testFramework": "phpunit",
+    "threads": 4,
+    "timeout": 10,
+    "mutators": {
+        "@default": true
+    }
+}
