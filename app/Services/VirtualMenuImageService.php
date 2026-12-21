@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\Storage;
 
 class VirtualMenuImageService
 {
+    public const STYLES = ['moderno', 'clasico', 'trama', 'formas', 'oscuro'];
+
     private const WIDTH = 1200;
     private const HEIGHT = 1700;
 
@@ -48,7 +50,7 @@ class VirtualMenuImageService
     /**
      * Genera el afiche del menú virtual (JPEG) con los datos y estilo configurados.
      */
-    public function render(?Company $company = null): string
+    public function render(?Company $company = null, ?string $styleOverride = null): string
     {
         $company = $company ?: Company::getMainCompany();
         $data = app(VirtualMenuDataService::class)->data();
@@ -61,7 +63,9 @@ class VirtualMenuImageService
 
         $primary = $this->parseHex($branding['primary_color'] ?? '#e94560', [233, 69, 96]);
         $secondary = $this->parseHex($branding['secondary_color'] ?? '#3a1c4a', [58, 28, 74]);
-        $style = Setting::virtualMenuImageStyle();
+        $style = ($styleOverride !== null && in_array($styleOverride, self::STYLES, true))
+            ? $styleOverride
+            : Setting::virtualMenuImageStyle();
         $dark = in_array($style, ['moderno', 'oscuro'], true);
 
         $backgroundPath = Setting::virtualMenuGeneratedBackground();

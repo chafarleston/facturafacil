@@ -161,10 +161,10 @@
                                     Mostrar imagen generada en el menú público (tiene prioridad sobre la imagen subida)
                                 </label>
                             </div>
-                            <a href="{{ route('virtual-menu.image', ['download' => 1]) }}" class="btn btn-outline-primary btn-sm">
+                            <a id="generated_download_link" href="{{ route('virtual-menu.image', ['download' => 1]) }}" class="btn btn-outline-primary btn-sm">
                                 <i class="fas fa-download"></i> Descargar imagen generada (JPG)
                             </a>
-                            <a href="{{ route('virtual-menu.image', ['v' => time()]) }}" target="_blank" rel="noopener" class="btn btn-outline-secondary btn-sm">
+                            <a id="generated_full_link" href="{{ route('virtual-menu.image', ['v' => time()]) }}" target="_blank" rel="noopener" class="btn btn-outline-secondary btn-sm">
                                 <i class="fas fa-expand"></i> Ver en tamaño completo
                             </a>
                             <div class="alert alert-light border mt-3 mb-0" style="font-size:12px;">
@@ -173,9 +173,12 @@
                             </div>
                         </div>
                         <div class="col-md-5">
-                            <div class="text-muted small mb-1">Vista previa de la imagen generada:</div>
-                            <a href="{{ route('virtual-menu.image', ['v' => $generatedImageVersion]) }}" target="_blank" rel="noopener">
-                                <img src="{{ route('virtual-menu.image', ['v' => $generatedImageVersion]) }}"
+                            <div class="text-muted small mb-1">
+                                Vista previa de la imagen generada:
+                                <span id="generated_preview_status" class="text-primary d-none">Actualizando…</span>
+                            </div>
+                            <a id="generated_preview_link" href="{{ route('virtual-menu.image', ['v' => $generatedImageVersion]) }}" target="_blank" rel="noopener">
+                                <img id="generated_preview_img" src="{{ route('virtual-menu.image', ['v' => $generatedImageVersion]) }}"
                                      alt="Vista previa de la imagen generada del Menú Virtual"
                                      style="width:100%; max-width:300px; height:auto; border:1px solid #dee2e6; border-radius:6px; background:#fff;">
                             </a>
@@ -303,4 +306,52 @@
 
     </div>
 </div>
+
+<script>
+(function () {
+    // Actualiza la vista previa del afiche al cambiar el diseño sin necesidad de guardar.
+    const styleSelect = document.getElementById('image_style');
+    const previewImg = document.getElementById('generated_preview_img');
+    const previewLink = document.getElementById('generated_preview_link');
+    const fullLink = document.getElementById('generated_full_link');
+    const downloadLink = document.getElementById('generated_download_link');
+    const status = document.getElementById('generated_preview_status');
+    if (!styleSelect || !previewImg) {
+        return;
+    }
+
+    const imageUrl = @json(route('virtual-menu.image'));
+
+    const refreshPreview = () => {
+        const style = encodeURIComponent(styleSelect.value);
+        const bust = Date.now();
+        const url = imageUrl + '?style=' + style + '&v=' + bust;
+        if (status) {
+            status.classList.remove('d-none');
+        }
+        previewImg.src = url;
+        if (previewLink) {
+            previewLink.href = url;
+        }
+        if (fullLink) {
+            fullLink.href = url;
+        }
+        if (downloadLink) {
+            downloadLink.href = imageUrl + '?style=' + style + '&download=1&v=' + bust;
+        }
+    };
+
+    previewImg.addEventListener('load', () => {
+        if (status) {
+            status.classList.add('d-none');
+        }
+    });
+    previewImg.addEventListener('error', () => {
+        if (status) {
+            status.classList.add('d-none');
+        }
+    });
+    styleSelect.addEventListener('change', refreshPreview);
+})();
+</script>
 @endsection

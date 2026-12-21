@@ -210,7 +210,12 @@ class VirtualMenuController extends Controller
     {
         $this->authorizeSettings();
 
-        $binary = app(VirtualMenuImageService::class)->render();
+        $style = $request->query('style');
+        if (! is_string($style) || ! in_array($style, VirtualMenuImageService::STYLES, true)) {
+            $style = null;
+        }
+
+        $binary = app(VirtualMenuImageService::class)->render(null, $style);
         $download = $request->boolean('download');
 
         return response($binary, 200, [
