@@ -286,6 +286,16 @@ class Setting extends Model
         static::set('menu_virtual_image_only', $enabled ? '1' : '0');
     }
 
+    public static function virtualMenuUseGeneratedImage(): bool
+    {
+        return static::get('menu_virtual_use_generated_image', '0') === '1';
+    }
+
+    public static function setVirtualMenuUseGeneratedImage(bool $enabled): void
+    {
+        static::set('menu_virtual_use_generated_image', $enabled ? '1' : '0');
+    }
+
     public static function showProductImages(string $module): bool
     {
         return static::get('img_products_' . $module, '0') === '1';

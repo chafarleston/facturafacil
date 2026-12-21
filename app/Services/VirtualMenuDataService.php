@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Company;
 use App\Models\Setting;
 use Illuminate\Support\Facades\Storage;
 
@@ -63,11 +64,34 @@ class VirtualMenuDataService
         }
 
         $imagePath = Setting::virtualMenuImage();
-        $imageUrl = ($imagePath !== '' && Storage::disk('public')->exists($imagePath))
+        $uploadedImageUrl = ($imagePath !== '' && Storage::disk('public')->exists($imagePath))
             ? asset('storage/' . $imagePath)
             : null;
         $imageOnly = Setting::virtualMenuImageOnly();
+        $useGenerated = Setting::virtualMenuUseGeneratedImage();
 
-        return compact('menus', 'seconds', 'recommended', 'imageUrl', 'imageOnly');
+        $company = Company::getMainCompany();
+        $versionSource = json_encode([
+            $menuNames, $secondNames, $menuPrices, $recommendedNames, $recommendedPrices,
+            Setting::web('logo', ''), Setting::web('primary_color', ''),
+            $company?->nombre_comercial, $company?->razon_social,
+            $company?->telefono, $company?->direccion, $company?->logo,
+        ]);
+        $generatedVersion = substr(md5((string) $versionSource), 0, 10);
+
+        $imageUrl = $useGenerated
+            ? route('virtual-menu.image.public', ['v' => $generatedVersion])
+            : $uploadedImageUrl;
+
+        return compact(
+            'menus',
+            'seconds',
+            'recommended',
+            'imageUrl',
+            'imageOnly',
+            'uploadedImageUrl',
+            'useGenerated',
+            'generatedVersion'
+        );
     }
 }

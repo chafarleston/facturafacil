@@ -114,6 +114,42 @@
 
                     <hr>
 
+                    <h5 class="mb-2"><i class="fas fa-wand-magic-sparkles"></i> Imagen generada automáticamente</h5>
+                    <p class="text-muted small mb-3">
+                        Se genera un afiche tipo <b>menú del día</b> con los menús, entradas, recomendaciones, precios, logo y datos de contacto de la empresa.
+                    </p>
+                    <div class="row">
+                        <div class="col-md-7">
+                            <div class="custom-control custom-checkbox mb-3">
+                                <input class="custom-control-input" type="checkbox" name="use_generated_image" id="use_generated_image" value="1"
+                                    {{ old('use_generated_image', $useGeneratedImage) ? 'checked' : '' }}>
+                                <label class="custom-control-label" for="use_generated_image">
+                                    Mostrar imagen generada en el menú público (tiene prioridad sobre la imagen subida)
+                                </label>
+                            </div>
+                            <a href="{{ route('virtual-menu.image', ['download' => 1]) }}" class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-download"></i> Descargar imagen generada (JPG)
+                            </a>
+                            <a href="{{ route('virtual-menu.image', ['v' => time()]) }}" target="_blank" rel="noopener" class="btn btn-outline-secondary btn-sm">
+                                <i class="fas fa-expand"></i> Ver en tamaño completo
+                            </a>
+                            <div class="alert alert-light border mt-3 mb-0" style="font-size:12px;">
+                                <i class="fas fa-info-circle text-primary"></i>
+                                La vista previa usa los datos ya guardados. Si cambias nombres o precios, guarda primero para actualizarla.
+                            </div>
+                        </div>
+                        <div class="col-md-5">
+                            <div class="text-muted small mb-1">Vista previa de la imagen generada:</div>
+                            <a href="{{ route('virtual-menu.image', ['v' => $generatedImageVersion]) }}" target="_blank" rel="noopener">
+                                <img src="{{ route('virtual-menu.image', ['v' => $generatedImageVersion]) }}"
+                                     alt="Vista previa de la imagen generada del Menú Virtual"
+                                     style="width:100%; max-width:300px; height:auto; border:1px solid #dee2e6; border-radius:6px; background:#fff;">
+                            </a>
+                        </div>
+                    </div>
+
+                    <hr>
+
                     <div class="row">
                         <div class="col-md-7">
                             <h5 class="mb-3"><i class="fas fa-utensils"></i> Platos de menú (5)</h5>

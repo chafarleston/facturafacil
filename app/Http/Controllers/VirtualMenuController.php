@@ -6,6 +6,7 @@ use App\Models\Company;
 use App\Models\Setting;
 use App\Services\ImageOptimizer;
 use App\Services\VirtualMenuDataService;
+use App\Services\VirtualMenuImageService;
 use App\Services\VirtualPrebillQrService;
 use App\Services\WebBrandingService;
 use Illuminate\Http\Request;
@@ -46,6 +47,8 @@ class VirtualMenuController extends Controller
             ? asset('storage/' . $menuImage)
             : null;
         $menuImageOnly = Setting::virtualMenuImageOnly();
+        $useGeneratedImage = Setting::virtualMenuUseGeneratedImage();
+        $generatedImageVersion = app(VirtualMenuDataService::class)->data()['generatedVersion'];
 
         return view('virtualmenu.index', compact(
             'company',
@@ -59,7 +62,9 @@ class VirtualMenuController extends Controller
             'publicUrl',
             'qr',
             'menuImageUrl',
-            'menuImageOnly'
+            'menuImageOnly',
+            'useGeneratedImage',
+            'generatedImageVersion'
         ));
     }
 
@@ -83,6 +88,7 @@ class VirtualMenuController extends Controller
             'menu_image' => 'nullable|image|mimetypes:image/jpeg,image/png,image/webp|max:5120',
             'remove_menu_image' => 'nullable|boolean',
             'menu_image_only' => 'nullable|boolean',
+            'use_generated_image' => 'nullable|boolean',
         ]);
 
         $menuNames = collect($request->input('menu_names', []))
@@ -159,9 +165,44 @@ class VirtualMenuController extends Controller
         Setting::setVirtualMenuRecommendedPrices($recommendedPrices);
         Setting::setVirtualMenuImage($newImage);
         Setting::setVirtualMenuImageOnly($request->boolean('menu_image_only'));
+        Setting::setVirtualMenuUseGeneratedImage($request->boolean('use_generated_image'));
 
         return redirect()->route('virtual-menu.index')
             ->with('success', 'Menú Virtual actualizado correctamente.');
+    }
+
+    /**
+     * Devuelve la imagen generada del menú virtual (vista previa/descarga en admin).
+     */
+    public function image(Request $request)
+    {
+        $this->authorizeSettings();
+
+        $binary = app(VirtualMenuImageService::class)->render();
+        $download = $request->boolean('download');
+
+        return response($binary, 200, [
+            'Content-Type' => 'image/jpeg',
+            'Content-Disposition' => ($download ? 'attachment' : 'inline') . '; filename="menu-virtual.jpg"',
+            'Cache-Control' => 'private, max-age=0, must-revalidate',
+        ]);
+    }
+
+    /**
+     * Devuelve la imagen generada del menú virtual para la página pública.
+     */
+    public function publicImage()
+    {
+        if (! Setting::isVirtualMenuEnabled()) {
+            abort(404);
+        }
+
+        $binary = app(VirtualMenuImageService::class)->render();
+
+        return response($binary, 200, [
+            'Content-Type' => 'image/jpeg',
+            'Cache-Control' => 'public, max-age=300',
+        ]);
     }
 
     public function show()

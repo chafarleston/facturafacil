@@ -247,6 +247,7 @@ Route::get('/customers/search', [CustomerApiController::class, 'search'])->name(
 
     Route::get('/menu-virtual', [\App\Http\Controllers\VirtualMenuController::class, 'index'])->name('virtual-menu.index');
     Route::post('/menu-virtual', [\App\Http\Controllers\VirtualMenuController::class, 'update'])->name('virtual-menu.update');
+    Route::get('/menu-virtual/image', [\App\Http\Controllers\VirtualMenuController::class, 'image'])->name('virtual-menu.image');
     Route::get('/restaurant/kitchen', [RestaurantController::class, 'kitchenIndex'])->name('restaurant.kitchen');
     Route::get('/restaurant/kitchen/cocina', function () { return redirect('/restaurant/kitchen?kds=cocina'); })->name('restaurant.kitchen.cocina');
     Route::get('/restaurant/kitchen/cocina2', function () { return redirect('/restaurant/kitchen?kds=cocina2'); })->name('restaurant.kitchen.cocina2');
@@ -311,10 +312,14 @@ Route::get('/logout', function () {
     return redirect('/');
 })->name('logout.get');
 
-// Precuenta virtual pública por slug de mesa (debe quedar al final)
+// Imagen generada del menu virtual (publica) y menu virtual publico
+Route::get('/menuvirtual/image', [\App\Http\Controllers\VirtualMenuController::class, 'publicImage'])
+    ->name('virtual-menu.image.public');
+
 Route::get('/menuvirtual', [\App\Http\Controllers\VirtualMenuController::class, 'show'])
     ->name('virtual-menu.show');
 
+// Precuenta virtual pública por slug de mesa (debe quedar al final)
 Route::get('/{slug}', [\App\Http\Controllers\VirtualPrebillController::class, 'show'])
     ->where('slug', '[A-Za-z0-9][A-Za-z0-9\-]*')
     ->name('virtual-prebill.show');
