@@ -93,10 +93,12 @@ class WebsiteController extends Controller
 
         $virtualMenu = Setting::isVirtualMenuEnabled()
             ? app(VirtualMenuDataService::class)->data()
-            : ['menus' => [], 'seconds' => [], 'recommended' => []];
+            : ['menus' => [], 'seconds' => [], 'recommended' => [], 'imageUrl' => null, 'imageOnly' => false];
         $virtualMenus = $virtualMenu['menus'];
         $virtualSeconds = $virtualMenu['seconds'];
         $virtualRecommended = $virtualMenu['recommended'] ?? [];
+        $virtualMenuImage = $virtualMenu['imageUrl'] ?? null;
+        $virtualMenuImageOnly = (bool) ($virtualMenu['imageOnly'] ?? false);
 
         $categories = Category::where('company_id', $company->id)
             ->whereIn('estado', ['ACTIVO', 'ACT'])
@@ -134,7 +136,7 @@ class WebsiteController extends Controller
         $layouts = ['default', 'bento', 'split', 'masonry', 'hero-full', 'editorial'];
         $layout = in_array($web['layout'] ?? 'default', $layouts, true) ? $web['layout'] : 'default';
 
-        $data = compact('company', 'web', 'categories', 'products', 'categoryNames', 'gallery', 'logoUrl', 'slides', 'virtualMenus', 'virtualSeconds', 'virtualRecommended', 'template', 'layout');
+        $data = compact('company', 'web', 'categories', 'products', 'categoryNames', 'gallery', 'logoUrl', 'slides', 'virtualMenus', 'virtualSeconds', 'virtualRecommended', 'virtualMenuImage', 'virtualMenuImageOnly', 'template', 'layout');
 
         // Plantilla original: mantiene su diseño tal cual. Con layout distinto, usa el shell combinable.
         if ($layout !== 'default') {

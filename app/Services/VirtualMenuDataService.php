@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Setting;
+use Illuminate\Support\Facades\Storage;
 
 class VirtualMenuDataService
 {
@@ -61,6 +62,12 @@ class VirtualMenuDataService
             ];
         }
 
-        return compact('menus', 'seconds', 'recommended');
+        $imagePath = Setting::virtualMenuImage();
+        $imageUrl = ($imagePath !== '' && Storage::disk('public')->exists($imagePath))
+            ? asset('storage/' . $imagePath)
+            : null;
+        $imageOnly = Setting::virtualMenuImageOnly();
+
+        return compact('menus', 'seconds', 'recommended', 'imageUrl', 'imageOnly');
     }
 }

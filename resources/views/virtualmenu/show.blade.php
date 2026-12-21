@@ -146,6 +146,25 @@
             gap: 16px;
         }
 
+        .menu-image-card {
+            margin: 22px 0;
+            padding: 14px;
+            border: var(--card-border);
+            border-radius: var(--radius);
+            background: var(--surface);
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        .menu-image-card img {
+            display: block;
+            width: 100%;
+            max-width: 760px;
+            height: auto;
+            margin: 0 auto;
+            border-radius: var(--radius-sm);
+        }
+
         .combo {
             display: flex;
             flex-direction: column;
@@ -371,6 +390,18 @@
             <p>Consulta nuestros menús, entradas y recomendaciones disponibles.</p>
         </header>
 
+        @php
+            $hasMenuImage = !empty($menuImageUrl);
+            $showTextSections = !($hasMenuImage && !empty($menuImageOnly));
+        @endphp
+
+        @if($hasMenuImage)
+            <div class="menu-image-card">
+                <img src="{{ $menuImageUrl }}" alt="Menú de {{ $web['company_name'] }}">
+            </div>
+        @endif
+
+        @if($showTextSections)
         @if(count($menus))
             <div class="section-head">
                 <h2>Menús</h2>
@@ -466,6 +497,7 @@
                     </article>
                 @endforeach
             </div>
+        @endif
         @endif
 
         <footer class="footer">

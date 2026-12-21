@@ -2,13 +2,15 @@
     $virtualMenus = $virtualMenus ?? [];
     $virtualSeconds = $virtualSeconds ?? [];
     $virtualRecommended = $virtualRecommended ?? [];
+    $virtualMenuImage = $virtualMenuImage ?? null;
+    $virtualMenuImageOnly = $virtualMenuImageOnly ?? false;
     $virtualTheme = $web['template'] ?? 'modern';
     $virtualPrimary = $web['primary_color'] ?: '#e94560';
     $virtualSecondary = $web['secondary_color'] ?: '#3a1c4a';
     $virtualFont = $web['font'] ?: 'Poppins';
 @endphp
 
-@if(count($virtualMenus) || count($virtualSeconds) || count($virtualRecommended))
+@if(count($virtualMenus) || count($virtualSeconds) || count($virtualRecommended) || !empty($virtualMenuImage))
 <section id="menu-virtual" class="vm-section" data-vm-theme="{{ $virtualTheme }}" style="--vm-primary: {{ $virtualPrimary }}; --vm-secondary: {{ $virtualSecondary }}; --vm-font: '{{ $virtualFont }}', sans-serif;">
     <style>
         #menu-virtual.vm-section {
@@ -169,6 +171,25 @@
             font-weight: 600;
         }
 
+        .vm-menu-image {
+            margin: 0 auto 26px;
+            padding: 14px;
+            border: 1px solid var(--vm-border);
+            border-radius: var(--vm-radius);
+            background: var(--vm-surface);
+            box-shadow: var(--vm-shadow);
+            text-align: center;
+        }
+
+        .vm-menu-image img {
+            display: block;
+            width: 100%;
+            max-width: 760px;
+            height: auto;
+            margin: 0 auto;
+            border-radius: var(--vm-radius-sm);
+        }
+
         .vm-grid {
             display: grid;
             grid-template-columns: 1fr;
@@ -311,9 +332,20 @@
         <div class="vm-head">
             <div class="vm-eyebrow">Menú Virtual</div>
             <h2 class="vm-title">Nuestros menús</h2>
-            <p class="vm-subtitle">Consulta nuestros menús y entradas disponibles.</p>
+            <p class="vm-subtitle">Consulta nuestros menús, entradas y recomendaciones disponibles.</p>
         </div>
 
+        @php
+            $showVirtualText = empty($virtualMenuImage) || empty($virtualMenuImageOnly);
+        @endphp
+
+        @if(!empty($virtualMenuImage))
+            <div class="vm-menu-image">
+                <img src="{{ $virtualMenuImage }}" alt="Menú de {{ $web['company_name'] ?? '' }}">
+            </div>
+        @endif
+
+        @if($showVirtualText)
         @if(count($virtualMenus))
             <div class="vm-subhead">
                 <h3>Menús</h3>
@@ -395,6 +427,7 @@
                     </article>
                 @endforeach
             </div>
+        @endif
         @endif
     </div>
 </section>

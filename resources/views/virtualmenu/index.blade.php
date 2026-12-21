@@ -13,6 +13,13 @@
             </div>
         @endif
 
+        @if(session('error'))
+            <div class="alert alert-danger alert-dismissible">
+                <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
+                <i class="fas fa-exclamation-triangle"></i> {{ session('error') }}
+            </div>
+        @endif
+
         @if(isset($errors) && $errors->any())
             <div class="alert alert-danger">
                 <i class="fas fa-exclamation-triangle"></i> Revisa los campos marcados.
@@ -29,7 +36,7 @@
                 <h3 class="card-title"><i class="fas fa-book-open"></i> Configuración del Menú Virtual</h3>
             </div>
 
-            <form method="POST" action="{{ route('virtual-menu.update') }}">
+            <form method="POST" action="{{ route('virtual-menu.update') }}" enctype="multipart/form-data">
                 @csrf
                 <div class="card-body">
 
@@ -68,6 +75,44 @@
                         Se emparejan por orden: <b>Menú 1</b> con <b>Entrada 1</b>, <b>Menú 2</b> con <b>Entrada 2</b>, y así sucesivamente.
                         Si dejas una entrada vacía, ese menú se mostrará solo con el menú principal.
                     </div>
+
+                    <hr>
+
+                    <h5 class="mb-3"><i class="fas fa-image"></i> Imagen del Menú Virtual</h5>
+                    <div class="row">
+                        <div class="col-md-7">
+                            <div class="form-group">
+                                <label for="menu_image">Subir imagen del menú (JPG, PNG, WEBP, máx. 5 MB)</label>
+                                <input type="file" name="menu_image" id="menu_image" class="form-control-file" accept="image/jpeg,image/png,image/webp,.jfif">
+                                <small class="text-muted">Puedes subir una imagen tipo afiche como <b>menu.jfif</b>; se optimizará a WebP y se mostrará en el menú público.</small>
+                            </div>
+                            <div class="custom-control custom-checkbox mb-2">
+                                <input class="custom-control-input" type="checkbox" name="menu_image_only" id="menu_image_only" value="1"
+                                    {{ old('menu_image_only', $menuImageOnly) ? 'checked' : '' }}>
+                                <label class="custom-control-label" for="menu_image_only">
+                                    Mostrar solo la imagen (ocultar menús, entradas y recomendaciones de texto)
+                                </label>
+                            </div>
+                            @if($menuImageUrl)
+                                <div class="form-group">
+                                    <div class="custom-control custom-checkbox mb-2">
+                                        <input class="custom-control-input" type="checkbox" name="remove_menu_image" id="remove_menu_image" value="1">
+                                        <label class="custom-control-label" for="remove_menu_image">Quitar imagen actual</label>
+                                    </div>
+                                    <div class="text-muted small mb-1">Imagen actual:</div>
+                                    <img src="{{ $menuImageUrl }}" alt="Imagen actual del Menú Virtual" style="max-width:260px; max-height:360px; width:auto; height:auto; border:1px solid #dee2e6; border-radius:6px;">
+                                </div>
+                            @endif
+                        </div>
+                        <div class="col-md-5">
+                            <div class="alert alert-light border mb-0" style="font-size:12px;">
+                                <i class="fas fa-lightbulb text-warning"></i>
+                                Si subes una imagen con todo el menú impreso, activa <b>“Mostrar solo la imagen”</b> para que el menú público se vea como ese afiche.
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr>
 
                     <div class="row">
                         <div class="col-md-7">

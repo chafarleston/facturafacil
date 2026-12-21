@@ -266,6 +266,26 @@ class Setting extends Model
         static::set('menu_virtual_recommended_prices', json_encode(array_values($prices)));
     }
 
+    public static function virtualMenuImage(): string
+    {
+        return (string) static::get('menu_virtual_image', '');
+    }
+
+    public static function setVirtualMenuImage(string $path): void
+    {
+        static::set('menu_virtual_image', trim($path));
+    }
+
+    public static function virtualMenuImageOnly(): bool
+    {
+        return static::get('menu_virtual_image_only', '0') === '1';
+    }
+
+    public static function setVirtualMenuImageOnly(bool $enabled): void
+    {
+        static::set('menu_virtual_image_only', $enabled ? '1' : '0');
+    }
+
     public static function showProductImages(string $module): bool
     {
         return static::get('img_products_' . $module, '0') === '1';

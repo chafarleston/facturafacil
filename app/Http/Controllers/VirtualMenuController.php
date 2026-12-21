@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\Company;
 use App\Models\Setting;
+use App\Services\ImageOptimizer;
 use App\Services\VirtualMenuDataService;
 use App\Services\VirtualPrebillQrService;
 use App\Services\WebBrandingService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class VirtualMenuController extends Controller
 {
@@ -39,6 +41,11 @@ class VirtualMenuController extends Controller
         $domain = Setting::virtualMenuDomain();
         $publicUrl = $this->publicUrl();
         $qr = VirtualPrebillQrService::dataUri($publicUrl, 320);
+        $menuImage = Setting::virtualMenuImage();
+        $menuImageUrl = ($menuImage !== '' && Storage::disk('public')->exists($menuImage))
+            ? asset('storage/' . $menuImage)
+            : null;
+        $menuImageOnly = Setting::virtualMenuImageOnly();
 
         return view('virtualmenu.index', compact(
             'company',
@@ -50,7 +57,9 @@ class VirtualMenuController extends Controller
             'enabled',
             'domain',
             'publicUrl',
-            'qr'
+            'qr',
+            'menuImageUrl',
+            'menuImageOnly'
         ));
     }
 
@@ -71,6 +80,9 @@ class VirtualMenuController extends Controller
             'recommended_names.*' => 'nullable|string|max:150',
             'recommended_prices' => 'nullable|array|max:3',
             'recommended_prices.*' => 'nullable|numeric|min:0|max:999999.99',
+            'menu_image' => 'nullable|image|mimetypes:image/jpeg,image/png,image/webp|max:5120',
+            'remove_menu_image' => 'nullable|boolean',
+            'menu_image_only' => 'nullable|boolean',
         ]);
 
         $menuNames = collect($request->input('menu_names', []))
@@ -118,6 +130,26 @@ class VirtualMenuController extends Controller
             $recommendedPrices[] = 0;
         }
 
+        $currentImage = Setting::virtualMenuImage();
+        $newImage = $currentImage;
+
+        if ($request->hasFile('menu_image')) {
+            try {
+                $newImage = (new ImageOptimizer(1600, 90))->optimize($request->file('menu_image'), 'menu-virtual');
+            } catch (\Throwable $e) {
+                return back()->withInput()->with('error', 'No se pudo procesar la imagen del menú: ' . $e->getMessage());
+            }
+
+            if ($currentImage !== '' && $currentImage !== $newImage) {
+                Storage::disk('public')->delete($currentImage);
+            }
+        } elseif ($request->boolean('remove_menu_image')) {
+            if ($currentImage !== '') {
+                Storage::disk('public')->delete($currentImage);
+            }
+            $newImage = '';
+        }
+
         Setting::setVirtualMenuEnabled($request->boolean('enabled'));
         Setting::setVirtualMenuDomain($request->input('domain'));
         Setting::setVirtualMenuNames($menuNames);
@@ -125,6 +157,8 @@ class VirtualMenuController extends Controller
         Setting::setVirtualMenuPrices($menuPrices);
         Setting::setVirtualMenuRecommendedNames($recommendedNames);
         Setting::setVirtualMenuRecommendedPrices($recommendedPrices);
+        Setting::setVirtualMenuImage($newImage);
+        Setting::setVirtualMenuImageOnly($request->boolean('menu_image_only'));
 
         return redirect()->route('virtual-menu.index')
             ->with('success', 'Menú Virtual actualizado correctamente.');
@@ -141,9 +175,11 @@ class VirtualMenuController extends Controller
         $menus = $data['menus'];
         $seconds = $data['seconds'];
         $recommended = $data['recommended'];
+        $menuImageUrl = $data['imageUrl'];
+        $menuImageOnly = $data['imageOnly'];
 
         $web = app(WebBrandingService::class)->for($company);
 
-        return view('virtualmenu.show', compact('company', 'menus', 'seconds', 'recommended', 'web'));
+        return view('virtualmenu.show', compact('company', 'menus', 'seconds', 'recommended', 'menuImageUrl', 'menuImageOnly', 'web'));
     }
 }
