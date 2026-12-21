@@ -71,11 +71,14 @@ class VirtualMenuDataService
         $useGenerated = Setting::virtualMenuUseGeneratedImage();
 
         $company = Company::getMainCompany();
+        $imageStyle = Setting::virtualMenuImageStyle();
+        $generatedBackground = Setting::virtualMenuGeneratedBackground();
         $versionSource = json_encode([
             $menuNames, $secondNames, $menuPrices, $recommendedNames, $recommendedPrices,
-            Setting::web('logo', ''), Setting::web('primary_color', ''),
+            Setting::web('logo', ''), Setting::web('primary_color', ''), Setting::web('secondary_color', ''),
             $company?->nombre_comercial, $company?->razon_social,
             $company?->telefono, $company?->direccion, $company?->logo,
+            $imageStyle, $generatedBackground,
         ]);
         $generatedVersion = substr(md5((string) $versionSource), 0, 10);
 

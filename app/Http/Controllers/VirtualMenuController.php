@@ -48,6 +48,11 @@ class VirtualMenuController extends Controller
             : null;
         $menuImageOnly = Setting::virtualMenuImageOnly();
         $useGeneratedImage = Setting::virtualMenuUseGeneratedImage();
+        $imageStyle = Setting::virtualMenuImageStyle();
+        $generatedBackground = Setting::virtualMenuGeneratedBackground();
+        $generatedBackgroundUrl = ($generatedBackground !== '' && Storage::disk('public')->exists($generatedBackground))
+            ? asset('storage/' . $generatedBackground)
+            : null;
         $generatedImageVersion = app(VirtualMenuDataService::class)->data()['generatedVersion'];
 
         return view('virtualmenu.index', compact(
@@ -64,6 +69,8 @@ class VirtualMenuController extends Controller
             'menuImageUrl',
             'menuImageOnly',
             'useGeneratedImage',
+            'imageStyle',
+            'generatedBackgroundUrl',
             'generatedImageVersion'
         ));
     }
@@ -89,6 +96,9 @@ class VirtualMenuController extends Controller
             'remove_menu_image' => 'nullable|boolean',
             'menu_image_only' => 'nullable|boolean',
             'use_generated_image' => 'nullable|boolean',
+            'image_style' => 'nullable|in:moderno,clasico,trama,formas,oscuro',
+            'generated_background' => 'nullable|image|mimetypes:image/jpeg,image/png,image/webp|max:5120',
+            'remove_generated_background' => 'nullable|boolean',
         ]);
 
         $menuNames = collect($request->input('menu_names', []))
@@ -156,6 +166,26 @@ class VirtualMenuController extends Controller
             $newImage = '';
         }
 
+        $currentBackground = Setting::virtualMenuGeneratedBackground();
+        $newBackground = $currentBackground;
+
+        if ($request->hasFile('generated_background')) {
+            try {
+                $newBackground = (new ImageOptimizer(1600, 88))->optimize($request->file('generated_background'), 'menu-virtual/backgrounds');
+            } catch (\Throwable $e) {
+                return back()->withInput()->with('error', 'No se pudo procesar el fondo del menú: ' . $e->getMessage());
+            }
+
+            if ($currentBackground !== '' && $currentBackground !== $newBackground) {
+                Storage::disk('public')->delete($currentBackground);
+            }
+        } elseif ($request->boolean('remove_generated_background')) {
+            if ($currentBackground !== '') {
+                Storage::disk('public')->delete($currentBackground);
+            }
+            $newBackground = '';
+        }
+
         Setting::setVirtualMenuEnabled($request->boolean('enabled'));
         Setting::setVirtualMenuDomain($request->input('domain'));
         Setting::setVirtualMenuNames($menuNames);
@@ -166,6 +196,8 @@ class VirtualMenuController extends Controller
         Setting::setVirtualMenuImage($newImage);
         Setting::setVirtualMenuImageOnly($request->boolean('menu_image_only'));
         Setting::setVirtualMenuUseGeneratedImage($request->boolean('use_generated_image'));
+        Setting::setVirtualMenuImageStyle((string) ($request->input('image_style') ?: 'moderno'));
+        Setting::setVirtualMenuGeneratedBackground($newBackground);
 
         return redirect()->route('virtual-menu.index')
             ->with('success', 'Menú Virtual actualizado correctamente.');

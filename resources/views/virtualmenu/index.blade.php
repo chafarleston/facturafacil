@@ -120,6 +120,40 @@
                     </p>
                     <div class="row">
                         <div class="col-md-7">
+                            <div class="form-group">
+                                <label for="image_style"><i class="fas fa-palette"></i> Diseño / fondo del afiche</label>
+                                <select name="image_style" id="image_style" class="form-control">
+                                    @foreach([
+                                        'moderno' => 'Moderno (degradado + tarjetas de vidrio)',
+                                        'clasico' => 'Clásico elegante (papel crema)',
+                                        'trama' => 'Trama de colores (geometría)',
+                                        'formas' => 'Formas abstractas (círculos de color)',
+                                        'oscuro' => 'Oscuro premium',
+                                    ] as $styleKey => $styleLabel)
+                                        <option value="{{ $styleKey }}" {{ old('image_style', $imageStyle) === $styleKey ? 'selected' : '' }}>
+                                            {{ $styleLabel }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                <small class="text-muted">Los colores se toman del tema de la página web de la empresa.</small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="generated_background"><i class="fas fa-image"></i> Fondo personalizado (opcional)</label>
+                                <input type="file" name="generated_background" id="generated_background" class="form-control-file" accept="image/jpeg,image/png,image/webp">
+                                <small class="text-muted">JPG, PNG o WEBP, máx. 5 MB. Se aplica detrás del afiche con una capa para mantener la legibilidad.</small>
+                            </div>
+                            @if($generatedBackgroundUrl)
+                                <div class="form-group">
+                                    <div class="custom-control custom-checkbox mb-2">
+                                        <input class="custom-control-input" type="checkbox" name="remove_generated_background" id="remove_generated_background" value="1">
+                                        <label class="custom-control-label" for="remove_generated_background">Quitar fondo personalizado</label>
+                                    </div>
+                                    <div class="text-muted small mb-1">Fondo actual:</div>
+                                    <img src="{{ $generatedBackgroundUrl }}" alt="Fondo actual del menú generado" style="max-width:160px; max-height:200px; width:auto; height:auto; border:1px solid #dee2e6; border-radius:6px;">
+                                </div>
+                            @endif
+
                             <div class="custom-control custom-checkbox mb-3">
                                 <input class="custom-control-input" type="checkbox" name="use_generated_image" id="use_generated_image" value="1"
                                     {{ old('use_generated_image', $useGeneratedImage) ? 'checked' : '' }}>

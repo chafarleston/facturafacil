@@ -296,6 +296,32 @@ class Setting extends Model
         static::set('menu_virtual_use_generated_image', $enabled ? '1' : '0');
     }
 
+    public static function virtualMenuImageStyle(): string
+    {
+        $style = (string) static::get('menu_virtual_image_style', 'moderno');
+
+        return in_array($style, ['moderno', 'clasico', 'trama', 'formas', 'oscuro'], true) ? $style : 'moderno';
+    }
+
+    public static function setVirtualMenuImageStyle(string $style): void
+    {
+        if (! in_array($style, ['moderno', 'clasico', 'trama', 'formas', 'oscuro'], true)) {
+            $style = 'moderno';
+        }
+
+        static::set('menu_virtual_image_style', $style);
+    }
+
+    public static function virtualMenuGeneratedBackground(): string
+    {
+        return (string) static::get('menu_virtual_generated_background', '');
+    }
+
+    public static function setVirtualMenuGeneratedBackground(string $path): void
+    {
+        static::set('menu_virtual_generated_background', trim($path));
+    }
+
     public static function showProductImages(string $module): bool
     {
         return static::get('img_products_' . $module, '0') === '1';
