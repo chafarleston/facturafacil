@@ -116,6 +116,44 @@
                         @endfor
                     </div>
 
+                    <hr>
+
+                    <div class="alert alert-warning mb-3">
+                        <i class="fas fa-star"></i>
+                        <b>Menú Recomendación:</b> agrega hasta 3 recomendaciones con su respectivo precio.
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-7">
+                            <h5 class="mb-3"><i class="fas fa-star"></i> Menú Recomendación (3)</h5>
+                            @for($i = 0; $i < 3; $i++)
+                                <div class="form-group">
+                                    <label for="recommended_name_{{ $i }}">Recomendación {{ $i + 1 }}</label>
+                                    <input type="text" name="recommended_names[]" id="recommended_name_{{ $i }}" class="form-control"
+                                           maxlength="150" placeholder="Escribe el nombre de la recomendación"
+                                           value="{{ old('recommended_names.' . $i, $recommendedNames[$i] ?? '') }}">
+                                </div>
+                            @endfor
+                        </div>
+
+                        <div class="col-md-5">
+                            <h5 class="mb-3"><i class="fas fa-money-bill-wave"></i> Precio de recomendación</h5>
+                            @for($i = 0; $i < 3; $i++)
+                                <div class="form-group">
+                                    <label for="recommended_price_{{ $i }}">Precio Recomendación {{ $i + 1 }}</label>
+                                    <div class="input-group">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text">S/</span>
+                                        </div>
+                                        <input type="number" name="recommended_prices[]" id="recommended_price_{{ $i }}" class="form-control"
+                                               min="0" max="999999.99" step="0.01" placeholder="0.00"
+                                               value="{{ old('recommended_prices.' . $i, $recommendedPrices[$i] ?? '') }}">
+                                    </div>
+                                </div>
+                            @endfor
+                        </div>
+                    </div>
+
                 </div>
 
                 <div class="card-footer">

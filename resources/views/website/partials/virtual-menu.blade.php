@@ -1,13 +1,14 @@
 @php
     $virtualMenus = $virtualMenus ?? [];
     $virtualSeconds = $virtualSeconds ?? [];
+    $virtualRecommended = $virtualRecommended ?? [];
     $virtualTheme = $web['template'] ?? 'modern';
     $virtualPrimary = $web['primary_color'] ?: '#e94560';
     $virtualSecondary = $web['secondary_color'] ?: '#3a1c4a';
     $virtualFont = $web['font'] ?: 'Poppins';
 @endphp
 
-@if(count($virtualMenus) || count($virtualSeconds))
+@if(count($virtualMenus) || count($virtualSeconds) || count($virtualRecommended))
 <section id="menu-virtual" class="vm-section" data-vm-theme="{{ $virtualTheme }}" style="--vm-primary: {{ $virtualPrimary }}; --vm-secondary: {{ $virtualSecondary }}; --vm-font: '{{ $virtualFont }}', sans-serif;">
     <style>
         #menu-virtual.vm-section {
@@ -361,6 +362,35 @@
                                     <div class="vm-name">{{ $second['name'] }}</div>
                                 </div>
                             </div>
+                        </div>
+                    </article>
+                @endforeach
+            </div>
+        @endif
+
+        @if(count($virtualRecommended))
+            <div class="vm-subhead">
+                <h3>Menú Recomendación</h3>
+                <span>{{ count($virtualRecommended) }} {{ count($virtualRecommended) === 1 ? 'opción' : 'opciones' }}</span>
+            </div>
+            <div class="vm-grid">
+                @foreach($virtualRecommended as $item)
+                    <article class="vm-card">
+                        <div class="vm-card-head">
+                            <span class="vm-number">Recomendación {{ $item['number'] }}</span>
+                        </div>
+                        <div class="vm-card-body">
+                            <div class="vm-item">
+                                <span class="vm-icon"><i class="ph-duotone ph-star"></i></span>
+                                <div class="vm-item-body">
+                                    <span class="vm-role">Recomendación</span>
+                                    <div class="vm-name">{{ $item['name'] }}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="vm-card-foot">
+                            <span>Precio recomendado</span>
+                            <strong>S/ {{ number_format($item['price'], 2) }}</strong>
                         </div>
                     </article>
                 @endforeach

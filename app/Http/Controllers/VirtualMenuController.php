@@ -33,6 +33,8 @@ class VirtualMenuController extends Controller
         $menuNames = array_pad(Setting::virtualMenuNames(), 5, '');
         $secondNames = array_pad(Setting::virtualMenuSecondNames(), 5, '');
         $menuPrices = array_pad(Setting::virtualMenuPrices(), 5, '');
+        $recommendedNames = array_pad(Setting::virtualMenuRecommendedNames(), 3, '');
+        $recommendedPrices = array_pad(Setting::virtualMenuRecommendedPrices(), 3, '');
         $enabled = Setting::isVirtualMenuEnabled();
         $domain = Setting::virtualMenuDomain();
         $publicUrl = $this->publicUrl();
@@ -43,6 +45,8 @@ class VirtualMenuController extends Controller
             'menuNames',
             'secondNames',
             'menuPrices',
+            'recommendedNames',
+            'recommendedPrices',
             'enabled',
             'domain',
             'publicUrl',
@@ -63,6 +67,10 @@ class VirtualMenuController extends Controller
             'second_names.*' => 'nullable|string|max:150',
             'menu_prices' => 'nullable|array|max:5',
             'menu_prices.*' => 'nullable|numeric|min:0|max:999999.99',
+            'recommended_names' => 'nullable|array|max:3',
+            'recommended_names.*' => 'nullable|string|max:150',
+            'recommended_prices' => 'nullable|array|max:3',
+            'recommended_prices.*' => 'nullable|numeric|min:0|max:999999.99',
         ]);
 
         $menuNames = collect($request->input('menu_names', []))
@@ -92,11 +100,31 @@ class VirtualMenuController extends Controller
             $menuPrices[] = 0;
         }
 
+        $recommendedNames = collect($request->input('recommended_names', []))
+            ->map(fn ($name) => trim((string) $name))
+            ->take(3)
+            ->values()
+            ->all();
+        while (count($recommendedNames) < 3) {
+            $recommendedNames[] = '';
+        }
+
+        $recommendedPrices = collect($request->input('recommended_prices', []))
+            ->map(fn ($price) => is_numeric($price) ? round((float) $price, 2) : 0)
+            ->take(3)
+            ->values()
+            ->all();
+        while (count($recommendedPrices) < 3) {
+            $recommendedPrices[] = 0;
+        }
+
         Setting::setVirtualMenuEnabled($request->boolean('enabled'));
         Setting::setVirtualMenuDomain($request->input('domain'));
         Setting::setVirtualMenuNames($menuNames);
         Setting::setVirtualMenuSecondNames($secondNames);
         Setting::setVirtualMenuPrices($menuPrices);
+        Setting::setVirtualMenuRecommendedNames($recommendedNames);
+        Setting::setVirtualMenuRecommendedPrices($recommendedPrices);
 
         return redirect()->route('virtual-menu.index')
             ->with('success', 'Menú Virtual actualizado correctamente.');
@@ -112,9 +140,10 @@ class VirtualMenuController extends Controller
         $data = app(VirtualMenuDataService::class)->data();
         $menus = $data['menus'];
         $seconds = $data['seconds'];
+        $recommended = $data['recommended'];
 
         $web = app(WebBrandingService::class)->for($company);
 
-        return view('virtualmenu.show', compact('company', 'menus', 'seconds', 'web'));
+        return view('virtualmenu.show', compact('company', 'menus', 'seconds', 'recommended', 'web'));
     }
 }

@@ -242,6 +242,30 @@ class Setting extends Model
         static::set('menu_virtual_prices', json_encode(array_values($prices)));
     }
 
+    public static function virtualMenuRecommendedNames(): array
+    {
+        $names = json_decode((string) static::get('menu_virtual_recommended_names', '[]'), true);
+
+        return is_array($names) ? array_values($names) : [];
+    }
+
+    public static function setVirtualMenuRecommendedNames(array $names): void
+    {
+        static::set('menu_virtual_recommended_names', json_encode(array_values($names)));
+    }
+
+    public static function virtualMenuRecommendedPrices(): array
+    {
+        $prices = json_decode((string) static::get('menu_virtual_recommended_prices', '[]'), true);
+
+        return is_array($prices) ? array_values($prices) : [];
+    }
+
+    public static function setVirtualMenuRecommendedPrices(array $prices): void
+    {
+        static::set('menu_virtual_recommended_prices', json_encode(array_values($prices)));
+    }
+
     public static function showProductImages(string $module): bool
     {
         return static::get('img_products_' . $module, '0') === '1';

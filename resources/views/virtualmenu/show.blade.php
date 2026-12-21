@@ -368,7 +368,7 @@
             </div>
             <span class="kicker">Menú Virtual</span>
             <h1>Nuestros menús</h1>
-            <p>Consulta nuestros menús y entradas disponibles.</p>
+            <p>Consulta nuestros menús, entradas y recomendaciones disponibles.</p>
         </header>
 
         @if(count($menus))
@@ -402,7 +402,9 @@
                     </article>
                 @endforeach
             </div>
-        @else
+        @endif
+
+        @if(count($menus) === 0 && count($seconds) === 0 && count($recommended ?? []) === 0)
             <div class="empty">
                 <i class="fas fa-book-open"></i>
                 <h2>Menú virtual en preparación</h2>
@@ -430,6 +432,36 @@
                                     <div class="product-name">{{ $second['name'] }}</div>
                                 </div>
                             </div>
+                        </div>
+                    </article>
+                @endforeach
+            </div>
+        @endif
+
+        @if(count($recommended ?? []))
+            <div class="section-head">
+                <h2>Menú Recomendación</h2>
+                <span>{{ count($recommended) }} {{ count($recommended) === 1 ? 'opción' : 'opciones' }}</span>
+            </div>
+
+            <div class="menu-grid">
+                @foreach($recommended as $item)
+                    <article class="combo">
+                        <div class="combo-head">
+                            <span class="combo-number">Recomendación {{ $item['number'] }}</span>
+                        </div>
+                        <div class="combo-products">
+                            <div class="product">
+                                <span class="product-icon"><i class="fas fa-star"></i></span>
+                                <div class="product-body">
+                                    <span class="product-role">Recomendación</span>
+                                    <div class="product-name">{{ $item['name'] }}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="combo-footer">
+                            <span>Precio recomendado</span>
+                            <strong>S/ {{ number_format($item['price'], 2) }}</strong>
                         </div>
                     </article>
                 @endforeach

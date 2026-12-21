@@ -11,6 +11,8 @@ class VirtualMenuDataService
         $menuNames = array_pad(Setting::virtualMenuNames(), 5, '');
         $secondNames = array_pad(Setting::virtualMenuSecondNames(), 5, '');
         $menuPrices = array_pad(Setting::virtualMenuPrices(), 5, 0);
+        $recommendedNames = array_pad(Setting::virtualMenuRecommendedNames(), 3, '');
+        $recommendedPrices = array_pad(Setting::virtualMenuRecommendedPrices(), 3, 0);
 
         $menus = [];
         foreach ($menuNames as $index => $name) {
@@ -45,6 +47,20 @@ class VirtualMenuDataService
             ];
         }
 
-        return compact('menus', 'seconds');
+        $recommended = [];
+        foreach ($recommendedNames as $index => $name) {
+            $name = trim((string) $name);
+            if ($name === '') {
+                continue;
+            }
+
+            $recommended[] = [
+                'number' => $index + 1,
+                'name' => $name,
+                'price' => (float) ($recommendedPrices[$index] ?? 0),
+            ];
+        }
+
+        return compact('menus', 'seconds', 'recommended');
     }
 }
