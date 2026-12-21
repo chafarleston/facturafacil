@@ -322,6 +322,24 @@ class Setting extends Model
         static::set('menu_virtual_generated_background', trim($path));
     }
 
+    public static function virtualMenuImageLayout(): array
+    {
+        $layout = json_decode((string) static::get('menu_virtual_image_layout', ''), true);
+
+        return is_array($layout) ? $layout : [];
+    }
+
+    public static function setVirtualMenuImageLayout(?array $layout): void
+    {
+        if (empty($layout)) {
+            static::set('menu_virtual_image_layout', '');
+
+            return;
+        }
+
+        static::set('menu_virtual_image_layout', json_encode($layout, JSON_UNESCAPED_UNICODE));
+    }
+
     public static function showProductImages(string $module): bool
     {
         return static::get('img_products_' . $module, '0') === '1';

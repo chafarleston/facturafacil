@@ -6,7 +6,9 @@ use App\Models\Company;
 use App\Models\Setting;
 use App\Services\ImageOptimizer;
 use App\Services\VirtualMenuDataService;
+use App\Services\VirtualMenuEditorService;
 use App\Services\VirtualMenuImageService;
+use App\Services\VirtualMenuLayoutNormalizer;
 use App\Services\VirtualPrebillQrService;
 use App\Services\WebBrandingService;
 use Illuminate\Http\Request;
@@ -24,7 +26,7 @@ class VirtualMenuController extends Controller
         $domain = Setting::virtualMenuDomain();
 
         return $domain !== ''
-            ? rtrim($domain, '/') . '/menuvirtual'
+            ? rtrim($domain, '/').'/menuvirtual'
             : url('/menuvirtual');
     }
 
@@ -44,16 +46,18 @@ class VirtualMenuController extends Controller
         $qr = VirtualPrebillQrService::dataUri($publicUrl, 320);
         $menuImage = Setting::virtualMenuImage();
         $menuImageUrl = ($menuImage !== '' && Storage::disk('public')->exists($menuImage))
-            ? asset('storage/' . $menuImage)
+            ? asset('storage/'.$menuImage)
             : null;
         $menuImageOnly = Setting::virtualMenuImageOnly();
         $useGeneratedImage = Setting::virtualMenuUseGeneratedImage();
         $imageStyle = Setting::virtualMenuImageStyle();
         $generatedBackground = Setting::virtualMenuGeneratedBackground();
         $generatedBackgroundUrl = ($generatedBackground !== '' && Storage::disk('public')->exists($generatedBackground))
-            ? asset('storage/' . $generatedBackground)
+            ? asset('storage/'.$generatedBackground)
             : null;
         $generatedImageVersion = app(VirtualMenuDataService::class)->data()['generatedVersion'];
+        $savedImageLayout = Setting::virtualMenuImageLayout();
+        $posterEditor = app(VirtualMenuEditorService::class)->editorData($company, $imageStyle, $savedImageLayout);
 
         return view('virtualmenu.index', compact(
             'company',
@@ -71,7 +75,9 @@ class VirtualMenuController extends Controller
             'useGeneratedImage',
             'imageStyle',
             'generatedBackgroundUrl',
-            'generatedImageVersion'
+            'generatedImageVersion',
+            'savedImageLayout',
+            'posterEditor'
         ));
     }
 
@@ -99,7 +105,21 @@ class VirtualMenuController extends Controller
             'image_style' => 'nullable|in:moderno,clasico,trama,formas,oscuro',
             'generated_background' => 'nullable|image|mimetypes:image/jpeg,image/png,image/webp|max:5120',
             'remove_generated_background' => 'nullable|boolean',
+            'image_layout' => 'nullable|string|max:60000',
         ]);
+
+        $layoutProvided = $request->exists('image_layout');
+        $layoutToSave = null;
+        if ($layoutProvided) {
+            $rawLayout = trim((string) $request->input('image_layout'));
+            if ($rawLayout !== '') {
+                $decodedLayout = json_decode($rawLayout, true);
+                if (! is_array($decodedLayout)) {
+                    return back()->withInput()->with('error', 'El diseño gráfico del afiche no es válido.');
+                }
+                $layoutToSave = app(VirtualMenuLayoutNormalizer::class)->normalizeDesign($decodedLayout);
+            }
+        }
 
         $menuNames = collect($request->input('menu_names', []))
             ->map(fn ($name) => trim((string) $name))
@@ -153,7 +173,7 @@ class VirtualMenuController extends Controller
             try {
                 $newImage = (new ImageOptimizer(1600, 90))->optimize($request->file('menu_image'), 'menu-virtual');
             } catch (\Throwable $e) {
-                return back()->withInput()->with('error', 'No se pudo procesar la imagen del menú: ' . $e->getMessage());
+                return back()->withInput()->with('error', 'No se pudo procesar la imagen del menú: '.$e->getMessage());
             }
 
             if ($currentImage !== '' && $currentImage !== $newImage) {
@@ -173,7 +193,7 @@ class VirtualMenuController extends Controller
             try {
                 $newBackground = (new ImageOptimizer(1600, 88))->optimize($request->file('generated_background'), 'menu-virtual/backgrounds');
             } catch (\Throwable $e) {
-                return back()->withInput()->with('error', 'No se pudo procesar el fondo del menú: ' . $e->getMessage());
+                return back()->withInput()->with('error', 'No se pudo procesar el fondo del menú: '.$e->getMessage());
             }
 
             if ($currentBackground !== '' && $currentBackground !== $newBackground) {
@@ -198,6 +218,9 @@ class VirtualMenuController extends Controller
         Setting::setVirtualMenuUseGeneratedImage($request->boolean('use_generated_image'));
         Setting::setVirtualMenuImageStyle((string) ($request->input('image_style') ?: 'moderno'));
         Setting::setVirtualMenuGeneratedBackground($newBackground);
+        if ($layoutProvided) {
+            Setting::setVirtualMenuImageLayout($layoutToSave);
+        }
 
         return redirect()->route('virtual-menu.index')
             ->with('success', 'Menú Virtual actualizado correctamente.');
@@ -220,8 +243,43 @@ class VirtualMenuController extends Controller
 
         return response($binary, 200, [
             'Content-Type' => 'image/jpeg',
-            'Content-Disposition' => ($download ? 'attachment' : 'inline') . '; filename="menu-virtual.jpg"',
+            'Content-Disposition' => ($download ? 'attachment' : 'inline').'; filename="menu-virtual.jpg"',
             'Cache-Control' => 'private, max-age=0, must-revalidate',
+        ]);
+    }
+
+    /**
+     * Genera una vista previa del afiche con el diseño/estilo aún no guardados.
+     */
+    public function previewImage(Request $request)
+    {
+        $this->authorizeSettings();
+
+        $style = $request->input('style');
+        if (! is_string($style) || ! in_array($style, VirtualMenuImageService::STYLES, true)) {
+            $style = null;
+        }
+
+        $layout = null;
+        if ($request->exists('layout')) {
+            $raw = $request->input('layout');
+            if (is_string($raw)) {
+                if (strlen($raw) > 100000) {
+                    abort(422);
+                }
+                $raw = trim($raw) === '' ? [] : json_decode($raw, true);
+            }
+            if (! is_array($raw)) {
+                abort(422);
+            }
+            $layout = app(VirtualMenuLayoutNormalizer::class)->normalizeDesign($raw);
+        }
+
+        $binary = app(VirtualMenuImageService::class)->render(null, $style, $layout);
+
+        return response($binary, 200, [
+            'Content-Type' => 'image/jpeg',
+            'Cache-Control' => 'no-store, no-cache, must-revalidate',
         ]);
     }
 

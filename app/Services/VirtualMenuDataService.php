@@ -65,7 +65,7 @@ class VirtualMenuDataService
 
         $imagePath = Setting::virtualMenuImage();
         $uploadedImageUrl = ($imagePath !== '' && Storage::disk('public')->exists($imagePath))
-            ? asset('storage/' . $imagePath)
+            ? asset('storage/'.$imagePath)
             : null;
         $imageOnly = Setting::virtualMenuImageOnly();
         $useGenerated = Setting::virtualMenuUseGeneratedImage();
@@ -78,7 +78,7 @@ class VirtualMenuDataService
             Setting::web('logo', ''), Setting::web('primary_color', ''), Setting::web('secondary_color', ''),
             $company?->nombre_comercial, $company?->razon_social,
             $company?->telefono, $company?->direccion, $company?->logo,
-            $imageStyle, $generatedBackground,
+            $imageStyle, $generatedBackground, Setting::virtualMenuImageLayout(),
         ]);
         $generatedVersion = substr(md5((string) $versionSource), 0, 10);
 

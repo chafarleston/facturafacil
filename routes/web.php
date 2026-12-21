@@ -248,6 +248,7 @@ Route::get('/customers/search', [CustomerApiController::class, 'search'])->name(
     Route::get('/menu-virtual', [\App\Http\Controllers\VirtualMenuController::class, 'index'])->name('virtual-menu.index');
     Route::post('/menu-virtual', [\App\Http\Controllers\VirtualMenuController::class, 'update'])->name('virtual-menu.update');
     Route::get('/menu-virtual/image', [\App\Http\Controllers\VirtualMenuController::class, 'image'])->name('virtual-menu.image');
+    Route::post('/menu-virtual/image/preview', [\App\Http\Controllers\VirtualMenuController::class, 'previewImage'])->name('virtual-menu.image.preview');
     Route::get('/restaurant/kitchen', [RestaurantController::class, 'kitchenIndex'])->name('restaurant.kitchen');
     Route::get('/restaurant/kitchen/cocina', function () { return redirect('/restaurant/kitchen?kds=cocina'); })->name('restaurant.kitchen.cocina');
     Route::get('/restaurant/kitchen/cocina2', function () { return redirect('/restaurant/kitchen?kds=cocina2'); })->name('restaurant.kitchen.cocina2');

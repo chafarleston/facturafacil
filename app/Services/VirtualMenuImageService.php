@@ -10,13 +10,13 @@ class VirtualMenuImageService
 {
     public const STYLES = ['moderno', 'clasico', 'trama', 'formas', 'oscuro'];
 
-    private const WIDTH = 1200;
+    public const WIDTH = 1200;
 
-    private const HEIGHT = 1700;
+    public const HEIGHT = 1700;
 
-    private string $serifBold;
+    public string $serifBold;
 
-    private string $serif;
+    public string $serif;
 
     private string $sansBold;
 
@@ -51,23 +51,19 @@ class VirtualMenuImageService
     /**
      * Genera el afiche del menú virtual (JPEG) con los datos y estilo configurados.
      */
-    public function render(?Company $company = null, ?string $styleOverride = null): string
+    public function render(?Company $company = null, ?string $styleOverride = null, ?array $layoutOverride = null): string
     {
-        $company = $company ?: Company::getMainCompany();
-        $data = app(VirtualMenuDataService::class)->data();
-        $branding = $company ? app(WebBrandingService::class)->for($company) : [];
-
-        $companyName = trim((string) ($branding['company_name'] ?? ($company->nombre_comercial ?: $company->razon_social ?? '')));
-        if ($companyName === '') {
-            $companyName = 'Menú del Día';
-        }
+        $context = app(VirtualMenuContextService::class)->resolve($company, $styleOverride);
+        $company = $context['company'];
+        $data = $context['data'];
+        $branding = $context['branding'];
+        $companyName = $context['companyName'];
+        $style = $context['style'];
 
         $primary = $this->parseHex($branding['primary_color'] ?? '#e94560', [233, 69, 96]);
         $secondary = $this->parseHex($branding['secondary_color'] ?? '#3a1c4a', [58, 28, 74]);
-        $style = ($styleOverride !== null && in_array($styleOverride, self::STYLES, true))
-            ? $styleOverride
-            : Setting::virtualMenuImageStyle();
         $dark = in_array($style, ['moderno', 'oscuro'], true);
+        $design = app(VirtualMenuLayoutNormalizer::class)->normalizeDesign($layoutOverride !== null ? $layoutOverride : Setting::virtualMenuImageLayout());
 
         $backgroundPath = Setting::virtualMenuGeneratedBackground();
         $backgroundFile = ($backgroundPath !== '' && Storage::disk('public')->exists($backgroundPath))
@@ -90,14 +86,33 @@ class VirtualMenuImageService
         // Busca la escala más grande que quepa para aprovechar el afiche.
         $scale = 1.4;
         do {
-            $layout = $this->layout($companyName, $logo, $sections, $company, $colors, $scale);
+            $layout = $this->layout($companyName, $logo, $sections, $company, $colors, $scale, $design['blocks']);
             if ($layout['height'] <= self::HEIGHT - 54) {
                 break;
             }
             $scale -= 0.05;
         } while ($scale > 0.5);
 
-        foreach ($layout['ops'] as $op) {
+        $ops = $layout['ops'];
+        foreach ($design['extras'] as $extra) {
+            if (empty($extra['visible']) || trim((string) $extra['text']) === '') {
+                continue;
+            }
+            $ops[] = [
+                'type' => 'extra',
+                'text' => $extra['text'],
+                'x' => $extra['x'],
+                'y' => $extra['y'],
+                'w' => $extra['w'],
+                'h' => $extra['h'],
+                'font_size' => $extra['font_size'],
+                'bold' => $extra['bold'],
+                'align' => $extra['align'],
+                'color' => $extra['color'],
+            ];
+        }
+
+        foreach ($ops as $op) {
             if ($op['type'] === 'panel') {
                 $this->drawPanel($im, $op);
             } elseif ($op['type'] === 'image') {
@@ -114,14 +129,16 @@ class VirtualMenuImageService
                 imagesetthickness($im, 1);
             } elseif ($op['type'] === 'text') {
                 if (! empty($op['spacing'])) {
-                    $this->drawSpacedText($im, $op['text'], $op['size'], $op['y'], $op['color'], $op['font'], $op['spacing']);
+                    $this->drawSpacedText($im, $op['text'], $op['size'], $op['y'], $op['color'], $op['font'], $op['spacing'], (int) ($op['x_offset'] ?? 0));
                 } else {
                     $w = $this->textWidth($op['size'], $op['font'], $op['text']);
-                    $x = (int) round((self::WIDTH - $w) / 2);
+                    $x = (int) round((self::WIDTH - $w) / 2) + (int) ($op['x_offset'] ?? 0);
                     imagettftext($im, $op['size'], 0, $x, $op['y'], $op['color'], $op['font'], $op['text']);
                 }
             } elseif ($op['type'] === 'item') {
                 $this->drawItem($im, $op, $colors['text'], $colors['price']);
+            } elseif ($op['type'] === 'extra') {
+                $this->drawExtra($im, $op, $colors);
             }
         }
 
@@ -388,7 +405,7 @@ class VirtualMenuImageService
     /**
      * Arma las secciones visibles del afiche a partir de la configuración.
      */
-    private function buildSections(array $data): array
+    public function buildSections(array $data): array
     {
         $sections = [];
 
@@ -396,6 +413,7 @@ class VirtualMenuImageService
         $seconds = array_values(array_filter($seconds, fn ($name) => $name !== ''));
         if ($seconds) {
             $sections[] = [
+                'key' => 'entradas',
                 'title' => 'ENTRADAS',
                 'items' => array_map(fn ($name) => ['name' => $name, 'price' => null], $seconds),
             ];
@@ -412,6 +430,7 @@ class VirtualMenuImageService
         }
         if ($menus) {
             $sections[] = [
+                'key' => 'menus',
                 'title' => 'MENÚS',
                 'items' => $menus,
             ];
@@ -428,6 +447,7 @@ class VirtualMenuImageService
         }
         if ($recommended) {
             $sections[] = [
+                'key' => 'recomendacion',
                 'title' => 'RECOMENDACIÓN',
                 'items' => $recommended,
             ];
@@ -439,7 +459,7 @@ class VirtualMenuImageService
     /**
      * Calcula posiciones, tarjetas y tamaños; reduce la escala si no cabe.
      */
-    private function layout(string $companyName, ?array $logo, array $sections, ?Company $company, array $colors, float $scale): array
+    public function layout(string $companyName, ?array $logo, array $sections, ?Company $company, array $colors, float $scale, array $blocks = []): array
     {
         $ops = [];
         $y = 60;
@@ -449,6 +469,7 @@ class VirtualMenuImageService
             $cardX2 = (int) round((self::WIDTH + $logo['w']) / 2) + 26;
             $ops[] = [
                 'type' => 'panel',
+                'group' => 'company',
                 'x1' => $cardX1,
                 'x2' => $cardX2,
                 'y1' => $y - 18,
@@ -459,6 +480,7 @@ class VirtualMenuImageService
             ];
             $ops[] = [
                 'type' => 'image',
+                'group' => 'company',
                 'resource' => $logo['resource'],
                 'x' => (int) round((self::WIDTH - $logo['w']) / 2),
                 'y' => $y,
@@ -474,6 +496,7 @@ class VirtualMenuImageService
         $nameSize = $this->fitSpacedSize($companyText, $logo ? 36 : 60, $this->serifBold, 2, self::WIDTH - 190);
         $ops[] = [
             'type' => 'text',
+            'group' => 'company',
             'text' => $companyText,
             'size' => $nameSize,
             'y' => $y + $nameSize,
@@ -486,6 +509,7 @@ class VirtualMenuImageService
         $titleSize = $this->fitSpacedSize('MENÚ DEL DÍA', 76, $this->serifBold, 4, self::WIDTH - 170);
         $ops[] = [
             'type' => 'text',
+            'group' => 'title',
             'text' => 'MENÚ DEL DÍA',
             'size' => $titleSize,
             'y' => $y + $titleSize,
@@ -498,6 +522,7 @@ class VirtualMenuImageService
         // Barra de acento central.
         $ops[] = [
             'type' => 'panel',
+            'group' => 'title',
             'x1' => self::WIDTH / 2 - 70,
             'x2' => self::WIDTH / 2 + 70,
             'y1' => $y + 8,
@@ -530,9 +555,11 @@ class VirtualMenuImageService
             $y += $sIdx === 0 ? 4 : $sectionGap;
             $panelIndex = count($ops);
             $panelTop = $y - 18;
+            $group = $section['key'] ?? 'content';
 
             $ops[] = [
                 'type' => 'text',
+                'group' => $group,
                 'text' => $section['title'].':',
                 'size' => $sectionSize,
                 'y' => $y + $sectionSize,
@@ -554,6 +581,7 @@ class VirtualMenuImageService
                     foreach ($lines as $line) {
                         $ops[] = [
                             'type' => 'text',
+                            'group' => $group,
                             'text' => $line,
                             'size' => $itemSize,
                             'y' => $y + $itemSize,
@@ -566,6 +594,7 @@ class VirtualMenuImageService
                         $priceSize = max(15, $itemSize - 4);
                         $ops[] = [
                             'type' => 'text',
+                            'group' => $group,
                             'text' => $priceStr,
                             'size' => $priceSize,
                             'y' => $y + $priceSize,
@@ -577,6 +606,7 @@ class VirtualMenuImageService
                 } else {
                     $ops[] = [
                         'type' => 'item',
+                        'group' => $group,
                         'name' => $lines[0],
                         'price' => $priceStr,
                         'size' => $itemSize,
@@ -593,6 +623,7 @@ class VirtualMenuImageService
             // Tarjeta translúcida detrás de la sección.
             array_splice($ops, $panelIndex, 0, [[
                 'type' => 'panel',
+                'group' => $group,
                 'x1' => 70,
                 'x2' => self::WIDTH - 70,
                 'y1' => $panelTop,
@@ -609,12 +640,13 @@ class VirtualMenuImageService
 
         if ($phone !== '' || $address !== '') {
             $y += 6;
-            $ops[] = ['type' => 'line', 'x1' => 130, 'x2' => self::WIDTH - 130, 'y' => $y, 'color' => $colors['line'], 'thickness' => 2];
+            $ops[] = ['type' => 'line', 'group' => 'footer', 'x1' => 130, 'x2' => self::WIDTH - 130, 'y' => $y, 'color' => $colors['line'], 'thickness' => 2];
             $y += 30;
 
             if ($phone !== '') {
                 $ops[] = [
                     'type' => 'text',
+                    'group' => 'footer',
                     'text' => 'DELIVERY: '.$phone,
                     'size' => 34,
                     'y' => $y + 34,
@@ -629,6 +661,7 @@ class VirtualMenuImageService
                 foreach ($addrLines as $line) {
                     $ops[] = [
                         'type' => 'text',
+                        'group' => 'footer',
                         'text' => $line,
                         'size' => 32,
                         'y' => $y + 32,
@@ -641,6 +674,41 @@ class VirtualMenuImageService
         }
 
         $y += 34;
+
+        // Desplazamientos guardados desde el editor gráfico por bloque.
+        if ($blocks) {
+            foreach ($ops as &$op) {
+                $group = $op['group'] ?? null;
+                if (! $group || ! isset($blocks[$group])) {
+                    continue;
+                }
+                $dx = (int) round((float) ($blocks[$group]['dx'] ?? 0));
+                $dy = (int) round((float) ($blocks[$group]['dy'] ?? 0));
+                if ($dx === 0 && $dy === 0) {
+                    continue;
+                }
+                if ($op['type'] === 'panel') {
+                    $op['x1'] += $dx;
+                    $op['x2'] += $dx;
+                    $op['y1'] += $dy;
+                    $op['y2'] += $dy;
+                } elseif ($op['type'] === 'line') {
+                    $op['x1'] += $dx;
+                    $op['x2'] += $dx;
+                    $op['y'] += $dy;
+                } elseif ($op['type'] === 'image') {
+                    $op['x'] += $dx;
+                    $op['y'] += $dy;
+                } elseif ($op['type'] === 'text') {
+                    $op['y'] += $dy;
+                    $op['x_offset'] = $dx;
+                } elseif ($op['type'] === 'item') {
+                    $op['y'] += $dy;
+                    $op['x_offset'] = $dx;
+                }
+            }
+            unset($op);
+        }
 
         return ['ops' => $ops, 'height' => $y];
     }
@@ -659,7 +727,7 @@ class VirtualMenuImageService
         $gap = 22;
 
         $totalW = $nameW + $gap + $priceW;
-        $x = (int) round((self::WIDTH - $totalW) / 2);
+        $x = (int) round((self::WIDTH - $totalW) / 2) + (int) ($op['x_offset'] ?? 0);
         $baseline = $op['y'] + $size;
 
         imagettftext($im, $size, 0, $x, $baseline, $textColor, $this->serif, $name);
@@ -667,9 +735,56 @@ class VirtualMenuImageService
     }
 
     /**
+     * Dibuja un texto adicional del editor gráfico dentro de su caja.
+     */
+    private function drawExtra(\GdImage $im, array $op, array $colors): void
+    {
+        $text = trim((string) $op['text']);
+        if ($text === '') {
+            return;
+        }
+
+        $font = ! empty($op['bold']) ? $this->serifBold : $this->serif;
+        $size = max(10, (int) round((float) $op['font_size']));
+        $x = (int) round((float) $op['x']);
+        $y = (int) round((float) $op['y']);
+        $width = max(40, (int) round((float) $op['w']));
+        $height = max(24, (int) round((float) $op['h']));
+        $align = in_array($op['align'] ?? 'center', ['left', 'center', 'right'], true) ? $op['align'] : 'center';
+        $colorKey = match ($op['color'] ?? 'auto') {
+            'accent' => 'heading',
+            'price' => 'price',
+            default => 'text',
+        };
+        $color = $colors[$colorKey] ?? $colors['text'];
+
+        $lines = $this->wrapText($text, $font, $size, $width);
+        $lineHeight = max(1, (int) round($size * 1.28));
+        $maxLines = max(1, (int) floor(($height + ($lineHeight - $size)) / $lineHeight));
+        if (count($lines) > $maxLines) {
+            $lines = array_slice($lines, 0, $maxLines);
+            $last = array_pop($lines);
+            $lines[] = rtrim((string) $last).'…';
+        }
+
+        foreach ($lines as $index => $line) {
+            $lineWidth = $this->textWidth($size, $font, $line);
+            if ($align === 'right') {
+                $lineX = $x + $width - $lineWidth;
+            } elseif ($align === 'center') {
+                $lineX = $x + (int) round(($width - $lineWidth) / 2);
+            } else {
+                $lineX = $x;
+            }
+            $baseline = $y + $size + ($index * $lineHeight);
+            imagettftext($im, $size, 0, $lineX, $baseline, $color, $font, $line);
+        }
+    }
+
+    /**
      * Dibuja texto centrado con espaciado entre letras.
      */
-    private function drawSpacedText(\GdImage $im, string $text, int $size, int $baseline, int $color, string $font, int $spacing): void
+    private function drawSpacedText(\GdImage $im, string $text, int $size, int $baseline, int $color, string $font, int $spacing, int $xOffset = 0): void
     {
         $chars = preg_split('//u', $text, -1, PREG_SPLIT_NO_EMPTY) ?: [];
         $widths = [];
@@ -681,14 +796,14 @@ class VirtualMenuImageService
         }
         $total += max(0, count($chars) - 1) * $spacing;
 
-        $x = (int) round((self::WIDTH - $total) / 2);
+        $x = (int) round((self::WIDTH - $total) / 2) + $xOffset;
         foreach ($chars as $i => $char) {
             imagettftext($im, $size, 0, $x, $baseline, $color, $font, $char);
             $x += $widths[$i] + $spacing;
         }
     }
 
-    private function textWidth(int $size, string $font, string $text): int
+    public function textWidth(int $size, string $font, string $text): int
     {
         $bbox = imagettfbbox($size, 0, $font, $text);
 
@@ -698,7 +813,7 @@ class VirtualMenuImageService
     /**
      * Ancho total de un texto con espaciado entre letras.
      */
-    private function spacedWidth(string $text, int $size, string $font, int $spacing): int
+    public function spacedWidth(string $text, int $size, string $font, int $spacing): int
     {
         $chars = preg_split('//u', $text, -1, PREG_SPLIT_NO_EMPTY) ?: [];
         $total = 0;
@@ -756,7 +871,7 @@ class VirtualMenuImageService
             : strtoupper($text);
     }
 
-    private function parseHex(string $hex, array $fallback): array
+    public function parseHex(string $hex, array $fallback): array
     {
         $hex = ltrim(trim($hex), '#');
         if (! preg_match('/^[0-9a-fA-F]{6}$/', $hex)) {
@@ -773,7 +888,7 @@ class VirtualMenuImageService
     /**
      * Mezcla un color con otro según el peso (0 = base, 1 = mezcla).
      */
-    private function blend(array $base, array $mixWith, float $weight): array
+    public function blend(array $base, array $mixWith, float $weight): array
     {
         $out = [];
         for ($i = 0; $i < 3; $i++) {
@@ -786,7 +901,7 @@ class VirtualMenuImageService
     /**
      * Busca y carga el logo local de la empresa (o el logo web).
      */
-    private function loadLogo(?Company $company): ?array
+    public function loadLogo(?Company $company): ?array
     {
         $candidates = [];
         if ($company?->logo) {
