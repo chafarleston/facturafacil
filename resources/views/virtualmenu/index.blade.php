@@ -241,6 +241,54 @@
                                 </div>
                             @endif
 
+                            <hr class="my-3">
+
+                            <div class="form-group">
+                                <label for="watermark_image"><i class="fas fa-stamp"></i> Marca de agua en el fondo (opcional)</label>
+                                <input type="file" name="watermark_image" id="watermark_image" class="form-control-file" accept="image/jpeg,image/png,image/webp">
+                                <small class="text-muted">PNG con transparencia, JPG o WEBP, máx. 5 MB. Se dibuja detrás de los textos del afiche.</small>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group col-md-6">
+                                    <label for="watermark_position">Posición</label>
+                                    <select name="watermark_position" id="watermark_position" class="form-control form-control-sm">
+                                        @foreach([
+                                            'center' => 'Centro',
+                                            'tile' => 'Mosaico repetido',
+                                            'top-left' => 'Arriba izquierda',
+                                            'top-right' => 'Arriba derecha',
+                                            'bottom-left' => 'Abajo izquierda',
+                                            'bottom-right' => 'Abajo derecha',
+                                        ] as $watermarkKey => $watermarkLabel)
+                                            <option value="{{ $watermarkKey }}" {{ old('watermark_position', $watermarkPosition) === $watermarkKey ? 'selected' : '' }}>
+                                                {{ $watermarkLabel }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="form-group col-md-3">
+                                    <label for="watermark_opacity">Opacidad (%)</label>
+                                    <input type="number" name="watermark_opacity" id="watermark_opacity" class="form-control form-control-sm"
+                                           min="5" max="90" step="1" value="{{ old('watermark_opacity', $watermarkOpacity) }}">
+                                </div>
+                                <div class="form-group col-md-3">
+                                    <label for="watermark_size">Tamaño (%)</label>
+                                    <input type="number" name="watermark_size" id="watermark_size" class="form-control form-control-sm"
+                                           min="10" max="100" step="5" value="{{ old('watermark_size', $watermarkSize) }}">
+                                </div>
+                            </div>
+                            @if($watermarkUrl)
+                                <div class="form-group">
+                                    <div class="custom-control custom-checkbox mb-2">
+                                        <input class="custom-control-input" type="checkbox" name="remove_watermark_image" id="remove_watermark_image" value="1">
+                                        <label class="custom-control-label" for="remove_watermark_image">Quitar marca de agua</label>
+                                    </div>
+                                    <div class="text-muted small mb-1">Marca de agua actual:</div>
+                                    <img src="{{ $watermarkUrl }}" alt="Marca de agua actual del menú generado"
+                                         style="max-width:120px; max-height:100px; width:auto; height:auto; border:1px solid #dee2e6; border-radius:6px; padding:4px; background: repeating-conic-gradient(#e9ecef 0% 25%, #ffffff 0% 50%) 50% / 16px 16px;">
+                                </div>
+                            @endif
+
                             <div class="custom-control custom-checkbox mb-3">
                                 <input class="custom-control-input" type="checkbox" name="use_generated_image" id="use_generated_image" value="1"
                                     {{ old('use_generated_image', $useGeneratedImage) ? 'checked' : '' }}>

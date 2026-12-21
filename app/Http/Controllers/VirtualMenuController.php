@@ -9,6 +9,7 @@ use App\Services\VirtualMenuDataService;
 use App\Services\VirtualMenuEditorService;
 use App\Services\VirtualMenuImageService;
 use App\Services\VirtualMenuLayoutNormalizer;
+use App\Services\VirtualMenuWatermarkService;
 use App\Services\VirtualPrebillQrService;
 use App\Services\WebBrandingService;
 use Illuminate\Http\Request;
@@ -55,6 +56,14 @@ class VirtualMenuController extends Controller
         $generatedBackgroundUrl = ($generatedBackground !== '' && Storage::disk('public')->exists($generatedBackground))
             ? asset('storage/'.$generatedBackground)
             : null;
+        $watermarkSettings = app(VirtualMenuWatermarkService::class)->settings();
+        $watermark = $watermarkSettings['image'];
+        $watermarkUrl = ($watermark !== '' && Storage::disk('public')->exists($watermark))
+            ? asset('storage/'.$watermark)
+            : null;
+        $watermarkPosition = $watermarkSettings['position'];
+        $watermarkOpacity = $watermarkSettings['opacity'];
+        $watermarkSize = $watermarkSettings['size'];
         $generatedImageVersion = app(VirtualMenuDataService::class)->data()['generatedVersion'];
         $savedImageLayout = Setting::virtualMenuImageLayout();
         $posterEditor = app(VirtualMenuEditorService::class)->editorData($company, $imageStyle, $savedImageLayout);
@@ -75,6 +84,10 @@ class VirtualMenuController extends Controller
             'useGeneratedImage',
             'imageStyle',
             'generatedBackgroundUrl',
+            'watermarkUrl',
+            'watermarkPosition',
+            'watermarkOpacity',
+            'watermarkSize',
             'generatedImageVersion',
             'savedImageLayout',
             'posterEditor'
@@ -105,6 +118,11 @@ class VirtualMenuController extends Controller
             'image_style' => 'nullable|in:moderno,clasico,trama,formas,oscuro',
             'generated_background' => 'nullable|image|mimetypes:image/jpeg,image/png,image/webp|max:5120',
             'remove_generated_background' => 'nullable|boolean',
+            'watermark_image' => 'nullable|image|mimetypes:image/jpeg,image/png,image/webp|max:5120',
+            'remove_watermark_image' => 'nullable|boolean',
+            'watermark_position' => 'nullable|in:center,tile,top-left,top-right,bottom-left,bottom-right',
+            'watermark_opacity' => 'nullable|integer|min:5|max:90',
+            'watermark_size' => 'nullable|integer|min:10|max:100',
             'image_layout' => 'nullable|string|max:60000',
         ]);
 
@@ -206,6 +224,27 @@ class VirtualMenuController extends Controller
             $newBackground = '';
         }
 
+        $watermarkSettings = app(VirtualMenuWatermarkService::class)->settings();
+        $currentWatermark = $watermarkSettings['image'];
+        $newWatermark = $currentWatermark;
+
+        if ($request->hasFile('watermark_image')) {
+            try {
+                $newWatermark = (new ImageOptimizer(1200, 90))->optimize($request->file('watermark_image'), 'menu-virtual/watermarks');
+            } catch (\Throwable $e) {
+                return back()->withInput()->with('error', 'No se pudo procesar la marca de agua: '.$e->getMessage());
+            }
+
+            if ($currentWatermark !== '' && $currentWatermark !== $newWatermark) {
+                Storage::disk('public')->delete($currentWatermark);
+            }
+        } elseif ($request->boolean('remove_watermark_image')) {
+            if ($currentWatermark !== '') {
+                Storage::disk('public')->delete($currentWatermark);
+            }
+            $newWatermark = '';
+        }
+
         Setting::setVirtualMenuEnabled($request->boolean('enabled'));
         Setting::setVirtualMenuDomain($request->input('domain'));
         Setting::setVirtualMenuNames($menuNames);
@@ -218,6 +257,12 @@ class VirtualMenuController extends Controller
         Setting::setVirtualMenuUseGeneratedImage($request->boolean('use_generated_image'));
         Setting::setVirtualMenuImageStyle((string) ($request->input('image_style') ?: 'moderno'));
         Setting::setVirtualMenuGeneratedBackground($newBackground);
+        app(VirtualMenuWatermarkService::class)->saveSettings([
+            'image' => $newWatermark,
+            'position' => (string) ($request->input('watermark_position') ?: 'center'),
+            'opacity' => (int) $request->input('watermark_opacity', $watermarkSettings['opacity']),
+            'size' => (int) $request->input('watermark_size', $watermarkSettings['size']),
+        ]);
         if ($layoutProvided) {
             Setting::setVirtualMenuImageLayout($layoutToSave);
         }

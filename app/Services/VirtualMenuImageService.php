@@ -74,6 +74,7 @@ class VirtualMenuImageService
         imagealphablending($im, true);
 
         $this->drawBackground($im, $style, $primary, $secondary, $dark, $backgroundFile);
+        app(VirtualMenuWatermarkService::class)->apply($im);
         $colors = $this->allocatePalette($im, $primary, $dark);
 
         // Marco decorativo doble.

@@ -79,6 +79,7 @@ class VirtualMenuDataService
             $company?->nombre_comercial, $company?->razon_social,
             $company?->telefono, $company?->direccion, $company?->logo,
             $imageStyle, $generatedBackground, Setting::virtualMenuImageLayout(),
+            app(VirtualMenuWatermarkService::class)->settings(),
         ]);
         $generatedVersion = substr(md5((string) $versionSource), 0, 10);
 
