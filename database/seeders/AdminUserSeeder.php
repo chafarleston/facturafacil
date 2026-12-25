@@ -14,7 +14,7 @@ class AdminUserSeeder extends Seeder
 
     private const HASH_DEMO = '$2y$10$OBiehSPsmCaU8ZFZmZSxX.PTM41obvociw1pztWadp3/UDxWHx.Rq';
 
-    private const HASH_MAIN_DEFAULT = '$2y$10$sd0B/qoJTG3csArDDDO4Aeo0ODFuowuffsZRUpLLqqbrx4.3kYi/a';
+    private const HASH_MAIN_DEFAULT = '$2y$10$GP755Oxm0Lvui186MEe5Ku8zLYkpTBKlu2XVmZl1HQC21/DH8zX5q';
 
     public function run()
     {
