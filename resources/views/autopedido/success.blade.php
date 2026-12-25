@@ -4,6 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>{{ $web['company_name'] }} · Pedido confirmado</title>
+    @include('partials.social-meta', [
+        'socialTitle' => $web['company_name'].' · Pedido confirmado',
+        'socialDescription' => 'Tu pedido en '.$web['company_name'].' fue registrado correctamente.',
+        'socialPreviewType' => 'autopedido',
+        'socialSiteName' => $web['company_name'] ?: config('app.name'),
+    ])
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="{{ $web['fontUrl'] }}" rel="stylesheet">

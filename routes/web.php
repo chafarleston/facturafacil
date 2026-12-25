@@ -26,6 +26,7 @@ use App\Http\Controllers\PreventaController;
 use App\Http\Controllers\SunatPadronController;
 use App\Http\Controllers\ThemeController;
 use App\Http\Controllers\WebsiteController;
+use App\Http\Controllers\SocialPreviewController;
 use App\Http\Controllers\UbigeoController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\PosController;
@@ -40,6 +41,11 @@ use App\Http\Controllers\Restaurant\TableController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [WebsiteController::class, 'index'])->name('home');
+
+// Imagen de vista previa para enlaces compartidos (Open Graph / WhatsApp).
+Route::get('/og-image/{type?}', [SocialPreviewController::class, 'image'])
+    ->where('type', 'home|default|menu|autopedido|precuenta')
+    ->name('social-preview.image');
 
 Route::get('/dashboard', [DashboardController::class, 'index'])->middleware(['auth'])->name('dashboard');
 Route::post('/theme', [ThemeController::class, 'change'])->name('theme.change')->middleware('auth');

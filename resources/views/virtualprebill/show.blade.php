@@ -5,6 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="refresh" content="30">
     <title>Precuenta · {{ $table->name }} · {{ $web['company_name'] }}</title>
+    @include('partials.social-meta', [
+        'socialTitle' => 'Precuenta · '.$table->name.' · '.$web['company_name'],
+        'socialDescription' => 'Consulta el detalle de tu pedido en '.$web['company_name'].'.',
+        'socialPreviewType' => 'precuenta',
+        'socialSiteName' => $web['company_name'] ?: config('app.name'),
+    ])
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="{{ $web['fontUrl'] }}" rel="stylesheet">

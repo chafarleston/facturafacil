@@ -15,10 +15,13 @@
 @endphp
 
 <title>{{ $siteTitle }}</title>
-<meta name="description" content="{{ $metaDescription }}">
-<meta property="og:title" content="{{ $siteTitle }}">
-<meta property="og:description" content="{{ $metaDescription }}">
-<meta property="og:type" content="website">
+@include('partials.social-meta', [
+    'socialTitle' => $siteTitle,
+    'socialDescription' => $metaDescription,
+    'socialPreviewType' => 'home',
+    'socialType' => 'website',
+    'socialSiteName' => ($company ?? null)?->nombre_comercial ?: (($company ?? null)?->razon_social ?: config('app.name')),
+])
 <meta name="theme-color" content="{{ $web['primary_color'] ?: '#e94560' }}">
 
 @if(!empty($web['hero_image']))

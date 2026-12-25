@@ -4,6 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Menú Virtual · {{ $web['company_name'] }}</title>
+    @include('partials.social-meta', [
+        'socialTitle' => 'Menú Virtual · '.$web['company_name'],
+        'socialDescription' => 'Consulta los menús, entradas y recomendaciones de '.$web['company_name'].'.',
+        'socialPreviewType' => 'menu',
+        'socialSiteName' => $web['company_name'] ?: config('app.name'),
+    ])
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="{{ $web['fontUrl'] }}" rel="stylesheet">
