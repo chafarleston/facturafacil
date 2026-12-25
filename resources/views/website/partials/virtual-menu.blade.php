@@ -11,18 +11,64 @@
 @endphp
 
 @if(count($virtualMenus) || count($virtualSeconds) || count($virtualRecommended) || !empty($virtualMenuImage))
-<section id="menu-virtual" class="vm-section" data-vm-theme="{{ $virtualTheme }}" style="--vm-primary: {{ $virtualPrimary }}; --vm-secondary: {{ $virtualSecondary }}; --vm-font: '{{ $virtualFont }}', sans-serif;">
+<section id="menu-virtual" class="vm-section" data-vm-theme="{{ $virtualTheme }}" style="--vm-primary: var(--primary); --vm-secondary: var(--secondary); --vm-font: '{{ $virtualFont }}', sans-serif;">
     <style>
+        /* Paleta local: valores únicos referenciados por los tokens del menú virtual. */
+        :root {
+            --palette-vm-1: #fafafc;
+            --palette-vm-2: #f7f8fa;
+            --palette-vm-3: #1d1e2c;
+            --palette-vm-4: #6b7280;
+            --palette-vm-5: #e5e7eb;
+            --palette-vm-6: rgba(20, 25, 40, .06);
+            --palette-vm-7: #f8f5ef;
+            --palette-vm-8: #faf7f1;
+            --palette-vm-9: #241f19;
+            --palette-vm-10: #7b7164;
+            --palette-vm-11: #e7dfd2;
+            --palette-vm-12: rgba(60, 45, 20, .05);
+            --palette-vm-13: #fafafa;
+            --palette-vm-14: #111111;
+            --palette-vm-15: #666666;
+            --palette-vm-16: #e5e5e5;
+            --palette-vm-17: #f3ede2;
+            --palette-vm-18: #fbf7f0;
+            --palette-vm-19: #2f2a22;
+            --palette-vm-20: #7b6f5e;
+            --palette-vm-21: #d8cdbc;
+            --palette-vm-22: rgba(60, 45, 20, .06);
+            --palette-vm-23: #0b0d12;
+            --palette-vm-24: #151923;
+            --palette-vm-25: #11151e;
+            --palette-vm-26: #e9e9f2;
+            --palette-vm-27: #9aa3b2;
+            --palette-vm-28: #242a38;
+            --palette-vm-29: rgba(0, 0, 0, .28);
+            --palette-vm-30: #fffaf2;
+            --palette-vm-31: #fff4e6;
+            --palette-vm-32: #12332e;
+            --palette-vm-33: #6b7f7a;
+            --palette-vm-34: #f0e2cc;
+            --palette-vm-35: rgba(255, 122, 89, .10);
+            --palette-vm-36: #fff8ee;
+            --palette-vm-37: #fffdf8;
+            --palette-vm-38: #fff0d8;
+            --palette-vm-39: #3f1710;
+            --palette-vm-40: #8a5a45;
+            --palette-vm-41: #e6c9a0;
+            --palette-vm-42: rgba(139, 0, 0, .10);
+        }
+
         #menu-virtual.vm-section {
-            --vm-bg: #fafafc;
-            --vm-surface: #ffffff;
-            --vm-surface-2: #f7f8fa;
-            --vm-text: #1d1e2c;
-            --vm-muted: #6b7280;
-            --vm-border: #e5e7eb;
+            --vm-bg: var(--palette-vm-1);
+            --vm-surface: var(--ui-surface);
+            --vm-surface-2: var(--palette-vm-2);
+            --vm-text: var(--palette-vm-3);
+            --vm-muted: var(--palette-vm-4);
+            --vm-border: var(--palette-vm-5);
             --vm-radius: 18px;
             --vm-radius-sm: 10px;
-            --vm-shadow: 0 10px 30px rgba(20, 25, 40, .06);
+            --vm-shadow: 0 10px 30px var(--palette-vm-6);
             position: relative;
             padding: 70px 0;
             background: var(--vm-bg);
@@ -42,71 +88,71 @@
         }
 
         .vm-section[data-vm-theme="elegant"] {
-            --vm-bg: #f8f5ef;
-            --vm-surface-2: #faf7f1;
-            --vm-text: #241f19;
-            --vm-muted: #7b7164;
-            --vm-border: #e7dfd2;
+            --vm-bg: var(--palette-vm-7);
+            --vm-surface-2: var(--palette-vm-8);
+            --vm-text: var(--palette-vm-9);
+            --vm-muted: var(--palette-vm-10);
+            --vm-border: var(--palette-vm-11);
             --vm-radius: 3px;
             --vm-radius-sm: 2px;
-            --vm-shadow: 0 8px 20px rgba(60, 45, 20, .05);
+            --vm-shadow: 0 8px 20px var(--palette-vm-12);
         }
 
         .vm-section[data-vm-theme="minimal"] {
-            --vm-bg: #ffffff;
-            --vm-surface-2: #fafafa;
-            --vm-text: #111111;
-            --vm-muted: #666666;
-            --vm-border: #e5e5e5;
+            --vm-bg: var(--ui-surface);
+            --vm-surface-2: var(--palette-vm-13);
+            --vm-text: var(--palette-vm-14);
+            --vm-muted: var(--palette-vm-15);
+            --vm-border: var(--palette-vm-16);
             --vm-radius: 0;
             --vm-radius-sm: 0;
             --vm-shadow: none;
         }
 
         .vm-section[data-vm-theme="classic"] {
-            --vm-bg: #f3ede2;
-            --vm-surface-2: #fbf7f0;
-            --vm-text: #2f2a22;
-            --vm-muted: #7b6f5e;
-            --vm-border: #d8cdbc;
+            --vm-bg: var(--palette-vm-17);
+            --vm-surface-2: var(--palette-vm-18);
+            --vm-text: var(--palette-vm-19);
+            --vm-muted: var(--palette-vm-20);
+            --vm-border: var(--palette-vm-21);
             --vm-radius: 0;
             --vm-radius-sm: 0;
-            --vm-shadow: 0 8px 20px rgba(60, 45, 20, .06);
+            --vm-shadow: 0 8px 20px var(--palette-vm-22);
         }
 
         .vm-section[data-vm-theme="dark"] {
-            --vm-bg: #0b0d12;
-            --vm-surface: #151923;
-            --vm-surface-2: #11151e;
-            --vm-text: #e9e9f2;
-            --vm-muted: #9aa3b2;
-            --vm-border: #242a38;
+            --vm-bg: var(--palette-vm-23);
+            --vm-surface: var(--palette-vm-24);
+            --vm-surface-2: var(--palette-vm-25);
+            --vm-text: var(--palette-vm-26);
+            --vm-muted: var(--palette-vm-27);
+            --vm-border: var(--palette-vm-28);
             --vm-radius: 18px;
             --vm-radius-sm: 12px;
-            --vm-shadow: 0 14px 36px rgba(0, 0, 0, .28);
+            --vm-shadow: 0 14px 36px var(--palette-vm-29);
         }
 
         .vm-section[data-vm-theme="tropical"] {
-            --vm-bg: #fffaf2;
-            --vm-surface-2: #fff4e6;
-            --vm-text: #12332e;
-            --vm-muted: #6b7f7a;
-            --vm-border: #f0e2cc;
+            --vm-bg: var(--palette-vm-30);
+            --vm-surface-2: var(--palette-vm-31);
+            --vm-text: var(--palette-vm-32);
+            --vm-muted: var(--palette-vm-33);
+            --vm-border: var(--palette-vm-34);
             --vm-radius: 24px;
             --vm-radius-sm: 16px;
-            --vm-shadow: 0 10px 26px rgba(255, 122, 89, .10);
+            --vm-shadow: 0 10px 26px var(--palette-vm-35);
         }
 
         .vm-section[data-vm-theme="chifa"] {
-            --vm-bg: #fff8ee;
-            --vm-surface: #fffdf8;
-            --vm-surface-2: #fff0d8;
-            --vm-text: #3f1710;
-            --vm-muted: #8a5a45;
-            --vm-border: #e6c9a0;
+            --vm-bg: var(--palette-vm-36);
+            --vm-surface: var(--palette-vm-37);
+            --vm-surface-2: var(--palette-vm-38);
+            --vm-text: var(--palette-vm-39);
+            --vm-muted: var(--palette-vm-40);
+            --vm-border: var(--palette-vm-41);
             --vm-radius: 8px;
             --vm-radius-sm: 6px;
-            --vm-shadow: 0 10px 26px rgba(139, 0, 0, .10);
+            --vm-shadow: 0 10px 26px var(--palette-vm-42);
         }
 
         .vm-head {
@@ -117,7 +163,7 @@
 
         .vm-eyebrow {
             margin-bottom: 6px;
-            color: var(--vm-primary);
+            background-color: var(--vm-bg); color: var(--vm-primary);
             font-size: 11px;
             font-weight: 800;
             letter-spacing: 3px;
@@ -126,7 +172,7 @@
 
         .vm-title {
             margin: 0;
-            color: var(--vm-text);
+            background-color: var(--vm-bg); color: var(--vm-text);
             font-size: clamp(1.7rem, 3vw, 2.5rem);
             font-weight: 800;
             line-height: 1.1;
@@ -136,7 +182,7 @@
         .vm-subtitle {
             max-width: 560px;
             margin: 10px auto 0;
-            color: var(--vm-muted);
+            background-color: var(--vm-bg); color: var(--vm-muted);
             font-size: 14px;
             line-height: 1.6;
         }
@@ -155,7 +201,7 @@
 
         .vm-subhead h3 {
             margin: 0;
-            color: var(--vm-text);
+            background-color: var(--vm-bg); color: var(--vm-text);
             font-size: 18px;
             font-weight: 800;
         }
@@ -168,7 +214,7 @@
             background: var(--vm-surface);
             color: var(--vm-muted);
             font-size: 11px;
-            font-weight: 600;
+            font-weight: 700;
         }
 
         .vm-menu-image {
@@ -224,7 +270,7 @@
             padding: 5px 12px;
             border-radius: 999px;
             background: var(--vm-primary);
-            color: #fff;
+            color: var(--ui-surface);
             font-size: 11px;
             font-weight: 800;
             letter-spacing: .6px;
@@ -265,7 +311,7 @@
         .vm-role {
             display: block;
             margin-bottom: 2px;
-            color: var(--vm-primary);
+            background-color: var(--vm-surface); color: var(--vm-primary);
             font-size: 9px;
             font-weight: 800;
             letter-spacing: 1.5px;
@@ -273,7 +319,7 @@
         }
 
         .vm-name {
-            color: var(--vm-text);
+            background-color: var(--vm-surface); color: var(--vm-text);
             font-size: 16px;
             font-weight: 700;
             line-height: 1.35;
@@ -291,15 +337,15 @@
         }
 
         .vm-card-foot span {
-            color: var(--vm-muted);
+            background-color: var(--vm-surface); color: var(--vm-muted);
             font-size: 11px;
-            font-weight: 600;
+            font-weight: 700;
             letter-spacing: .3px;
             text-transform: uppercase;
         }
 
         .vm-card-foot strong {
-            color: var(--vm-primary);
+            background-color: var(--vm-surface); color: var(--vm-primary);
             font-size: 19px;
             font-weight: 800;
             white-space: nowrap;

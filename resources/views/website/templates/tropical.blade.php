@@ -12,76 +12,101 @@
     @include('website.partials.head-assets')
 
     <style>
-        :root { --primary: {{ $web['primary_color'] ?: '#ff7a59' }}; --secondary: {{ $web['secondary_color'] ?: '#00b894' }}; --ink: #12332e; --muted: #6b7f7a; }
+        /* Paleta local: valores únicos referenciados por los tokens del tema. */
+        :root {
+            --palette-tropical-1: #12332e;
+            --palette-tropical-2: #566862;
+            --palette-tropical-3: #fffdf7;
+            --palette-tropical-4: #2f3e3a;
+            --palette-tropical-5: rgba(255,255,255,.96);
+            --palette-tropical-6: #eee7d8;
+            --palette-tropical-7: #5d6f6a;
+            --palette-tropical-8: rgba(255,255,255,.35);
+            --palette-tropical-9: rgba(0,0,0,.2);
+            --palette-tropical-10: rgba(255,255,255,.14);
+            --palette-tropical-11: rgba(18,51,46,.08);
+            --palette-tropical-12: rgba(18,51,46,.16);
+            --palette-tropical-13: rgba(18,51,46,.14);
+            --palette-tropical-14: #f2f6f4;
+            --palette-tropical-15: #63736d;
+            --palette-tropical-16: #b9cfc9;
+            --palette-tropical-17: rgba(255,255,255,.1);
+            --palette-tropical-18: rgba(0,0,0,.25);
+            --palette-tropical-19: #f7fbf9;
+            --palette-tropical-20: #9fb3ad;
+        }
+
+        :root { --primary: {{ $web['primary_color'] ?: '#ff7a59' }}; --secondary: {{ $web['secondary_color'] ?: '#00b894' }}; --ink: var(--palette-tropical-1); --muted: var(--palette-tropical-2); }
         * { font-family: '{{ $font }}', 'Poppins Fallback', sans-serif; }
         html { scroll-behavior: smooth; }
-        body { background: #fffdf7; color: #2f3e3a; overflow-x: hidden; }
+        body { background: var(--palette-tropical-3); color: var(--palette-tropical-4); overflow-x: hidden; }
         section { scroll-margin-top: 86px; }
 
-        .navbar { background: rgba(255,255,255,.96); backdrop-filter: blur(8px); border-bottom: 1px solid #eee7d8; border-top: 4px solid transparent; border-image: linear-gradient(90deg, var(--primary), var(--secondary)) 1; }
+        .navbar { background: var(--palette-tropical-5); backdrop-filter: blur(8px); border-bottom: 1px solid var(--palette-tropical-6); border-top: 4px solid transparent; border-image: linear-gradient(90deg, var(--primary), var(--secondary)) 1; }
         .navbar-brand img { height: 44px; width: auto; margin-right: 10px; }
         .navbar-brand span { font-weight: 800; color: var(--ink); }
-        .navbar .nav-link { color: #5d6f6a; font-weight: 500; }
+        .navbar .nav-link { color: var(--palette-tropical-7); font-weight: 400; }
         .navbar .nav-link:hover { color: var(--primary); }
 
-        .btn-tropical { background: linear-gradient(135deg, var(--primary), var(--secondary)); border: none; color: #fff; font-weight: 700; border-radius: 30px; padding: 12px 26px; }
-        .btn-tropical:hover { color: #fff; filter: brightness(1.05); transform: translateY(-1px); }
+        .btn-tropical { background-color: var(--primary); background-image: linear-gradient(135deg, var(--primary), var(--secondary)); border: none; color: var(--ui-surface); font-weight: 700; border-radius: 30px; padding: 12px 26px; }
+        .btn-tropical:hover { background-color: var(--primary); color: var(--ui-surface); filter: brightness(1.05); transform: translateY(-1px); }
         .btn-outline-tropical { border: 2px solid var(--primary); color: var(--primary); border-radius: 30px; padding: 10px 24px; font-weight: 700; }
-        .btn-outline-tropical:hover { background: var(--primary); color: #fff; }
+        .btn-outline-tropical:hover { background: var(--primary); color: var(--ui-surface); }
 
-        .eyebrow { font-size: .75rem; letter-spacing: 3px; text-transform: uppercase; color: var(--secondary); font-weight: 800; }
+        .eyebrow { font-size: .75rem; letter-spacing: 3px; text-transform: uppercase; color: var(--primary); font-weight: 800; }
         .section-title { font-weight: 800; color: var(--ink); font-size: clamp(1.7rem, 3.4vw, 2.6rem); }
         .muted { color: var(--muted); }
 
-        .hero { position: relative; min-height: 86vh; min-height: 86svh; display: flex; align-items: center; color: #fff; overflow: hidden; background: linear-gradient(135deg, var(--primary), var(--secondary)); }
-        .hero::after { content: ''; position: absolute; bottom: -2px; left: 0; right: 0; height: 90px; background: #fffdf7; clip-path: ellipse(75% 100% at 50% 100%); }
+        .hero { position: relative; min-height: 86vh; min-height: 86svh; display: flex; align-items: center; color: var(--ui-surface); overflow: hidden; background-color: var(--primary); background-image: linear-gradient(135deg, var(--primary), var(--secondary)); }
+        .hero::after { content: ''; position: absolute; bottom: -2px; left: 0; right: 0; height: 90px; background: var(--palette-tropical-3); clip-path: ellipse(75% 100% at 50% 100%); }
         .hero .container { position: relative; z-index: 1; }
-        .hero h1 { font-weight: 800; font-size: clamp(2.2rem, 5.4vw, 4.2rem); line-height: 1.06; }
+        .hero h1 { font-weight: 800; font-size: clamp(2.2rem, 5.4vw, 4.2rem); line-height: 1.06; letter-spacing: -.02em; }
         .hero .lead { opacity: .95; max-width: 620px; }
-        .hero-img { width: 100%; height: 480px; object-fit: cover; border-radius: 26px; border: 6px solid rgba(255,255,255,.35); box-shadow: 0 20px 50px rgba(0,0,0,.2); }
-        .hero-panel { width: 100%; height: 480px; border-radius: 26px; border: 6px solid rgba(255,255,255,.35); display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.14); }
-        .stat .num { font-size: 1.7rem; font-weight: 800; color: #fff; }
+        .hero-img { width: 100%; height: 480px; object-fit: cover; border-radius: 26px; border: 6px solid var(--palette-tropical-8); box-shadow: 0 20px 50px var(--palette-tropical-9), 0 1px 2px var(--ui-shadow-support); }
+        .hero-panel { width: 100%; height: 480px; border-radius: 26px; border: 6px solid var(--palette-tropical-8); display: flex; align-items: center; justify-content: center; background: var(--palette-tropical-10); }
+        .stat .num { font-size: 1.7rem; font-weight: 800; }
         .stat .lbl { font-size: .72rem; letter-spacing: 1px; text-transform: uppercase; opacity: .9; }
 
-        .feature-card { background: #fff; border: none; border-radius: 22px; padding: 28px; height: 100%; box-shadow: 0 10px 30px rgba(18,51,46,.08); transition: transform .25s; }
+        .feature-card { background: var(--ui-surface); border: none; border-radius: 22px; padding: 28px; height: 100%; box-shadow: 0 10px 30px var(--palette-tropical-11), 0 1px 2px var(--ui-shadow-support); transition: transform .25s; }
         .feature-card:hover { transform: translateY(-6px); }
-        .feature-icon { width: 62px; height: 62px; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; color: #fff; background: linear-gradient(135deg, var(--primary), var(--secondary)); margin-bottom: 16px; }
+        .feature-icon { width: 62px; height: 62px; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; color: var(--ui-surface); background-color: var(--primary); background-image: linear-gradient(135deg, var(--primary), var(--secondary)); margin-bottom: 16px; }
         .feature-card h3 { color: var(--ink); }
 
-        .about-img { width: 100%; border-radius: 26px; box-shadow: 0 20px 50px rgba(18,51,46,.16); object-fit: cover; }
+        .about-img { width: 100%; border-radius: 26px; box-shadow: 0 20px 50px var(--palette-tropical-12), 0 1px 2px var(--ui-shadow-support); object-fit: cover; }
 
-        .filter-btn { border: 2px solid #eee7d8; background: #fff; color: #5d6f6a; border-radius: 30px; padding: 9px 18px; font-size: .9rem; margin: 0 4px 8px 0; font-weight: 600; }
-        .filter-btn.active, .filter-btn:hover { background: linear-gradient(135deg, var(--primary), var(--secondary)); border-color: transparent; color: #fff; }
+        .filter-btn { border: 2px solid var(--palette-tropical-6); background: var(--ui-surface); color: var(--palette-tropical-7); border-radius: 30px; padding: 9px 18px; font-size: .9rem; margin: 0 4px 8px 0; font-weight: 700; }
+        .filter-btn.active, .filter-btn:hover { background-color: var(--primary); background-image: linear-gradient(135deg, var(--primary), var(--secondary)); border-color: transparent; color: var(--ui-surface); }
 
-        .product-card { background: #fff; border: none; border-radius: 22px; overflow: hidden; height: 100%; box-shadow: 0 8px 24px rgba(18,51,46,.08); transition: transform .22s, box-shadow .22s; }
-        .product-card:hover { transform: translateY(-5px); box-shadow: 0 16px 38px rgba(18,51,46,.14); }
-        .product-img { width: 100%; height: 210px; object-fit: cover; background: #f2f6f4; }
-        .product-img-placeholder { width: 100%; height: 210px; display: flex; align-items: center; justify-content: center; background: #f2f6f4; color: #b9c9c3; font-size: 3rem; }
-        .product-cat { font-size: .7rem; letter-spacing: 1.5px; text-transform: uppercase; color: var(--secondary); font-weight: 700; }
+        .product-card { background: var(--ui-surface); border: none; border-radius: 22px; overflow: hidden; height: 100%; box-shadow: 0 8px 24px var(--palette-tropical-11), 0 1px 2px var(--ui-shadow-support); transition: transform .22s, box-shadow .22s; }
+        .product-card:hover { transform: translateY(-5px); box-shadow: 0 16px 38px var(--palette-tropical-13), 0 1px 2px var(--ui-shadow-support); }
+        .product-img { width: 100%; height: 210px; object-fit: cover; background: var(--palette-tropical-14); }
+        .product-img-placeholder { width: 100%; height: 210px; display: flex; align-items: center; justify-content: center; background: var(--palette-tropical-14); color: var(--palette-tropical-15); font-size: 3rem; }
+        .product-cat { font-size: .7rem; letter-spacing: 1.5px; text-transform: uppercase; color: var(--primary); font-weight: 700; }
         .product-price { color: var(--primary); font-weight: 800; }
 
         .gallery-item { border-radius: 20px; overflow: hidden; cursor: pointer; position: relative; }
         .gallery-item img { width: 100%; height: 220px; object-fit: cover; transition: transform .45s; }
         .gallery-item:hover img { transform: scale(1.06); }
-        .gallery-item::after { content: '\f00e'; font-family: 'Font Awesome 6 Free'; font-weight: 900; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 1.5rem; background: rgba(0,0,0,.3); opacity: 0; transition: opacity .25s; }
+        .gallery-item::after { content: '\f00e'; font-family: 'Font Awesome 6 Free'; font-weight: 800; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--ui-surface); font-size: 1.5rem; background: var(--ui-gallery-overlay); opacity: 0; transition: opacity .25s; }
         .gallery-item:hover::after { opacity: 1; }
 
-        .contact-card { background: #fff; border-radius: 24px; padding: 28px; height: 100%; box-shadow: 0 10px 30px rgba(18,51,46,.08); }
-        .contact-card i { color: var(--secondary); width: 24px; }
-        .contact-card a { color: #2f3e3a; text-decoration: none; }
+        .contact-card { background: var(--ui-surface); border-radius: 24px; padding: 28px; height: 100%; box-shadow: 0 10px 30px var(--palette-tropical-11), 0 1px 2px var(--ui-shadow-support); }
+        .contact-card i { color: var(--primary); width: 24px; }
+        .contact-card a { color: var(--palette-tropical-4); text-decoration: none; }
         .contact-card a:hover { color: var(--primary); }
-        .map-wrap { border-radius: 24px; overflow: hidden; min-height: 330px; box-shadow: 0 10px 30px rgba(18,51,46,.08); }
+        .map-wrap { border-radius: 24px; overflow: hidden; min-height: 330px; box-shadow: 0 10px 30px var(--palette-tropical-11), 0 1px 2px var(--ui-shadow-support); }
         .map-wrap iframe { width: 100%; height: 100%; min-height: 330px; border: 0; }
 
-        footer { background: var(--ink); color: #b9cfc9; }
-        footer h6 { color: #fff; }
-        footer a { color: #b9cfc9; text-decoration: none; }
-        footer a:hover { color: #fff; }
-        .social-link { width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.1); display: inline-flex; align-items: center; justify-content: center; }
+        footer { background: var(--ink); color: var(--palette-tropical-16); }
+        .footer-brand { color: var(--ui-surface); background-color: var(--ink); }
+        footer h6 { color: var(--ui-surface); background-color: var(--ink); }
+        footer a { color: var(--palette-tropical-16); background-color: var(--ink); text-decoration: none; }
+        footer a:hover { color: var(--ui-surface); background-color: var(--ink); }
+        .social-link { width: 38px; height: 38px; border-radius: 50%; background: var(--palette-tropical-17); display: inline-flex; align-items: center; justify-content: center; }
 
-        .wa-float { position: fixed; right: 20px; bottom: 22px; z-index: 1040; width: 56px; height: 56px; border-radius: 50%; background: #25d366; color: #fff; font-size: 28px; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 22px rgba(0,0,0,.25); }
-        .wa-float:hover { color: #fff; }
-        .to-top { position: fixed; right: 24px; bottom: 90px; z-index: 1039; width: 42px; height: 42px; border-radius: 50%; border: none; background: var(--primary); color: #fff; display: none; }
+        .wa-float { position: fixed; right: 20px; bottom: 22px; z-index: 1040; width: 56px; height: 56px; border-radius: 50%; background: var(--ui-whatsapp); color: var(--ui-surface); font-size: 28px; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 22px var(--palette-tropical-18); }
+        .wa-float:hover { background: var(--ui-whatsapp-hover); color: var(--ui-surface); }
+        .to-top { position: fixed; right: 24px; bottom: 90px; z-index: 1039; width: 42px; height: 42px; border-radius: 50%; border: none; background: var(--primary); color: var(--ui-surface); display: none; }
         .to-top.show { display: block; }
 
         .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
@@ -100,7 +125,7 @@
         </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" aria-label="Menú"><span class="navbar-toggler-icon"></span></button>
         <div class="collapse navbar-collapse" id="navMenu">
-            <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+            <ul class="navbar-nav mx-auto site-nav-spacing">
                 <li class="nav-item"><a class="nav-link" href="#inicio">Inicio</a></li>
                 @if($web['about_text'] || $web['about_image'])<li class="nav-item"><a class="nav-link" href="#nosotros">Nosotros</a></li>@endif
                 @if($web['show_catalog'] && $products->count())<li class="nav-item"><a class="nav-link" href="#catalogo">Catálogo</a></li>@endif
@@ -122,7 +147,7 @@
     <div class="container py-5">
         <div class="row align-items-center g-5">
             <div class="col-lg-6 reveal">
-                @if($web['hero_subtitle'])<div class="eyebrow mb-3" style="color:#fff;">{{ $web['hero_subtitle'] }}</div>@endif
+                @if($web['hero_subtitle'])<div class="eyebrow mb-3" style="color:var(--ui-surface);">{{ $web['hero_subtitle'] }}</div>@endif
                 <h1 class="mb-3">{{ $web['hero_title'] }}</h1>
                 @if($web['hero_description'])<p class="lead mb-4">{{ $web['hero_description'] }}</p>@endif
                 <div class="d-flex flex-wrap gap-2">
@@ -131,9 +156,9 @@
                 </div>
                 @if($products->count() || $categories->count())
                 <div class="row g-4 mt-5">
-                    <div class="col-4"><div class="stat"><div class="num">{{ $products->count() }}</div><div class="lbl">Productos</div></div></div>
-                    <div class="col-4"><div class="stat"><div class="num">{{ $categories->count() }}</div><div class="lbl">Categorías</div></div></div>
-                    <div class="col-4"><div class="stat"><div class="num"><i class="ph-duotone ph-star"></i></div><div class="lbl">Calidad</div></div></div>
+                    <div class="col-4"><div class="stat"><div class="num tabular-nums">{{ $products->count() }}</div><div class="lbl">Productos</div></div></div>
+                    <div class="col-4"><div class="stat"><div class="num tabular-nums">{{ $categories->count() }}</div><div class="lbl">Categorías</div></div></div>
+                    <div class="col-4"><div class="stat"><div class="num tabular-nums"><i class="ph-duotone ph-star"></i></div><div class="lbl">Calidad</div></div></div>
                 </div>
                 @endif
             </div>
@@ -153,7 +178,7 @@
 @if($web['feature_1_title'] || $web['feature_2_title'] || $web['feature_3_title'])
 <section class="py-5" id="beneficios">
     <div class="container py-4">
-        <div class="text-center mb-5 reveal"><div class="eyebrow mb-2">Beneficios</div><h2 class="section-title">{{ $web['features_title'] }}</h2></div>
+        <div class="section-heading-center mb-5 reveal"><div class="eyebrow mb-2">Beneficios</div><h2 class="section-title">{{ $web['features_title'] }}</h2></div>
         <div class="row g-4">
             @foreach([[1, 'ph-medal'], [2, 'ph-hand-heart'], [3, 'ph-motorcycle']] as [$i, $icon])
             @if($web['feature_'.$i.'_title'] || $web['feature_'.$i.'_text'])
@@ -172,7 +197,7 @@
 @endif
 
 @if($web['about_text'] || $web['about_image'])
-<section class="py-5" id="nosotros" style="background:#f7fbf9;">
+<section class="py-5" id="nosotros" style="background:var(--palette-tropical-19);">
     <div class="container py-4">
         <div class="row align-items-center g-5">
             @if($web['about_image'])
@@ -181,7 +206,7 @@
             <div class="{{ $web['about_image'] ? 'col-lg-7' : 'col-lg-9 mx-auto' }} reveal">
                 <div class="eyebrow mb-2">Conócenos</div>
                 <h2 class="section-title mb-3">{{ $web['about_title'] }}</h2>
-                <div style="white-space: pre-line; color:#5d6f6a; line-height:1.9;">{{ $web['about_text'] }}</div>
+                <div style="white-space: pre-line; color:var(--palette-tropical-7); line-height:1.9;">{{ $web['about_text'] }}</div>
             </div>
         </div>
     </div>
@@ -193,7 +218,7 @@
 @if($web['show_catalog'] && $products->count())
 <section class="py-5" id="catalogo">
     <div class="container py-4">
-        <div class="text-center mb-4 reveal"><div class="eyebrow mb-2">Nuestro menú</div><h2 class="section-title">{{ $web['catalog_title'] }}</h2></div>
+        <div class="section-heading-center mb-4 reveal"><div class="eyebrow mb-2">Nuestro menú</div><h2 class="section-title">{{ $web['catalog_title'] }}</h2></div>
         @if($categories->count())
         <div class="d-flex flex-wrap justify-content-center mb-3 reveal">
             <button type="button" class="filter-btn active" data-filter="all">Todos</button>
@@ -204,7 +229,7 @@
             <div class="col-md-5">
                 <div class="input-group">
                     <span class="input-group-text bg-white border-end-0"><i class="ph-duotone ph-magnifying-glass text-muted"></i></span>
-                    <input type="text" id="catalogSearch" class="form-control border-start-0" placeholder="Buscar producto...">
+                    <input type="text" id="catalogSearch" aria-label="Buscar producto" class="form-control border-start-0" placeholder="Buscar producto...">
                 </div>
             </div>
         </div>
@@ -233,9 +258,9 @@
 @endif
 
 @if($gallery->count())
-<section class="py-5" id="galeria" style="background:#f7fbf9;">
+<section class="py-5" id="galeria" style="background:var(--palette-tropical-19);">
     <div class="container py-4">
-        <div class="text-center mb-4 reveal"><div class="eyebrow mb-2">Nuestro trabajo</div><h2 class="section-title">{{ $web['gallery_title'] }}</h2></div>
+        <div class="section-heading-center mb-4 reveal"><div class="eyebrow mb-2">Nuestro trabajo</div><h2 class="section-title">{{ $web['gallery_title'] }}</h2></div>
         <div class="row g-3">
             @foreach($gallery as $gp)
             <div class="col-6 col-md-3 reveal"><div class="gallery-item" data-img="{{ $gp->imagen_url }}"><img src="{{ $gp->imagen_url }}" alt="{{ $gp->descripcion }}" width="800" height="600" loading="lazy" decoding="async"></div></div>
@@ -248,7 +273,7 @@
 @if($web['address'] || $web['phone'] || $web['email'] || $web['facebook'] || $web['instagram'] || $waNumber)
 <section class="py-5" id="contacto">
     <div class="container py-4">
-        <div class="text-center mb-5 reveal"><div class="eyebrow mb-2">Estamos para ti</div><h2 class="section-title">Contáctanos</h2></div>
+        <div class="section-heading-center mb-5 reveal"><div class="eyebrow mb-2">Estamos para ti</div><h2 class="section-title">Contáctanos</h2></div>
         <div class="row g-4 align-items-stretch">
             <div class="col-lg-5 reveal">
                 <div class="contact-card">
@@ -270,7 +295,7 @@
                     @if($web['address'])
                         @include('website.partials.contact-map')
                     @else
-                        <div class="d-flex align-items-center justify-content-center h-100" style="background:#f2f6f4; color:#9fb3ad;"><div class="text-center"><i class="ph-duotone ph-map-pin-line fa-3x mb-2 d-block"></i><span>Configura tu dirección</span></div></div>
+                        <div class="d-flex align-items-center justify-content-center h-100" style="background:var(--palette-tropical-14); color:var(--palette-tropical-20);"><div class="text-center"><i class="ph-duotone ph-map-pin-line fa-3x mb-2 d-block"></i><span>Configura tu dirección</span></div></div>
                     @endif
                 </div>
             </div>
@@ -283,7 +308,7 @@
     <div class="container">
         <div class="row g-4">
             <div class="col-lg-4">
-                <p class="text-white mb-3 h5">{{ $brandName }}</p>
+                <p class="footer-brand mb-3 h5">{{ $brandName }}</p>
                 <p class="small mb-0">{{ $web['footer_text'] }}</p>
             </div>
             <div class="col-lg-4">

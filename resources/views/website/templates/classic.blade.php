@@ -12,70 +12,89 @@
     @include('website.partials.head-assets')
 
     <style>
-        :root { --primary: {{ $web['primary_color'] ?: '#8c5a2b' }}; --secondary: {{ $web['secondary_color'] ?: '#2f3a2f' }}; --cream: #fbf7f0; --ink: #262626; --line: #ddd3c4; }
+        /* Paleta local: valores únicos referenciados por los tokens del tema. */
+        :root {
+            --palette-classic-1: #fbf7f0;
+            --palette-classic-2: #262626;
+            --palette-classic-3: #ddd3c4;
+            --palette-classic-4: #4a463f;
+            --palette-classic-5: #5d574d;
+            --palette-classic-6: #6b655b;
+            --palette-classic-7: rgba(0,0,0,.14);
+            --palette-classic-8: #f1ece3;
+            --palette-classic-9: #6f6452;
+            --palette-classic-10: #232323;
+            --palette-classic-11: #cfc9bd;
+            --palette-classic-12: rgba(255,255,255,.3);
+            --palette-classic-13: rgba(0,0,0,.25);
+            --palette-classic-14: #5f5a52;
+            --palette-classic-15: #b3a996;
+        }
+
+        :root { --primary: {{ $web['primary_color'] ?: '#8c5a2b' }}; --secondary: {{ $web['secondary_color'] ?: '#2f3a2f' }}; --cream: var(--palette-classic-1); --ink: var(--palette-classic-2); --line: var(--palette-classic-3); }
         * { font-family: '{{ $font }}', 'Poppins Fallback', sans-serif; }
         html { scroll-behavior: smooth; }
-        body { background: var(--cream); color: #4a463f; overflow-x: hidden; }
+        body { background: var(--cream); color: var(--palette-classic-4); overflow-x: hidden; }
         section { scroll-margin-top: 86px; }
 
         .navbar { background: var(--cream); border-bottom: 2px solid var(--ink); }
         .navbar-brand img { height: 44px; width: auto; margin-right: 10px; }
         .navbar-brand span { font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--ink); }
-        .navbar .nav-link { color: #5d574d; font-size: .85rem; letter-spacing: 1.5px; text-transform: uppercase; }
+        .navbar .nav-link { color: var(--palette-classic-5); font-size: .85rem; letter-spacing: 1.5px; text-transform: uppercase; }
         .navbar .nav-link:hover { color: var(--primary); }
 
-        .btn-classic { background: var(--ink); color: #fff; border: 1px solid var(--ink); border-radius: 0; padding: 12px 26px; font-size: .8rem; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 600; }
-        .btn-classic:hover { background: var(--primary); border-color: var(--primary); color: #fff; }
-        .btn-outline-classic { border: 1px solid var(--ink); color: var(--ink); border-radius: 0; padding: 11px 24px; font-size: .8rem; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 600; }
-        .btn-outline-classic:hover { background: var(--ink); color: #fff; }
+        .btn-classic { background: var(--ink); color: var(--ui-surface); border: 1px solid var(--ink); border-radius: 0; padding: 12px 26px; font-size: .8rem; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 700; }
+        .btn-classic:hover { background: var(--primary); border-color: var(--primary); color: var(--ui-surface); }
+        .btn-outline-classic { border: 1px solid var(--ink); color: var(--ink); border-radius: 0; padding: 11px 24px; font-size: .8rem; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 700; }
+        .btn-outline-classic:hover { background: var(--ink); color: var(--ui-surface); }
 
         .eyebrow { font-size: .72rem; letter-spacing: 4px; text-transform: uppercase; color: var(--primary); font-weight: 700; }
         .section-title { font-weight: 700; color: var(--ink); font-size: clamp(1.7rem, 3.2vw, 2.5rem); }
         .rule { width: 70px; height: 2px; background: var(--primary); }
 
         .hero { padding: 80px 0 60px; text-align: center; border-bottom: 1px solid var(--line); }
-        .hero h1 { font-weight: 700; color: var(--ink); font-size: clamp(2.2rem, 5vw, 3.8rem); line-height: 1.1; }
-        .hero .lead { color: #6b655b; max-width: 640px; margin: 0 auto; }
-        .hero-img { width: 100%; max-width: 460px; border: 8px solid #fff; box-shadow: 0 14px 34px rgba(0,0,0,.14); }
+        .hero h1 { font-weight: 700; color: var(--ink); font-size: clamp(2.2rem, 5vw, 3.8rem); line-height: 1.1; letter-spacing: -.02em; }
+        .hero .lead { color: var(--palette-classic-6); max-width: 640px; margin: 0 auto; }
+        .hero-img { width: 100%; max-width: 460px; border: 8px solid var(--ui-surface); box-shadow: 0 14px 34px var(--palette-classic-7), 0 1px 2px var(--ui-shadow-support); }
 
-        .feature { border: 1px solid var(--line); background: #fff; padding: 26px; height: 100%; border-top: 3px solid var(--primary); }
+        .feature { border: 1px solid var(--line); background: var(--ui-surface); padding: 26px; height: 100%; border-top: 3px solid var(--primary); }
         .feature i { font-size: 1.6rem; color: var(--primary); }
         .feature h3 { color: var(--ink); font-weight: 700; margin: 12px 0 8px; }
 
-        .about-img { width: 100%; border: 8px solid #fff; box-shadow: 0 14px 34px rgba(0,0,0,.14); object-fit: cover; }
+        .about-img { width: 100%; border: 8px solid var(--ui-surface); box-shadow: 0 14px 34px var(--palette-classic-7), 0 1px 2px var(--ui-shadow-support); object-fit: cover; }
 
-        .filter-btn { border: 1px solid var(--line); background: transparent; color: #6b655b; border-radius: 0; padding: 9px 18px; font-size: .78rem; letter-spacing: 1px; text-transform: uppercase; margin: 0 4px 8px 0; }
-        .filter-btn.active, .filter-btn:hover { background: var(--ink); border-color: var(--ink); color: #fff; }
+        .filter-btn { border: 1px solid var(--line); background: transparent; color: var(--palette-classic-6); border-radius: 0; padding: 9px 18px; font-size: .78rem; letter-spacing: 1px; text-transform: uppercase; margin: 0 4px 8px 0; }
+        .filter-btn.active, .filter-btn:hover { background: var(--ink); border-color: var(--ink); color: var(--ui-surface); }
 
-        .product-card { border: 1px solid var(--line); background: #fff; border-radius: 0; overflow: hidden; height: 100%; transition: border-color .2s; }
+        .product-card { border: 1px solid var(--line); background: var(--ui-surface); border-radius: 0; overflow: hidden; height: 100%; transition: border-color .2s; }
         .product-card:hover { border-color: var(--primary); }
-        .product-img { width: 100%; height: 220px; object-fit: cover; background: #f1ece3; }
-        .product-img-placeholder { width: 100%; height: 220px; display: flex; align-items: center; justify-content: center; background: #f1ece3; color: #cfc4b2; font-size: 3rem; }
+        .product-img { width: 100%; height: 220px; object-fit: cover; background: var(--palette-classic-8); }
+        .product-img-placeholder { width: 100%; height: 220px; display: flex; align-items: center; justify-content: center; background: var(--palette-classic-8); color: var(--palette-classic-9); font-size: 3rem; }
         .product-cat { font-size: .68rem; letter-spacing: 2px; text-transform: uppercase; color: var(--primary); }
         .product-price { color: var(--ink); font-weight: 700; font-size: 1.1rem; }
 
         .gallery-item { overflow: hidden; cursor: pointer; position: relative; border: 1px solid var(--line); }
         .gallery-item img { width: 100%; height: 220px; object-fit: cover; transition: transform .5s; }
         .gallery-item:hover img { transform: scale(1.06); }
-        .gallery-item::after { content: '\f00e'; font-family: 'Font Awesome 6 Free'; font-weight: 900; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 1.5rem; background: rgba(0,0,0,.4); opacity: 0; transition: opacity .25s; }
+        .gallery-item::after { content: '\f00e'; font-family: 'Font Awesome 6 Free'; font-weight: 800; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--ui-surface); font-size: 1.5rem; background: var(--ui-gallery-overlay); opacity: 0; transition: opacity .25s; }
         .gallery-item:hover::after { opacity: 1; }
 
-        .contact-box { border: 1px solid var(--line); background: #fff; padding: 28px; height: 100%; }
+        .contact-box { border: 1px solid var(--line); background: var(--ui-surface); padding: 28px; height: 100%; }
         .contact-box i { color: var(--primary); width: 24px; }
-        .contact-box a { color: #4a463f; text-decoration: none; }
+        .contact-box a { color: var(--palette-classic-4); text-decoration: none; }
         .contact-box a:hover { color: var(--primary); }
         .map-wrap { border: 1px solid var(--line); min-height: 320px; }
         .map-wrap iframe { width: 100%; height: 100%; min-height: 320px; border: 0; }
 
-        footer { background: #232323; color: #cfc9bd; }
-        footer h6 { color: #fff; letter-spacing: 2px; text-transform: uppercase; font-size: .78rem; }
-        footer a { color: #cfc9bd; text-decoration: none; }
-        footer a:hover { color: #fff; }
-        .social-link { width: 36px; height: 36px; border: 1px solid rgba(255,255,255,.3); display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; }
+        footer { background: var(--palette-classic-10); color: var(--palette-classic-11); }
+        footer h6 { color: var(--ui-surface); background-color: var(--palette-classic-10); letter-spacing: 2px; text-transform: uppercase; font-size: .78rem; }
+        footer a { color: var(--palette-classic-11); background-color: var(--palette-classic-10); text-decoration: none; }
+        footer a:hover { color: var(--ui-surface); background-color: var(--palette-classic-10); }
+        .social-link { width: 36px; height: 36px; border: 1px solid var(--palette-classic-12); display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; }
 
-        .wa-float { position: fixed; right: 20px; bottom: 22px; z-index: 1040; width: 54px; height: 54px; border-radius: 50%; background: #25d366; color: #fff; font-size: 27px; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 22px rgba(0,0,0,.25); }
-        .wa-float:hover { color: #fff; }
-        .to-top { position: fixed; right: 24px; bottom: 88px; z-index: 1039; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: #fff; color: var(--ink); display: none; }
+        .wa-float { position: fixed; right: 20px; bottom: 22px; z-index: 1040; width: 54px; height: 54px; border-radius: 50%; background: var(--ui-whatsapp); color: var(--ui-surface); font-size: 27px; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 22px var(--palette-classic-13); }
+        .wa-float:hover { background: var(--ui-whatsapp-hover); color: var(--ui-surface); }
+        .to-top { position: fixed; right: 24px; bottom: 88px; z-index: 1039; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--ui-surface); color: var(--ink); display: none; }
         .to-top.show { display: block; }
 
         .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
@@ -94,7 +113,7 @@
         </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" aria-label="Menú"><span class="navbar-toggler-icon"></span></button>
         <div class="collapse navbar-collapse" id="navMenu">
-            <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+            <ul class="navbar-nav mx-auto site-nav-spacing">
                 <li class="nav-item"><a class="nav-link" href="#inicio">Inicio</a></li>
                 @if($web['about_text'] || $web['about_image'])<li class="nav-item"><a class="nav-link" href="#nosotros">Nosotros</a></li>@endif
                 @if($web['show_catalog'] && $products->count())<li class="nav-item"><a class="nav-link" href="#catalogo">Catálogo</a></li>@endif
@@ -118,7 +137,7 @@
             <div class="col-lg-6 reveal text-lg-start">
                 @if($web['hero_subtitle'])<div class="eyebrow mb-3">{{ $web['hero_subtitle'] }}</div>@endif
                 <h1 class="mb-3">{{ $web['hero_title'] }}</h1>
-                <div class="rule mx-auto mx-lg-0 my-4"></div>
+                <div class="rule site-rule-spacing my-4"></div>
                 @if($web['hero_description'])<p class="lead mb-4">{{ $web['hero_description'] }}</p>@endif
                 <div class="d-flex flex-wrap gap-2 justify-content-center justify-content-lg-start">
                     @if($web['show_catalog'] && $products->count())<a href="#catalogo" class="btn btn-classic">Ver catálogo</a>@endif
@@ -129,7 +148,7 @@
                 @if($web['hero_image'])
                     <img src="{{ asset('storage/' . $web['hero_image']) }}" class="hero-img" alt="{{ $web['hero_title'] }}" width="800" height="600" fetchpriority="high" decoding="async">
                 @else
-                    <div class="hero-img d-flex align-items-center justify-content-center" style="height:380px; background:linear-gradient(135deg, var(--primary), var(--secondary)); color:#fff;">
+                    <div class="hero-img d-flex align-items-center justify-content-center" style="height:380px; background-color:var(--ink); background-image:linear-gradient(135deg, var(--primary), var(--ink)); color:var(--ui-surface);">
                         <i class="ph-duotone ph-fork-knife" style="font-size:5rem; opacity:.85;"></i>
                     </div>
                 @endif
@@ -141,9 +160,9 @@
 @include('website.partials.slider')
 
 @if($web['feature_1_title'] || $web['feature_2_title'] || $web['feature_3_title'])
-<section class="py-5" id="beneficios" style="background:#fff;">
+<section class="py-5" id="beneficios" style="background:var(--ui-surface);">
     <div class="container py-4">
-        <div class="text-center mb-5 reveal"><div class="eyebrow mb-2">Beneficios</div><h2 class="section-title">{{ $web['features_title'] }}</h2></div>
+        <div class="section-heading-center mb-5 reveal"><div class="eyebrow mb-2">Beneficios</div><h2 class="section-title">{{ $web['features_title'] }}</h2></div>
         <div class="row g-4">
             @foreach([[1, 'ph-medal'], [2, 'ph-hand-heart'], [3, 'ph-motorcycle']] as [$i, $icon])
             @if($web['feature_'.$i.'_title'] || $web['feature_'.$i.'_text'])
@@ -151,7 +170,7 @@
                 <div class="feature">
                     <i class="ph-duotone {{ $icon }}"></i>
                     <h3>{{ $web['feature_'.$i.'_title'] }}</h3>
-                    <p class="mb-0 small" style="color:#6b655b;">{{ $web['feature_'.$i.'_text'] }}</p>
+                    <p class="mb-0 small" style="color:var(--palette-classic-6);">{{ $web['feature_'.$i.'_text'] }}</p>
                 </div>
             </div>
             @endif
@@ -172,7 +191,7 @@
                 <div class="eyebrow mb-2">Conócenos</div>
                 <h2 class="section-title mb-3">{{ $web['about_title'] }}</h2>
                 <div class="rule mb-4"></div>
-                <div style="white-space: pre-line; color:#5f5a52; line-height:1.9;">{{ $web['about_text'] }}</div>
+                <div style="white-space: pre-line; color:var(--palette-classic-14); line-height:1.9;">{{ $web['about_text'] }}</div>
             </div>
         </div>
     </div>
@@ -182,9 +201,9 @@
 @include('website.partials.virtual-menu')
 
 @if($web['show_catalog'] && $products->count())
-<section class="py-5" id="catalogo" style="background:#fff;">
+<section class="py-5" id="catalogo" style="background:var(--ui-surface);">
     <div class="container py-4">
-        <div class="text-center mb-4 reveal"><div class="eyebrow mb-2">Nuestro menú</div><h2 class="section-title">{{ $web['catalog_title'] }}</h2></div>
+        <div class="section-heading-center mb-4 reveal"><div class="eyebrow mb-2">Nuestro menú</div><h2 class="section-title">{{ $web['catalog_title'] }}</h2></div>
         @if($categories->count())
         <div class="d-flex flex-wrap justify-content-center mb-3 reveal">
             <button type="button" class="filter-btn active" data-filter="all">Todos</button>
@@ -195,7 +214,7 @@
             <div class="col-md-5">
                 <div class="input-group">
                     <span class="input-group-text bg-white border-end-0"><i class="ph-duotone ph-magnifying-glass text-muted"></i></span>
-                    <input type="text" id="catalogSearch" class="form-control border-start-0" placeholder="Buscar producto...">
+                    <input type="text" id="catalogSearch" aria-label="Buscar producto" class="form-control border-start-0" placeholder="Buscar producto...">
                 </div>
             </div>
         </div>
@@ -226,7 +245,7 @@
 @if($gallery->count())
 <section class="py-5" id="galeria">
     <div class="container py-4">
-        <div class="text-center mb-4 reveal"><div class="eyebrow mb-2">Nuestro trabajo</div><h2 class="section-title">{{ $web['gallery_title'] }}</h2></div>
+        <div class="section-heading-center mb-4 reveal"><div class="eyebrow mb-2">Nuestro trabajo</div><h2 class="section-title">{{ $web['gallery_title'] }}</h2></div>
         <div class="row g-3">
             @foreach($gallery as $gp)
             <div class="col-6 col-md-3 reveal"><div class="gallery-item" data-img="{{ $gp->imagen_url }}"><img src="{{ $gp->imagen_url }}" alt="{{ $gp->descripcion }}" width="800" height="600" loading="lazy" decoding="async"></div></div>
@@ -237,9 +256,9 @@
 @endif
 
 @if($web['address'] || $web['phone'] || $web['email'] || $web['facebook'] || $web['instagram'] || $waNumber)
-<section class="py-5" id="contacto" style="background:#fff;">
+<section class="py-5" id="contacto" style="background:var(--ui-surface);">
     <div class="container py-4">
-        <div class="text-center mb-5 reveal"><div class="eyebrow mb-2">Estamos para ti</div><h2 class="section-title">Contáctanos</h2></div>
+        <div class="section-heading-center mb-5 reveal"><div class="eyebrow mb-2">Estamos para ti</div><h2 class="section-title">Contáctanos</h2></div>
         <div class="row g-4 align-items-stretch">
             <div class="col-lg-5 reveal">
                 <div class="contact-box">
@@ -261,7 +280,7 @@
                     @if($web['address'])
                         @include('website.partials.contact-map')
                     @else
-                        <div class="d-flex align-items-center justify-content-center h-100" style="background:#f1ece3; color:#b3a996;"><div class="text-center"><i class="ph-duotone ph-map-pin-line fa-3x mb-2 d-block"></i><span>Configura tu dirección</span></div></div>
+                        <div class="d-flex align-items-center justify-content-center h-100" style="background:var(--palette-classic-8); color:var(--palette-classic-15);"><div class="text-center"><i class="ph-duotone ph-map-pin-line fa-3x mb-2 d-block"></i><span>Configura tu dirección</span></div></div>
                     @endif
                 </div>
             </div>

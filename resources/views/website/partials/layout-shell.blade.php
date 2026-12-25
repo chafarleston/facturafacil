@@ -18,6 +18,29 @@
     @include('website.partials.head-assets')
 
     <style>
+        /* Paleta local: valores únicos referenciados por los tokens del tema. */
+        :root {
+            --palette-shell-1: #11131b;
+            --palette-shell-2: #c9ccd8;
+            --palette-shell-3: rgba(255,255,255,.1);
+            --palette-shell-4: rgba(0,0,0,.28);
+            --palette-shell-5: rgba(20,25,40,.16);
+            --palette-shell-6: rgba(0,0,0,.12);
+            --palette-shell-7: rgba(0,0,0,.34);
+            --palette-shell-8: rgba(255,255,255,.8);
+            --palette-shell-9: rgba(0,0,0,.14);
+            --palette-shell-10: rgba(0,0,0,.36);
+            --palette-shell-11: rgba(0,0,0,.55);
+            --palette-shell-12: rgba(0,0,0,.05);
+            --palette-shell-13: rgba(8,10,18,.35);
+            --palette-shell-14: rgba(8,10,18,.72);
+            --palette-shell-15: rgba(255,255,255,.9);
+            --palette-shell-16: rgba(255,255,255,.85);
+            --palette-shell-17: #f6f6fa;
+            --palette-shell-18: #eceef5;
+            --palette-shell-19: #a3a6b4;
+        }
+
         @include('partials.web-theme-vars')
         body.site {
             --ink: var(--text);
@@ -34,13 +57,13 @@
         a { color: inherit; }
         .site-nav { background: var(--surface); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
         .site-nav .navbar-brand img { height: 44px; width: auto; margin-right: 10px; }
-        .site-nav .nav-link { color: var(--text); font-weight: 500; }
+        .site-nav .nav-link { color: var(--text); font-weight: 400; }
         .site-nav .nav-link:hover { color: var(--primary); }
-        .btn-brand { background: var(--primary); border: 2px solid var(--primary); color: #fff; font-weight: 700; border-radius: 999px; }
-        .btn-brand:hover { color: #fff; filter: brightness(.93); }
+        .btn-brand { background: var(--primary); border: 2px solid var(--primary); color: var(--ui-surface); font-weight: 700; border-radius: 999px; }
+        .btn-brand:hover { color: var(--ui-surface); filter: brightness(.93); }
         .btn-ghost { border: 2px solid var(--primary); color: var(--primary); font-weight: 700; border-radius: 999px; }
-        .btn-ghost:hover { background: var(--primary); color: #fff; }
-        .btn-light-soft { background: var(--surface); border: 1px solid var(--border); border-radius: 999px; font-weight: 600; }
+        .btn-ghost:hover { background: var(--primary); color: var(--ui-surface); }
+        .btn-light-soft { background: var(--surface); border: 1px solid var(--border); border-radius: 999px; font-weight: 700; }
         .eyebrow { color: var(--primary); font-size: .78rem; font-weight: 800; letter-spacing: 2.4px; text-transform: uppercase; }
         .display { font-weight: 800; line-height: 1.05; letter-spacing: -.02em; font-size: clamp(2.2rem, 5vw, 4rem); }
         .section { padding: 72px 0; }
@@ -57,12 +80,12 @@
         .product-cat { font-size: .7rem; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: var(--primary); }
         .product-name { font-weight: 700; line-height: 1.3; }
         .product-price { color: var(--primary); font-weight: 800; font-size: 1.15rem; }
-        .filter-btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 999px; padding: 7px 16px; font-size: .9rem; margin: 0 6px 8px 0; font-weight: 500; }
-        .filter-btn.active, .filter-btn:hover { background: var(--primary); border-color: var(--primary); color: #fff; }
+        .filter-btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 999px; padding: 7px 16px; font-size: .9rem; margin: 0 6px 8px 0; font-weight: 400; }
+        .filter-btn.active, .filter-btn:hover { background: var(--primary); border-color: var(--primary); color: var(--ui-surface); }
         .gallery-item { border-radius: 16px; overflow: hidden; cursor: pointer; position: relative; background: var(--surface-2); }
         .gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
         .gallery-item:hover img { transform: scale(1.06); }
-        .gallery-item::after { content: '\f00e'; font-family: 'Font Awesome 6 Free'; font-weight: 900; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 1.5rem; background: rgba(0,0,0,.35); opacity: 0; transition: opacity .25s; }
+        .gallery-item::after { content: '\f00e'; font-family: 'Font Awesome 6 Free'; font-weight: 800; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--ui-surface); font-size: 1.5rem; background: var(--ui-gallery-overlay); opacity: 0; transition: opacity .25s; }
         .gallery-item:hover::after { opacity: 1; }
         .contact-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 26px; height: 100%; box-shadow: var(--shadow-sm); }
         .contact-card i { color: var(--primary); width: 28px; font-size: 1.15rem; }
@@ -70,14 +93,15 @@
         .contact-card a:hover { color: var(--primary); }
         .map-wrap { border-radius: var(--radius); overflow: hidden; min-height: 300px; border: 1px solid var(--border); }
         .map-wrap iframe { width: 100%; height: 100%; min-height: 300px; border: 0; }
-        footer.site-footer { background: #11131b; color: #c9ccd8; }
-        footer.site-footer h6 { color: #fff; }
-        footer.site-footer a { color: #c9ccd8; text-decoration: none; }
-        footer.site-footer a:hover { color: #fff; }
-        .social-link { width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.1); display: inline-flex; align-items: center; justify-content: center; }
-        .wa-float { position: fixed; right: 20px; bottom: 22px; z-index: 1040; width: 56px; height: 56px; border-radius: 50%; background: #25d366; color: #fff; font-size: 28px; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 22px rgba(0,0,0,.28); }
-        .wa-float:hover { color: #fff; transform: scale(1.06); }
-        .to-top { position: fixed; right: 24px; bottom: 90px; z-index: 1039; width: 42px; height: 42px; border-radius: 50%; border: none; background: var(--primary); color: #fff; display: none; }
+        footer.site-footer { background: var(--palette-shell-1); color: var(--palette-shell-2); }
+        footer.site-footer h6 { color: var(--ui-surface); background-color: var(--palette-shell-1); }
+        .footer-brand { color: var(--ui-surface); background-color: var(--palette-shell-1); }
+        footer.site-footer a { color: var(--palette-shell-2); text-decoration: none; }
+        footer.site-footer a:hover { color: var(--ui-surface); }
+        .social-link { width: 38px; height: 38px; border-radius: 50%; background: var(--palette-shell-3); display: inline-flex; align-items: center; justify-content: center; }
+        .wa-float { position: fixed; right: 20px; bottom: 22px; z-index: 1040; width: 56px; height: 56px; border-radius: 50%; background: var(--ui-whatsapp); color: var(--ui-surface); font-size: 28px; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 22px var(--palette-shell-4); }
+        .wa-float:hover { background: var(--ui-whatsapp-hover); color: var(--ui-surface); transform: scale(1.06); }
+        .to-top { position: fixed; right: 24px; bottom: 90px; z-index: 1039; width: 42px; height: 42px; border-radius: 50%; border: none; background: var(--primary); color: var(--ui-surface); display: none; }
         .to-top.show { display: block; }
         .feature-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 18px; }
         .product-grid { display: grid; gap: 18px; }
@@ -98,9 +122,9 @@
         .layout-editorial .gallery-grid .gallery-item:nth-child(5n+4),
         .layout-editorial .gallery-grid .gallery-item:nth-child(5n+5) { grid-column: span 4; }
         .feature-item { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 26px; height: 100%; }
-        .feature-icon { width: 58px; height: 58px; border-radius: 16px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 1.4rem; background: linear-gradient(135deg, var(--primary), var(--secondary)); margin-bottom: 16px; }
+        .feature-icon { width: 58px; height: 58px; border-radius: 16px; display: flex; align-items: center; justify-content: center; color: var(--ui-surface); font-size: 1.4rem; background-color: var(--primary); background-image: linear-gradient(135deg, var(--primary), var(--secondary)); margin-bottom: 16px; }
         .about-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 46px; align-items: center; }
-        .about-media img { width: 100%; border-radius: var(--radius); object-fit: cover; box-shadow: 0 22px 54px rgba(20,25,40,.16); }
+        .about-media img { width: 100%; border-radius: var(--radius); object-fit: cover; box-shadow: 0 22px 54px var(--palette-shell-5), 0 1px 2px var(--ui-shadow-support); }
         .about-copy { white-space: pre-line; color: var(--text); line-height: 1.9; }
 
         /* ===== Bento grid ===== */
@@ -108,13 +132,13 @@
         .layout-bento .bento-tile { border-radius: 26px; padding: 28px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-sm); }
         .layout-bento .bento-main { grid-column: span 7; display: flex; flex-direction: column; justify-content: center; min-height: 300px; }
         .layout-bento .bento-visual { grid-column: span 5; min-height: 300px; background-size: cover; background-position: center; position: relative; padding: 0; overflow: hidden; }
-        .layout-bento .bento-visual::after { content: ''; position: absolute; inset: 0; background: linear-gradient(140deg, rgba(0,0,0,.12), rgba(0,0,0,.34)); }
+        .layout-bento .bento-visual::after { content: ''; position: absolute; inset: 0; background: linear-gradient(140deg, var(--palette-shell-6), var(--palette-shell-7)); }
         .layout-bento .bento-visual .tag { position: absolute; z-index: 1; left: 18px; bottom: 18px; background: var(--surface); color: var(--text); border-radius: 999px; padding: 8px 14px; font-weight: 700; font-size: .82rem; }
         .layout-bento .bento-stat { grid-column: span 2; text-align: center; display: flex; flex-direction: column; justify-content: center; }
         .layout-bento .bento-stat strong { font-size: 2rem; font-weight: 800; color: var(--primary); }
         .layout-bento .bento-stat span { font-size: .74rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); font-weight: 700; }
-        .layout-bento .bento-note { grid-column: span 4; background: linear-gradient(135deg, var(--primary), var(--secondary)); color: #fff; display: flex; flex-direction: column; justify-content: center; }
-        .layout-bento .bento-note .eyebrow { color: rgba(255,255,255,.8); }
+        .layout-bento .bento-note { grid-column: span 4; background-color: var(--primary); background-image: linear-gradient(135deg, var(--primary), var(--secondary)); color: var(--ui-surface); display: flex; flex-direction: column; justify-content: center; }
+        .layout-bento .bento-note .eyebrow { color: var(--palette-shell-8); }
         .layout-bento .grid-bento { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
         .layout-bento .grid-bento .product-item:nth-child(7n+1) { grid-column: span 6; }
         .layout-bento .grid-bento .product-item:nth-child(7n+2),
@@ -130,7 +154,7 @@
         .layout-split .split-copy { display: flex; align-items: center; padding: 70px 0; background: var(--soft); }
         .layout-split .split-copy .inner { padding: 0 clamp(20px, 5vw, 70px); }
         .layout-split .split-visual { position: relative; background-size: cover; background-position: center; min-height: 420px; }
-        .layout-split .split-visual::after { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(0,0,0,.14), rgba(0,0,0,.36)); }
+        .layout-split .split-visual::after { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, var(--palette-shell-9), var(--palette-shell-10)); }
         .layout-split .split-visual .badge-float { position: absolute; z-index: 1; right: 24px; bottom: 24px; background: var(--surface); border-radius: 18px; padding: 14px 18px; font-weight: 700; box-shadow: var(--shadow-sm); }
         .layout-split .split-stats { display: flex; gap: 30px; margin-top: 30px; }
         .layout-split .split-stats strong { display: block; font-size: 1.7rem; font-weight: 800; color: var(--primary); }
@@ -145,8 +169,8 @@
         .layout-masonry .hero-masonry { padding: 40px 0 10px; }
         .layout-masonry .mh-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 30px; align-items: center; }
         .layout-masonry .mh-collage { column-count: 2; column-gap: 14px; }
-        .layout-masonry .mh-tile { break-inside: avoid; margin-bottom: 14px; border-radius: 18px; overflow: hidden; min-height: 130px; background-size: cover; background-position: center; display: flex; align-items: flex-end; padding: 14px; color: #fff; font-weight: 700; position: relative; }
-        .layout-masonry .mh-tile::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0,0,0,.55), rgba(0,0,0,.05)); }
+        .layout-masonry .mh-tile { break-inside: avoid; margin-bottom: 14px; border-radius: 18px; overflow: hidden; min-height: 130px; background-size: cover; background-position: center; display: flex; align-items: flex-end; padding: 14px; color: var(--ui-surface); font-weight: 700; position: relative; }
+        .layout-masonry .mh-tile::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, var(--palette-shell-11), var(--palette-shell-12)); }
         .layout-masonry .mh-tile span { position: relative; z-index: 1; }
         .layout-masonry .masonry { column-count: 4; column-gap: 18px; }
         .layout-masonry .masonry .product-item, .layout-masonry .masonry .gallery-item { break-inside: avoid; margin-bottom: 18px; display: block; }
@@ -155,12 +179,12 @@
         .layout-masonry .masonry .gallery-item img { height: auto; }
 
         /* ===== Hero full bleed ===== */
-        .layout-hero-full .hero-full { position: relative; min-height: 100vh; display: flex; align-items: center; color: #fff; background-size: cover; background-position: center; background-image: linear-gradient(135deg, var(--primary), var(--secondary)); }
-        .layout-hero-full .hero-full::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,10,18,.35), rgba(8,10,18,.72)); }
+        .layout-hero-full .hero-full { position: relative; min-height: 100vh; display: flex; align-items: center; color: var(--ui-surface); background-size: cover; background-position: center; background-image: linear-gradient(135deg, var(--primary), var(--secondary)); }
+        .layout-hero-full .hero-full::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, var(--palette-shell-13), var(--palette-shell-14)); }
         .layout-hero-full .hero-full .inner { position: relative; z-index: 1; max-width: 820px; padding: 80px 0; }
-        .layout-hero-full .hero-full .display { font-size: clamp(2.6rem, 7vw, 5.6rem); }
-        .layout-hero-full .hero-full .lead-soft { color: rgba(255,255,255,.9); font-size: clamp(1rem, 1.6vw, 1.25rem); max-width: 620px; }
-        .layout-hero-full .hero-full .scroll-cue { display: inline-flex; align-items: center; gap: 8px; margin-top: 40px; color: rgba(255,255,255,.85); font-size: .85rem; text-transform: uppercase; letter-spacing: 2px; text-decoration: none; }
+        .layout-hero-full .hero-full .display { font-size: clamp(2.6rem, 7vw, 5.6rem); letter-spacing: -.02em; }
+        .layout-hero-full .hero-full .lead-soft { color: var(--palette-shell-15); font-size: clamp(1rem, 1.6vw, 1.25rem); max-width: 620px; }
+        .layout-hero-full .hero-full .scroll-cue { display: inline-flex; align-items: center; gap: 8px; margin-top: 40px; color: var(--palette-shell-16); font-size: .85rem; text-transform: uppercase; letter-spacing: 2px; text-decoration: none; }
         .layout-hero-full .grid-standard { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 18px; }
 
         /* ===== Editorial asimetrico ===== */
@@ -172,7 +196,7 @@
         .layout-editorial .editorial-figure { grid-column: 4 / 13; margin-top: -10px; }
         .layout-editorial .editorial-figure img,
         .layout-editorial .editorial-figure .ph { width: 100%; border-radius: 6px; object-fit: cover; max-height: 460px; }
-        .layout-editorial .editorial-figure .ph { min-height: 300px; background: linear-gradient(135deg, var(--primary), var(--secondary)); }
+        .layout-editorial .editorial-figure .ph { min-height: 300px; background-color: var(--primary); background-image: linear-gradient(135deg, var(--primary), var(--secondary)); }
         .layout-editorial .grid-editorial { display: grid; grid-template-columns: repeat(12, 1fr); gap: 22px; }
         .layout-editorial .grid-editorial .product-item:nth-child(5n+1) { grid-column: span 7; }
         .layout-editorial .grid-editorial .product-item:nth-child(5n+2) { grid-column: span 5; }
@@ -225,7 +249,7 @@
         </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" aria-label="Menu"><span class="navbar-toggler-icon"></span></button>
         <div class="collapse navbar-collapse" id="navMenu">
-            <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+            <ul class="navbar-nav mx-auto site-nav-spacing">
                 <li class="nav-item"><a class="nav-link" href="#inicio">Inicio</a></li>
                 @if($web['about_text'] || $web['about_image'])<li class="nav-item"><a class="nav-link" href="#nosotros">Nosotros</a></li>@endif
                 @if($web['show_catalog'] && $products->count())<li class="nav-item"><a class="nav-link" href="#catalogo">Catalogo</a></li>@endif
@@ -259,8 +283,8 @@
                 <div class="bento-tile bento-visual" style="{{ $heroImg ? "background-image:url('{$heroImg}');" : 'background-image:linear-gradient(135deg,var(--primary),var(--secondary));' }}">
                     <span class="tag"><i class="ph-duotone ph-star me-1"></i> Calidad en cada detalle</span>
                 </div>
-                <div class="bento-tile bento-stat"><strong>{{ $products->count() }}</strong><span>Productos</span></div>
-                <div class="bento-tile bento-stat"><strong>{{ $categories->count() }}</strong><span>Categorias</span></div>
+                <div class="bento-tile bento-stat"><strong class="tabular-nums">{{ $products->count() }}</strong><span>Productos</span></div>
+                <div class="bento-tile bento-stat"><strong class="tabular-nums">{{ $categories->count() }}</strong><span>Categorias</span></div>
                 <div class="bento-tile bento-note">
                     <div class="eyebrow mb-2">Hecho para ti</div>
                     <div class="h4 mb-0 fw-bold">{{ $web['features_title'] }}</div>
@@ -281,8 +305,8 @@
                 </div>
                 @if($products->count() || $categories->count())
                 <div class="split-stats">
-                    <div><strong>{{ $products->count() }}</strong><span>Productos</span></div>
-                    <div><strong>{{ $categories->count() }}</strong><span>Categorias</span></div>
+                    <div><strong class="tabular-nums">{{ $products->count() }}</strong><span>Productos</span></div>
+                    <div><strong class="tabular-nums">{{ $categories->count() }}</strong><span>Categorias</span></div>
                     <div><strong><i class="ph-duotone ph-medal"></i></strong><span>Calidad</span></div>
                 </div>
                 @endif
@@ -342,7 +366,7 @@
         <div class="hero-full-overlay"></div>
         <div class="container">
             <div class="inner">
-                @if($web['hero_subtitle'])<div class="eyebrow mb-2" style="color:rgba(255,255,255,.85)">{{ $web['hero_subtitle'] }}</div>@endif
+                @if($web['hero_subtitle'])<div class="eyebrow mb-2" style="color:var(--palette-shell-16)">{{ $web['hero_subtitle'] }}</div>@endif
                 <h1 class="display mb-3">{{ $web['hero_title'] }}</h1>
                 @if($web['hero_description'])<p class="lead-soft mb-4">{{ $web['hero_description'] }}</p>@endif
                 <div class="d-flex flex-wrap gap-2">
@@ -369,7 +393,7 @@
                 @if($web['feature_'.$i.'_title'] || $web['feature_'.$i.'_text'])
                 <div class="feature-item reveal">
                     <div class="feature-icon"><i class="ph-duotone {{ $icon }}"></i></div>
-                    @if($layout === 'editorial')<div class="editorial-num mb-2">{{ sprintf('%02d', $i) }}</div>@endif
+                    @if($layout === 'editorial')<div class="editorial-num mb-2 tabular-nums">{{ sprintf('%02d', $i) }}</div>@endif
                     <h3 class="h5 fw-bold mb-2">{{ $web['feature_'.$i.'_title'] }}</h3>
                     <p class="text-muted mb-0">{{ $web['feature_'.$i.'_text'] }}</p>
                 </div>
@@ -419,7 +443,7 @@
             <div class="col-md-5">
                 <div class="input-group">
                     <span class="input-group-text bg-white border-end-0"><i class="ph-duotone ph-magnifying-glass text-muted"></i></span>
-                    <input type="text" id="catalogSearch" class="form-control border-start-0" placeholder="Buscar producto...">
+                    <input type="text" id="catalogSearch" aria-label="Buscar producto" class="form-control border-start-0" placeholder="Buscar producto...">
                 </div>
             </div>
         </div>
@@ -507,7 +531,7 @@
                     @if($web['address'])
                         @include('website.partials.contact-map')
                     @else
-                        <div class="d-flex align-items-center justify-content-center h-100" style="background:linear-gradient(135deg,#f6f6fa,#eceef5); color:#a3a6b4;"><div class="text-center"><i class="ph-duotone ph-map-pin-line fa-3x mb-2 d-block"></i><span>Configura tu direccion para mostrar el mapa</span></div></div>
+                        <div class="d-flex align-items-center justify-content-center h-100" style="background:linear-gradient(135deg,var(--palette-shell-17),var(--palette-shell-18)); color:var(--palette-shell-19);"><div class="text-center"><i class="ph-duotone ph-map-pin-line fa-3x mb-2 d-block"></i><span>Configura tu direccion para mostrar el mapa</span></div></div>
                     @endif
                 </div>
             </div>
@@ -522,7 +546,7 @@
             <div class="col-lg-4">
                 <div class="d-flex align-items-center mb-3">
                     @if($logoUrl)<img src="{{ $logoUrl }}" alt="{{ $brandName }}" style="height: {{ min((int) ($web['logo_height'] ?? 56), 56) }}px; width:auto; margin-right:10px;">@endif
-                    <p class="text-white mb-0 fw-bold h5">{{ $brandName }}</p>
+                    <p class="footer-brand mb-0 fw-bold h5">{{ $brandName }}</p>
                 </div>
                 <p class="small mb-0">{{ $web['footer_text'] }}</p>
             </div>

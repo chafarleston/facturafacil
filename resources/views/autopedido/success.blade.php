@@ -14,85 +14,130 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="{{ $web['fontUrl'] }}" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    @include('partials.public-ui')
     <style>
+        /* Paleta local: valores únicos referenciados por los tokens del tema. */
+        :root {
+            --palette-success-1: #f6f7fb;
+            --palette-success-2: #f1f5f9;
+            --palette-success-3: #0f172a;
+            --palette-success-4: #64748b;
+            --palette-success-5: #e2e8f0;
+            --palette-success-6: rgba(15, 23, 42, 0.14);
+            --palette-success-7: #fafafa;
+            --palette-success-8: #111827;
+            --palette-success-9: #6b7280;
+            --palette-success-10: #e5e7eb;
+            --palette-success-11: rgba(15, 23, 42, 0.06);
+            --palette-success-12: #faf7f2;
+            --palette-success-13: #f5efe7;
+            --palette-success-14: #2c241d;
+            --palette-success-15: #8a7b6c;
+            --palette-success-16: #e7ded2;
+            --palette-success-17: #f4f6f8;
+            --palette-success-18: #eef2f5;
+            --palette-success-19: #1f2937;
+            --palette-success-20: #d1d5db;
+            --palette-success-21: #1e293b;
+            --palette-success-22: #f8fafc;
+            --palette-success-23: #94a3b8;
+            --palette-success-24: #334155;
+            --palette-success-25: rgba(0, 0, 0, 0.4);
+            --palette-success-26: #fff7ed;
+            --palette-success-27: #ffedd5;
+            --palette-success-28: #431407;
+            --palette-success-29: #9a3412;
+            --palette-success-30: #fed7aa;
+            --palette-success-31: #fff8ee;
+            --palette-success-32: #fffdf8;
+            --palette-success-33: #fff0d8;
+            --palette-success-34: #3f1710;
+            --palette-success-35: #8a5a45;
+            --palette-success-36: #e6c9a0;
+            --palette-success-37: rgba(139, 0, 0, .14);
+            --palette-success-38: rgba(212,175,55,.12);
+            --palette-success-39: rgba(158,27,27,.07);
+        }
+
         :root {
             --primary: {{ $web['primary_color'] ?: '#e94560' }};
             --secondary: {{ $web['secondary_color'] ?: '#3a1c4a' }};
-            --bg: #f6f7fb;
-            --surface: #ffffff;
-            --surface-2: #f1f5f9;
-            --text: #0f172a;
-            --muted: #64748b;
-            --border: #e2e8f0;
+            --bg: var(--palette-success-1);
+            --surface: var(--ui-surface);
+            --surface-2: var(--palette-success-2);
+            --text: var(--palette-success-3);
+            --muted: var(--palette-success-4);
+            --border: var(--palette-success-5);
             --radius: 20px;
-            --shadow: 0 24px 60px rgba(15, 23, 42, 0.14);
+            --shadow: 0 24px 60px var(--palette-success-6);
             --brand-font: '{{ $web['font'] }}', sans-serif;
         }
 
         body[data-theme="minimal"] {
-            --bg: #ffffff;
-            --surface: #ffffff;
-            --surface-2: #fafafa;
-            --text: #111827;
-            --muted: #6b7280;
-            --border: #e5e7eb;
+            --bg: var(--ui-surface);
+            --surface: var(--ui-surface);
+            --surface-2: var(--palette-success-7);
+            --text: var(--palette-success-8);
+            --muted: var(--palette-success-9);
+            --border: var(--palette-success-10);
             --radius: 14px;
-            --shadow: 0 18px 40px rgba(15, 23, 42, 0.06);
+            --shadow: 0 18px 40px var(--palette-success-11);
         }
 
         body[data-theme="elegant"] {
-            --bg: #faf7f2;
-            --surface: #ffffff;
-            --surface-2: #f5efe7;
-            --text: #2c241d;
-            --muted: #8a7b6c;
-            --border: #e7ded2;
+            --bg: var(--palette-success-12);
+            --surface: var(--ui-surface);
+            --surface-2: var(--palette-success-13);
+            --text: var(--palette-success-14);
+            --muted: var(--palette-success-15);
+            --border: var(--palette-success-16);
             --radius: 16px;
         }
 
         body[data-theme="classic"] {
-            --bg: #f4f6f8;
-            --surface: #ffffff;
-            --surface-2: #eef2f5;
-            --text: #1f2937;
-            --muted: #6b7280;
-            --border: #d1d5db;
+            --bg: var(--palette-success-17);
+            --surface: var(--ui-surface);
+            --surface-2: var(--palette-success-18);
+            --text: var(--palette-success-19);
+            --muted: var(--palette-success-9);
+            --border: var(--palette-success-20);
             --radius: 12px;
         }
 
-        body[data-theme="dark"] {
-            --bg: #0f172a;
-            --surface: #1e293b;
-            --surface-2: #111827;
-            --text: #f8fafc;
-            --muted: #94a3b8;
-            --border: #334155;
-            --shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+        body[data-theme="dark"],
+.dark {
+            --bg: var(--palette-success-3);
+            --surface: var(--palette-success-21);
+            --surface-2: var(--palette-success-8);
+            --text: var(--palette-success-22);
+            --muted: var(--palette-success-23);
+            --border: var(--palette-success-24);
+            --shadow: 0 24px 60px var(--palette-success-25);
             color-scheme: dark;
         }
 
         body[data-theme="tropical"] {
-            --bg: #fff7ed;
-            --surface: #ffffff;
-            --surface-2: #ffedd5;
-            --text: #431407;
-            --muted: #9a3412;
-            --border: #fed7aa;
+            --bg: var(--palette-success-26);
+            --surface: var(--ui-surface);
+            --surface-2: var(--palette-success-27);
+            --text: var(--palette-success-28);
+            --muted: var(--palette-success-29);
+            --border: var(--palette-success-30);
             --radius: 22px;
         }
 
         body[data-theme="chifa"] {
-            --bg: #fff8ee;
-            --surface: #fffdf8;
-            --surface-2: #fff0d8;
-            --text: #3f1710;
-            --muted: #8a5a45;
-            --border: #e6c9a0;
+            --bg: var(--palette-success-31);
+            --surface: var(--palette-success-32);
+            --surface-2: var(--palette-success-33);
+            --text: var(--palette-success-34);
+            --muted: var(--palette-success-35);
+            --border: var(--palette-success-36);
             --radius: 10px;
-            --shadow: 0 24px 60px rgba(139, 0, 0, .14);
+            --shadow: 0 24px 60px var(--palette-success-37);
             background:
-                radial-gradient(circle at 12% 8%, rgba(212,175,55,.12) 0 2px, transparent 3px),
-                radial-gradient(circle at 88% 18%, rgba(158,27,27,.07) 0 2px, transparent 3px),
+                radial-gradient(circle at 12% 8%, var(--palette-success-38) 0 2px, transparent 3px),
+                radial-gradient(circle at 88% 18%, var(--palette-success-39) 0 2px, transparent 3px),
                 var(--bg);
         }
 
@@ -137,7 +182,7 @@
 
         .brand { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 16px; }
         .brand img { height: 44px; max-width: 190px; object-fit: contain; }
-        .brand span { font-size: 14px; font-weight: 600; color: var(--text); }
+        .brand span { font-size: 14px; font-weight: 700; color: var(--text); }
 
         .check {
             display: flex;
@@ -193,7 +238,7 @@
         }
         .item-row:last-child { border-bottom: 0; }
         .item-row span:first-child { flex: 1; min-width: 0; color: var(--text); overflow-wrap: anywhere; }
-        .item-row span:last-child { flex-shrink: 0; color: var(--muted); font-weight: 600; white-space: nowrap; }
+        .item-row span:last-child { flex-shrink: 0; color: var(--muted); font-weight: 700; white-space: nowrap; }
 
         .delivery {
             min-width: 0;
@@ -234,7 +279,7 @@
             padding: 12px 16px;
             border-radius: 14px;
             background: var(--primary);
-            color: #fff;
+            color: var(--ui-surface);
             font-size: 15px;
             font-weight: 700;
             text-decoration: none;
@@ -253,10 +298,7 @@
         }
     </style>
 </head>
-<body
-    data-theme="{{ $web['template'] }}"
-    style="--primary: {{ $web['primary_color'] }}; --secondary: {{ $web['secondary_color'] }}; --brand-font: '{{ $web['font'] }}', sans-serif;"
->
+<body data-theme="{{ $web['template'] }}">
     <div class="success-card">
         <div class="brand">
             @if($web['logoUrl'])

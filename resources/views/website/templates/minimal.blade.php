@@ -12,73 +12,90 @@
     @include('website.partials.head-assets')
 
     <style>
-        :root { --primary: {{ $web['primary_color'] ?: '#111111' }}; --secondary: {{ $web['secondary_color'] ?: '#555555' }}; --ink: #111; --muted: #666; }
+        /* Paleta local: valores únicos referenciados por los tokens del tema. */
+        :root {
+            --palette-minimal-1: #111;
+            --palette-minimal-2: #666;
+            --palette-minimal-3: #222;
+            --palette-minimal-4: #eee;
+            --palette-minimal-5: #ccc;
+            --palette-minimal-6: #f4f4f4;
+            --palette-minimal-7: #5f6b66;
+            --palette-minimal-8: #666;
+            --palette-minimal-9: #f6f6f6;
+            --palette-minimal-10: #ddd;
+            --palette-minimal-11: rgba(0,0,0,.22);
+            --palette-minimal-12: #fafafa;
+            --palette-minimal-13: #bbb;
+        }
+
+        :root { --primary: {{ $web['primary_color'] ?: '#111111' }}; --secondary: {{ $web['secondary_color'] ?: '#555555' }}; --ink: var(--palette-minimal-1); --muted: var(--palette-minimal-2); }
         * { font-family: '{{ $font }}', 'Poppins Fallback', sans-serif; }
         html { scroll-behavior: smooth; }
-        body { background: #fff; color: #222; overflow-x: hidden; }
+        body { background: var(--ui-surface); color: var(--palette-minimal-3); overflow-x: hidden; }
         section { scroll-margin-top: 90px; }
 
-        .navbar { background: #fff; border-bottom: 1px solid #eee; }
+        .navbar { background: var(--ui-surface); border-bottom: 1px solid var(--palette-minimal-4); }
         .navbar-brand img { height: 40px; width: auto; margin-right: 12px; }
-        .navbar-brand span { font-weight: 600; letter-spacing: .5px; color: var(--ink); }
-        .navbar .nav-link { color: #666; font-size: .9rem; }
+        .navbar-brand span { font-weight: 700; letter-spacing: .5px; color: var(--ink); }
+        .navbar .nav-link { color: var(--palette-minimal-2); font-size: .9rem; }
         .navbar .nav-link:hover { color: var(--ink); }
 
-        .btn-minimal { background: var(--ink); border: 1px solid var(--ink); color: #fff; border-radius: 0; padding: 12px 26px; font-size: .85rem; font-weight: 500; }
-        .btn-minimal:hover { background: var(--primary); border-color: var(--primary); color: #fff; }
-        .btn-outline-minimal { border: 1px solid #ccc; color: var(--ink); border-radius: 0; padding: 11px 24px; font-size: .85rem; font-weight: 500; }
-        .btn-outline-minimal:hover { border-color: var(--ink); background: var(--ink); color: #fff; }
+        .btn-minimal { background: var(--ink); border: 1px solid var(--ink); color: var(--ui-surface); border-radius: 0; padding: 12px 26px; font-size: .85rem; font-weight: 400; }
+        .btn-minimal:hover { background: var(--primary); border-color: var(--primary); color: var(--ui-surface); }
+        .btn-outline-minimal { border: 1px solid var(--palette-minimal-5); color: var(--ink); border-radius: 0; padding: 11px 24px; font-size: .85rem; font-weight: 400; }
+        .btn-outline-minimal:hover { border-color: var(--ink); background: var(--ink); color: var(--ui-surface); }
 
         .eyebrow { font-size: .72rem; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); }
-        .section-title { font-weight: 600; color: var(--ink); font-size: clamp(1.6rem, 3vw, 2.3rem); letter-spacing: -.5px; }
+        .section-title { font-weight: 700; color: var(--ink); font-size: clamp(1.6rem, 3vw, 2.3rem); letter-spacing: -.5px; }
         .muted { color: var(--muted); }
 
         .hero { padding: 110px 0 90px; }
-        .hero h1 { font-weight: 600; font-size: clamp(2.4rem, 6vw, 4.6rem); line-height: 1.02; letter-spacing: -1.5px; color: var(--ink); }
-        .hero .lead { color: #666; font-size: 1.1rem; max-width: 560px; }
+        .hero h1 { font-weight: 700; font-size: clamp(2.4rem, 6vw, 4.6rem); line-height: 1.02; letter-spacing: -1.5px; color: var(--ink); }
+        .hero .lead { color: var(--palette-minimal-2); font-size: 1.1rem; max-width: 560px; }
         .hero-img { width: 100%; height: 460px; object-fit: cover; filter: grayscale(15%); }
-        .hero-panel { width: 100%; height: 460px; background: #f4f4f4; display: flex; align-items: center; justify-content: center; color: #ccc; }
+        .hero-panel { width: 100%; height: 460px; background: var(--palette-minimal-6); display: flex; align-items: center; justify-content: center; color: var(--palette-minimal-7); }
         .hero-panel i { font-size: 5rem; }
-        .stat { border-top: 1px solid #eee; padding-top: 14px; }
-        .stat .num { font-size: 1.6rem; font-weight: 600; color: var(--ink); }
+        .stat { border-top: 1px solid var(--palette-minimal-4); padding-top: 14px; }
+        .stat .num { font-size: 1.6rem; font-weight: 700; color: var(--ink); }
 
         .feature { padding: 8px 0; }
         .feature i { color: var(--primary); font-size: 1.2rem; }
-        .feature h3 { font-weight: 600; font-size: 1rem; color: var(--ink); margin: 10px 0 6px; }
+        .feature h3 { font-weight: 700; font-size: 1rem; color: var(--ink); margin: 10px 0 6px; }
 
         .about-img { width: 100%; height: 520px; object-fit: cover; filter: grayscale(10%); }
 
-        .filter-btn { border: none; background: transparent; color: #777; padding: 6px 2px; margin: 0 16px 8px 0; font-size: .88rem; border-bottom: 1px solid transparent; border-radius: 0; }
+        .filter-btn { border: none; background: transparent; color: var(--palette-minimal-8); padding: 6px 2px; margin: 0 16px 8px 0; font-size: .88rem; border-bottom: 1px solid transparent; border-radius: 0; }
         .filter-btn.active, .filter-btn:hover { color: var(--ink); border-bottom-color: var(--ink); }
 
-        .product-card { border: 1px solid #eee; border-radius: 0; background: #fff; height: 100%; transition: border-color .2s; }
+        .product-card { border: 1px solid var(--palette-minimal-4); border-radius: 0; background: var(--ui-surface); height: 100%; transition: border-color .2s; }
         .product-card:hover { border-color: var(--ink); }
-        .product-img { width: 100%; height: 220px; object-fit: cover; background: #f6f6f6; }
-        .product-img-placeholder { width: 100%; height: 220px; display: flex; align-items: center; justify-content: center; background: #f6f6f6; color: #ccc; font-size: 2.6rem; }
+        .product-img { width: 100%; height: 220px; object-fit: cover; background: var(--palette-minimal-9); }
+        .product-img-placeholder { width: 100%; height: 220px; display: flex; align-items: center; justify-content: center; background: var(--palette-minimal-9); color: var(--palette-minimal-7); font-size: 2.6rem; }
         .product-cat { font-size: .7rem; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
-        .product-price { color: var(--ink); font-weight: 600; }
+        .product-price { color: var(--ink); font-weight: 700; }
 
         .gallery-item { overflow: hidden; cursor: pointer; position: relative; }
         .gallery-item img { width: 100%; height: 230px; object-fit: cover; transition: opacity .3s; }
         .gallery-item:hover img { opacity: .85; }
-        .gallery-item::after { content: '\f00e'; font-family: 'Font Awesome 6 Free'; font-weight: 900; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 1.4rem; background: rgba(0,0,0,.35); opacity: 0; transition: opacity .25s; }
+        .gallery-item::after { content: '\f00e'; font-family: 'Font Awesome 6 Free'; font-weight: 800; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--ui-surface); font-size: 1.4rem; background: var(--ui-gallery-overlay); opacity: 0; transition: opacity .25s; }
         .gallery-item:hover::after { opacity: 1; }
 
-        .contact-line { border-top: 1px solid #eee; padding: 14px 0; display: flex; align-items: center; }
+        .contact-line { border-top: 1px solid var(--palette-minimal-4); padding: 14px 0; display: flex; align-items: center; }
         .contact-line i { color: var(--muted); width: 26px; }
-        .contact-line a { color: #222; text-decoration: none; }
+        .contact-line a { color: var(--palette-minimal-3); text-decoration: none; }
         .contact-line a:hover { color: var(--primary); }
-        .map-wrap { min-height: 340px; border: 1px solid #eee; }
+        .map-wrap { min-height: 340px; border: 1px solid var(--palette-minimal-4); }
         .map-wrap iframe { width: 100%; height: 100%; min-height: 340px; border: 0; }
 
-        footer { border-top: 1px solid #eee; color: var(--muted); }
+        footer { border-top: 1px solid var(--palette-minimal-4); color: var(--muted); }
         footer a { color: var(--muted); text-decoration: none; }
         footer a:hover { color: var(--ink); }
-        .social-link { width: 36px; height: 36px; border: 1px solid #ddd; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; }
+        .social-link { width: 36px; height: 36px; border: 1px solid var(--palette-minimal-10); display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; }
 
-        .wa-float { position: fixed; right: 20px; bottom: 22px; z-index: 1040; width: 54px; height: 54px; border-radius: 50%; background: #25d366; color: #fff; font-size: 27px; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 18px rgba(0,0,0,.22); }
-        .wa-float:hover { color: #fff; }
-        .to-top { position: fixed; right: 24px; bottom: 88px; z-index: 1039; width: 40px; height: 40px; border-radius: 50%; border: 1px solid #ddd; background: #fff; color: var(--ink); display: none; }
+        .wa-float { position: fixed; right: 20px; bottom: 22px; z-index: 1040; width: 54px; height: 54px; border-radius: 50%; background: var(--ui-whatsapp); color: var(--ui-surface); font-size: 27px; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 18px var(--palette-minimal-11); }
+        .wa-float:hover { background: var(--ui-whatsapp-hover); color: var(--ui-surface); }
+        .to-top { position: fixed; right: 24px; bottom: 88px; z-index: 1039; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--palette-minimal-10); background: var(--ui-surface); color: var(--ink); display: none; }
         .to-top.show { display: block; }
 
         .reveal { opacity: 0; transform: translateY(22px); transition: opacity .7s ease, transform .7s ease; }
@@ -100,7 +117,7 @@
         </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" aria-label="Menú"><span class="navbar-toggler-icon"></span></button>
         <div class="collapse navbar-collapse" id="navMenu">
-            <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+            <ul class="navbar-nav mx-auto site-nav-spacing">
                 <li class="nav-item"><a class="nav-link" href="#inicio">Inicio</a></li>
                 @if($web['about_text'] || $web['about_image'])<li class="nav-item"><a class="nav-link" href="#nosotros">Nosotros</a></li>@endif
                 @if($web['show_catalog'] && $products->count())<li class="nav-item"><a class="nav-link" href="#catalogo">Catálogo</a></li>@endif
@@ -131,9 +148,9 @@
                 </div>
                 @if($products->count() || $categories->count())
                 <div class="row g-4 mt-5">
-                    <div class="col-4"><div class="stat"><div class="num">{{ $products->count() }}</div><div class="eyebrow">Productos</div></div></div>
-                    <div class="col-4"><div class="stat"><div class="num">{{ $categories->count() }}</div><div class="eyebrow">Categorías</div></div></div>
-                    <div class="col-4"><div class="stat"><div class="num"><i class="ph-duotone ph-star"></i></div><div class="eyebrow">Calidad</div></div></div>
+                    <div class="col-4"><div class="stat"><div class="num tabular-nums">{{ $products->count() }}</div><div class="eyebrow">Productos</div></div></div>
+                    <div class="col-4"><div class="stat"><div class="num tabular-nums">{{ $categories->count() }}</div><div class="eyebrow">Categorías</div></div></div>
+                    <div class="col-4"><div class="stat"><div class="num tabular-nums"><i class="ph-duotone ph-star"></i></div><div class="eyebrow">Calidad</div></div></div>
                 </div>
                 @endif
             </div>
@@ -174,13 +191,13 @@
 @endif
 
 @if($web['about_text'] || $web['about_image'])
-<section class="py-5" id="nosotros" style="background:#fafafa;">
+<section class="py-5" id="nosotros" style="background:var(--palette-minimal-12);">
     <div class="container py-4">
         <div class="row align-items-center g-5">
             <div class="{{ $web['about_image'] ? 'col-lg-6' : 'col-lg-8 mx-auto' }} reveal">
                 <div class="eyebrow mb-2">Conócenos</div>
                 <h2 class="section-title mb-3">{{ $web['about_title'] }}</h2>
-                <div style="white-space: pre-line; color:#666; line-height:1.9;">{{ $web['about_text'] }}</div>
+                <div style="white-space: pre-line; color:var(--palette-minimal-2); line-height:1.9;">{{ $web['about_text'] }}</div>
             </div>
             @if($web['about_image'])
             <div class="col-lg-6 reveal">
@@ -199,10 +216,10 @@
     <div class="container py-4">
         <div class="row mb-4 reveal">
             <div class="col-lg-6"><div class="eyebrow mb-2">Nuestro menú</div><h2 class="section-title">{{ $web['catalog_title'] }}</h2></div>
-            <div class="col-lg-6 d-flex align-items-end justify-content-lg-end mt-3 mt-lg-0">
+            <div class="col-lg-6 d-flex align-items-end justify-content-lg-end site-footer-cta">
                 <div class="input-group" style="max-width:320px;">
                     <span class="input-group-text bg-white border-end-0"><i class="ph-duotone ph-magnifying-glass text-muted"></i></span>
-                    <input type="text" id="catalogSearch" class="form-control border-start-0" placeholder="Buscar producto...">
+                    <input type="text" id="catalogSearch" aria-label="Buscar producto" class="form-control border-start-0" placeholder="Buscar producto...">
                 </div>
             </div>
         </div>
@@ -237,7 +254,7 @@
 @endif
 
 @if($gallery->count())
-<section class="py-5" id="galeria" style="background:#fafafa;">
+<section class="py-5" id="galeria" style="background:var(--palette-minimal-12);">
     <div class="container py-4">
         <div class="row mb-4 reveal"><div class="col-lg-6"><div class="eyebrow mb-2">Nuestro trabajo</div><h2 class="section-title">{{ $web['gallery_title'] }}</h2></div></div>
         <div class="row g-3">
@@ -271,7 +288,7 @@
                     @if($web['address'])
                         @include('website.partials.contact-map')
                     @else
-                        <div class="d-flex align-items-center justify-content-center h-100" style="background:#f6f6f6; color:#bbb;"><div class="text-center"><i class="ph-duotone ph-map-pin-line fa-3x mb-2 d-block"></i><span>Configura tu dirección</span></div></div>
+                        <div class="d-flex align-items-center justify-content-center h-100" style="background:var(--palette-minimal-9); color:var(--palette-minimal-13);"><div class="text-center"><i class="ph-duotone ph-map-pin-line fa-3x mb-2 d-block"></i><span>Configura tu dirección</span></div></div>
                     @endif
                 </div>
             </div>

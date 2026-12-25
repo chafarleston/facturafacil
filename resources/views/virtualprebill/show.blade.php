@@ -15,173 +15,238 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="{{ $web['fontUrl'] }}" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    @include('partials.public-ui')
     <style>
+        /* Paleta local: valores únicos referenciados por los tokens del tema. */
+        :root {
+            --palette-precuenta-1: #f4f5f8;
+            --palette-precuenta-2: #f7f8fa;
+            --palette-precuenta-3: #1f2430;
+            --palette-precuenta-4: #5f6675;
+            --palette-precuenta-5: #e8eaf0;
+            --palette-precuenta-6: rgba(20, 25, 40, .10);
+            --palette-precuenta-7: rgba(0, 0, 0, .12);
+            --palette-precuenta-8: rgba(0, 0, 0, .035);
+            --palette-precuenta-9: #f8f5ef;
+            --palette-precuenta-10: #faf7f1;
+            --palette-precuenta-11: #241f19;
+            --palette-precuenta-12: #7b7164;
+            --palette-precuenta-13: #e7dfd2;
+            --palette-precuenta-14: rgba(60, 45, 20, .07);
+            --palette-precuenta-15: #d9cbb7;
+            --palette-precuenta-16: #f7f7f7;
+            --palette-precuenta-17: #fafafa;
+            --palette-precuenta-18: #111111;
+            --palette-precuenta-19: #666666;
+            --palette-precuenta-20: #e5e5e5;
+            --palette-precuenta-21: #dddddd;
+            --palette-precuenta-22: #eeeeee;
+            --palette-precuenta-23: #f3ede2;
+            --palette-precuenta-24: #fbf7f0;
+            --palette-precuenta-25: #2f2a22;
+            --palette-precuenta-26: #7b6f5e;
+            --palette-precuenta-27: #d8cdbc;
+            --palette-precuenta-28: rgba(60, 45, 20, .08);
+            --palette-precuenta-29: #e3d9c9;
+            --palette-precuenta-30: #0b0d12;
+            --palette-precuenta-31: #151923;
+            --palette-precuenta-32: #11151e;
+            --palette-precuenta-33: #e9e9f2;
+            --palette-precuenta-34: #9aa3b2;
+            --palette-precuenta-35: #242a38;
+            --palette-precuenta-36: rgba(0, 0, 0, .45);
+            --palette-precuenta-37: rgba(0, 0, 0, .35);
+            --palette-precuenta-38: #2a3142;
+            --palette-precuenta-39: rgba(255, 255, 255, .05);
+            --palette-precuenta-40: #fffaf2;
+            --palette-precuenta-41: #fff4e6;
+            --palette-precuenta-42: #12332e;
+            --palette-precuenta-43: #6b7f7a;
+            --palette-precuenta-44: #f0e2cc;
+            --palette-precuenta-45: rgba(255, 122, 89, .13);
+            --palette-precuenta-46: rgba(255, 122, 89, .20);
+            --palette-precuenta-47: #eadbc5;
+            --palette-precuenta-48: rgba(0, 184, 148, .12);
+            --palette-precuenta-49: #fff8ee;
+            --palette-precuenta-50: #fffdf8;
+            --palette-precuenta-51: #fff0d8;
+            --palette-precuenta-52: #3f1710;
+            --palette-precuenta-53: #8a5a45;
+            --palette-precuenta-54: #e6c9a0;
+            --palette-precuenta-55: rgba(139, 0, 0, .12);
+            --palette-precuenta-56: rgba(139, 0, 0, .18);
+            --palette-precuenta-57: #d7b88a;
+            --palette-precuenta-58: rgba(212,175,55,.13);
+            --palette-precuenta-59: rgba(158,27,27,.08);
+        }
+
         :root {
             --primary: {{ $web['primary_color'] }};
             --secondary: {{ $web['secondary_color'] }};
-            --bg: #f4f5f8;
-            --surface: #ffffff;
-            --surface-2: #f7f8fa;
-            --text: #1f2430;
-            --muted: #7b8190;
-            --border: #e8eaf0;
+            --bg: var(--palette-precuenta-1);
+            --surface: var(--ui-surface);
+            --surface-2: var(--palette-precuenta-2);
+            --text: var(--palette-precuenta-3);
+            --muted: var(--palette-precuenta-4);
+            --border: var(--palette-precuenta-5);
             --radius: 22px;
             --radius-sm: 12px;
-            --shadow: 0 18px 50px rgba(20, 25, 40, .10);
+            --shadow: 0 18px 50px var(--palette-precuenta-6);
             --banner-bg: linear-gradient(135deg, var(--primary), var(--secondary));
-            --banner-color: #fff;
+            --banner-color: var(--ui-surface);
             --banner-border: 0;
             --banner-letter: 3px;
-            --banner-shadow: 0 8px 20px rgba(0, 0, 0, .12);
+            --banner-shadow: 0 8px 20px var(--palette-precuenta-7);
             --card-border: 1px solid var(--border);
             --head-border: 1px dashed var(--border);
             --grand-color: var(--primary);
             --button-bg: var(--primary);
-            --button-color: #fff;
+            --button-color: var(--ui-surface);
             --brand-transform: none;
-            --body-image: radial-gradient(circle at 15% 0%, rgba(0, 0, 0, .035), transparent 42%);
+            --body-image: radial-gradient(circle at 15% 0%, var(--palette-precuenta-8), transparent 42%);
             --font: '{{ $web['font'] }}', sans-serif;
         }
 
         body[data-theme="elegant"] {
-            --bg: #f8f5ef;
-            --surface: #ffffff;
-            --surface-2: #faf7f1;
-            --text: #241f19;
-            --muted: #7b7164;
-            --border: #e7dfd2;
+            --bg: var(--palette-precuenta-9);
+            --surface: var(--ui-surface);
+            --surface-2: var(--palette-precuenta-10);
+            --text: var(--palette-precuenta-11);
+            --muted: var(--palette-precuenta-12);
+            --border: var(--palette-precuenta-13);
             --radius: 3px;
             --radius-sm: 2px;
-            --shadow: 0 14px 34px rgba(60, 45, 20, .07);
+            --shadow: 0 14px 34px var(--palette-precuenta-14);
             --banner-bg: transparent;
             --banner-color: var(--primary);
-            --banner-border: 1px solid #d9cbb7;
+            --banner-border: 1px solid var(--palette-precuenta-15);
             --banner-letter: 6px;
             --banner-shadow: none;
-            --card-border: 1px solid #d9cbb7;
+            --card-border: 1px solid var(--palette-precuenta-15);
             --grand-color: var(--primary);
-            --button-bg: #241f19;
+            --button-bg: var(--palette-precuenta-11);
             --brand-transform: uppercase;
             --body-image: none;
         }
 
         body[data-theme="minimal"] {
-            --bg: #f7f7f7;
-            --surface: #ffffff;
-            --surface-2: #fafafa;
-            --text: #111111;
-            --muted: #666666;
-            --border: #e5e5e5;
+            --bg: var(--palette-precuenta-16);
+            --surface: var(--ui-surface);
+            --surface-2: var(--palette-precuenta-17);
+            --text: var(--palette-precuenta-18);
+            --muted: var(--palette-precuenta-19);
+            --border: var(--palette-precuenta-20);
             --radius: 0;
             --radius-sm: 0;
             --shadow: none;
-            --banner-bg: #111111;
-            --banner-color: #ffffff;
+            --banner-bg: var(--palette-precuenta-18);
+            --banner-color: var(--ui-surface);
             --banner-border: 0;
             --banner-letter: 4px;
             --banner-shadow: none;
-            --card-border: 1px solid #dddddd;
-            --head-border: 1px solid #eeeeee;
-            --grand-color: #111111;
-            --button-bg: #111111;
+            --card-border: 1px solid var(--palette-precuenta-21);
+            --head-border: 1px solid var(--palette-precuenta-22);
+            --grand-color: var(--palette-precuenta-18);
+            --button-bg: var(--palette-precuenta-18);
             --brand-transform: none;
             --body-image: none;
         }
 
         body[data-theme="classic"] {
-            --bg: #f3ede2;
-            --surface: #ffffff;
-            --surface-2: #fbf7f0;
-            --text: #2f2a22;
-            --muted: #7b6f5e;
-            --border: #d8cdbc;
+            --bg: var(--palette-precuenta-23);
+            --surface: var(--ui-surface);
+            --surface-2: var(--palette-precuenta-24);
+            --text: var(--palette-precuenta-25);
+            --muted: var(--palette-precuenta-26);
+            --border: var(--palette-precuenta-27);
             --radius: 0;
             --radius-sm: 0;
-            --shadow: 0 12px 28px rgba(60, 45, 20, .08);
+            --shadow: 0 12px 28px var(--palette-precuenta-28);
             --banner-bg: var(--secondary);
-            --banner-color: #ffffff;
+            --banner-color: var(--ui-surface);
             --banner-border: 0;
             --banner-letter: 4px;
             --banner-shadow: none;
-            --card-border: 1px solid #d8cdbc;
-            --head-border: 1px solid #e3d9c9;
+            --card-border: 1px solid var(--palette-precuenta-27);
+            --head-border: 1px solid var(--palette-precuenta-29);
             --grand-color: var(--primary);
-            --button-bg: #2f2a22;
+            --button-bg: var(--palette-precuenta-25);
             --brand-transform: uppercase;
             --body-image: none;
         }
 
-        body[data-theme="dark"] {
-            --bg: #0b0d12;
-            --surface: #151923;
-            --surface-2: #11151e;
-            --text: #e9e9f2;
-            --muted: #9aa3b2;
-            --border: #242a38;
+        body[data-theme="dark"],
+.dark {
+            --bg: var(--palette-precuenta-30);
+            --surface: var(--palette-precuenta-31);
+            --surface-2: var(--palette-precuenta-32);
+            --text: var(--palette-precuenta-33);
+            --muted: var(--palette-precuenta-34);
+            --border: var(--palette-precuenta-35);
             --radius: 18px;
             --radius-sm: 12px;
-            --shadow: 0 22px 60px rgba(0, 0, 0, .45);
+            --shadow: 0 22px 60px var(--palette-precuenta-36);
             --banner-bg: linear-gradient(135deg, var(--primary), var(--secondary));
-            --banner-color: #ffffff;
+            --banner-color: var(--ui-surface);
             --banner-border: 0;
             --banner-letter: 3px;
-            --banner-shadow: 0 8px 22px rgba(0, 0, 0, .35);
-            --card-border: 1px solid #242a38;
-            --head-border: 1px dashed #2a3142;
-            --grand-color: #ffffff;
+            --banner-shadow: 0 8px 22px var(--palette-precuenta-37);
+            --card-border: 1px solid var(--palette-precuenta-35);
+            --head-border: 1px dashed var(--palette-precuenta-38);
+            --grand-color: var(--ui-surface);
             --button-bg: linear-gradient(135deg, var(--primary), var(--secondary));
             --brand-transform: none;
-            --body-image: radial-gradient(circle at 15% 0%, rgba(255, 255, 255, .05), transparent 42%);
+            --body-image: radial-gradient(circle at 15% 0%, var(--palette-precuenta-39), transparent 42%);
             color-scheme: dark;
         }
 
         body[data-theme="tropical"] {
-            --bg: #fffaf2;
-            --surface: #ffffff;
-            --surface-2: #fff4e6;
-            --text: #12332e;
-            --muted: #6b7f7a;
-            --border: #f0e2cc;
+            --bg: var(--palette-precuenta-40);
+            --surface: var(--ui-surface);
+            --surface-2: var(--palette-precuenta-41);
+            --text: var(--palette-precuenta-42);
+            --muted: var(--palette-precuenta-43);
+            --border: var(--palette-precuenta-44);
             --radius: 26px;
             --radius-sm: 16px;
-            --shadow: 0 18px 44px rgba(255, 122, 89, .13);
+            --shadow: 0 18px 44px var(--palette-precuenta-45);
             --banner-bg: linear-gradient(135deg, var(--primary), var(--secondary));
-            --banner-color: #ffffff;
+            --banner-color: var(--ui-surface);
             --banner-border: 0;
             --banner-letter: 2px;
-            --banner-shadow: 0 8px 22px rgba(255, 122, 89, .20);
-            --card-border: 1px solid #f0e2cc;
-            --head-border: 1px dashed #eadbc5;
+            --banner-shadow: 0 8px 22px var(--palette-precuenta-46);
+            --card-border: 1px solid var(--palette-precuenta-44);
+            --head-border: 1px dashed var(--palette-precuenta-47);
             --grand-color: var(--primary);
             --button-bg: linear-gradient(135deg, var(--primary), var(--secondary));
             --brand-transform: none;
-            --body-image: radial-gradient(circle at 90% 100%, rgba(0, 184, 148, .12), transparent 40%);
+            --body-image: radial-gradient(circle at 90% 100%, var(--palette-precuenta-48), transparent 40%);
         }
 
         body[data-theme="chifa"] {
-            --bg: #fff8ee;
-            --surface: #fffdf8;
-            --surface-2: #fff0d8;
-            --text: #3f1710;
-            --muted: #8a5a45;
-            --border: #e6c9a0;
+            --bg: var(--palette-precuenta-49);
+            --surface: var(--palette-precuenta-50);
+            --surface-2: var(--palette-precuenta-51);
+            --text: var(--palette-precuenta-52);
+            --muted: var(--palette-precuenta-53);
+            --border: var(--palette-precuenta-54);
             --radius: 8px;
             --radius-sm: 6px;
-            --shadow: 0 16px 40px rgba(139, 0, 0, .12);
+            --shadow: 0 16px 40px var(--palette-precuenta-55);
             --banner-bg: linear-gradient(135deg, var(--primary), var(--secondary));
-            --banner-color: #fffdf8;
+            --banner-color: var(--palette-precuenta-50);
             --banner-border: 0;
             --banner-letter: 3px;
-            --banner-shadow: 0 8px 22px rgba(139, 0, 0, .18);
-            --card-border: 1px solid #e6c9a0;
-            --head-border: 1px dashed #d7b88a;
+            --banner-shadow: 0 8px 22px var(--palette-precuenta-56);
+            --card-border: 1px solid var(--palette-precuenta-54);
+            --head-border: 1px dashed var(--palette-precuenta-57);
             --grand-color: var(--primary);
             --button-bg: var(--primary);
-            --button-color: #fffdf8;
+            --button-color: var(--palette-precuenta-50);
             --brand-transform: none;
             --body-image:
-                radial-gradient(circle at 12% 8%, rgba(212,175,55,.13) 0 2px, transparent 3px),
-                radial-gradient(circle at 88% 18%, rgba(158,27,27,.08) 0 2px, transparent 3px);
+                radial-gradient(circle at 12% 8%, var(--palette-precuenta-58) 0 2px, transparent 3px),
+                radial-gradient(circle at 88% 18%, var(--palette-precuenta-59) 0 2px, transparent 3px);
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -197,6 +262,7 @@
 
         .card {
             width: min(560px, 100%);
+            max-width: 560px;
             margin: 0 auto;
             overflow: hidden;
             border: var(--card-border);
@@ -282,7 +348,7 @@
             margin-bottom: 3px;
             color: var(--muted);
             font-size: 10px;
-            font-weight: 600;
+            font-weight: 700;
             letter-spacing: .7px;
             text-transform: uppercase;
         }
@@ -327,7 +393,7 @@
             font-size: 13px;
         }
 
-        .total-row span:last-child { color: var(--text); font-weight: 600; }
+        .total-row span:last-child { color: var(--text); font-weight: 700; }
         .total-row.grand {
             margin-top: 8px;
             padding-top: 10px;
@@ -346,7 +412,7 @@
             line-height: 1.6;
         }
         .footer .disclaimer { font-style: italic; }
-        .footer .thanks { margin-top: 8px; color: var(--text); font-weight: 600; }
+        .footer .thanks { margin-top: 8px; color: var(--text); font-weight: 700; }
 
         .no-order { padding: 34px 20px; text-align: center; }
         .no-order i { display: block; margin-bottom: 12px; color: var(--muted); opacity: .55; font-size: 42px; }
@@ -404,7 +470,7 @@
     </style>
 </head>
 <body data-theme="{{ $web['template'] }}">
-    <main class="card">
+    <main class="card content-container">
         <header class="head">
             <div class="brand">
                 @if($web['logoUrl'])

@@ -5,7 +5,7 @@
     --surface: #ffffff;
     --surface-2: #f7f8fa;
     --text: #1f2430;
-    --muted: #7b8190;
+    --muted: #5f6675;
     --border: #e8eaf0;
     --radius: 22px;
     --radius-sm: 12px;
@@ -97,7 +97,8 @@ body[data-theme="classic"] {
     --body-image: none;
 }
 
-body[data-theme="dark"] {
+body[data-theme="dark"],
+.dark {
     --bg: #0b0d12;
     --surface: #151923;
     --surface-2: #11151e;

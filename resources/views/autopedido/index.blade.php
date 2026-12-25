@@ -15,95 +15,155 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="{{ $web['fontUrl'] }}" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    @include('partials.public-ui')
     <style>
+        /* Paleta local: valores únicos referenciados por los tokens del tema. */
+        :root {
+            --palette-auto-1: #f6f7fb;
+            --palette-auto-2: #f1f5f9;
+            --palette-auto-3: #0f172a;
+            --palette-auto-4: #64748b;
+            --palette-auto-5: #e2e8f0;
+            --palette-auto-6: #b91c1c;
+            --palette-auto-7: #16a34a;
+            --palette-auto-8: rgba(15, 23, 42, 0.10);
+            --palette-auto-9: rgba(15, 23, 42, 0.07);
+            --palette-auto-10: #fafafa;
+            --palette-auto-11: #111827;
+            --palette-auto-12: #6b7280;
+            --palette-auto-13: #e5e7eb;
+            --palette-auto-14: #faf7f2;
+            --palette-auto-15: #f5efe7;
+            --palette-auto-16: #2c241d;
+            --palette-auto-17: #8a7b6c;
+            --palette-auto-18: #e7ded2;
+            --palette-auto-19: rgba(74, 52, 34, 0.09);
+            --palette-auto-20: rgba(74, 52, 34, 0.06);
+            --palette-auto-21: #f4f6f8;
+            --palette-auto-22: #eef2f5;
+            --palette-auto-23: #1f2937;
+            --palette-auto-24: #d1d5db;
+            --palette-auto-25: #1e293b;
+            --palette-auto-26: #f8fafc;
+            --palette-auto-27: #94a3b8;
+            --palette-auto-28: #334155;
+            --palette-auto-29: #f87171;
+            --palette-auto-30: #4ade80;
+            --palette-auto-31: rgba(0, 0, 0, 0.35);
+            --palette-auto-32: rgba(0, 0, 0, 0.25);
+            --palette-auto-33: #fff7ed;
+            --palette-auto-34: #ffedd5;
+            --palette-auto-35: #431407;
+            --palette-auto-36: #9a3412;
+            --palette-auto-37: #fed7aa;
+            --palette-auto-38: #fff8ee;
+            --palette-auto-39: #fffdf8;
+            --palette-auto-40: #fff0d8;
+            --palette-auto-41: #3f1710;
+            --palette-auto-42: #8a5a45;
+            --palette-auto-43: #e6c9a0;
+            --palette-auto-44: rgba(139, 0, 0, .12);
+            --palette-auto-45: rgba(139, 0, 0, .08);
+            --palette-auto-46: rgba(212,175,55,.12);
+            --palette-auto-47: rgba(158,27,27,.07);
+            --palette-auto-48: rgba(15, 23, 42, 0.04);
+            --palette-auto-49: rgba(255, 255, 255, 0.12);
+            --palette-auto-50: rgba(15, 23, 42, 0.55);
+            --palette-auto-51: rgba(15, 23, 42, 0.6);
+            --palette-auto-52: rgba(15, 23, 42, 0.12);
+            --palette-auto-53: rgba(15, 23, 42, 0.08);
+        }
+
         :root {
             --primary: {{ $web['primary_color'] ?: '#e94560' }};
             --secondary: {{ $web['secondary_color'] ?: '#3a1c4a' }};
-            --bg: #f6f7fb;
-            --surface: #ffffff;
-            --surface-2: #f1f5f9;
-            --text: #0f172a;
-            --muted: #64748b;
-            --border: #e2e8f0;
-            --danger: #dc2626;
-            --success: #16a34a;
+            --bg: var(--palette-auto-1);
+            --surface: var(--ui-surface);
+            --surface-2: var(--palette-auto-2);
+            --text: var(--palette-auto-3);
+            --muted: var(--palette-auto-4);
+            --border: var(--palette-auto-5);
+            --danger: var(--palette-auto-6);
+            --danger-strong: var(--palette-auto-6);
+            --success: var(--palette-auto-7);
             --radius: 20px;
-            --shadow: 0 18px 40px rgba(15, 23, 42, 0.10);
-            --shadow-sm: 0 8px 22px rgba(15, 23, 42, 0.07);
+            --shadow: 0 18px 40px var(--palette-auto-8);
+            --shadow-sm: 0 8px 22px var(--palette-auto-9);
             --brand-font: '{{ $web['font'] }}', sans-serif;
         }
 
         body[data-theme="minimal"] {
-            --bg: #ffffff;
-            --surface: #ffffff;
-            --surface-2: #fafafa;
-            --text: #111827;
-            --muted: #6b7280;
-            --border: #e5e7eb;
+            --bg: var(--ui-surface);
+            --surface: var(--ui-surface);
+            --surface-2: var(--palette-auto-10);
+            --text: var(--palette-auto-11);
+            --muted: var(--palette-auto-12);
+            --border: var(--palette-auto-13);
             --radius: 14px;
             --shadow: none;
             --shadow-sm: none;
         }
 
         body[data-theme="elegant"] {
-            --bg: #faf7f2;
-            --surface: #ffffff;
-            --surface-2: #f5efe7;
-            --text: #2c241d;
-            --muted: #8a7b6c;
-            --border: #e7ded2;
+            --bg: var(--palette-auto-14);
+            --surface: var(--ui-surface);
+            --surface-2: var(--palette-auto-15);
+            --text: var(--palette-auto-16);
+            --muted: var(--palette-auto-17);
+            --border: var(--palette-auto-18);
             --radius: 16px;
-            --shadow: 0 18px 40px rgba(74, 52, 34, 0.09);
-            --shadow-sm: 0 8px 22px rgba(74, 52, 34, 0.06);
+            --shadow: 0 18px 40px var(--palette-auto-19);
+            --shadow-sm: 0 8px 22px var(--palette-auto-20);
         }
 
         body[data-theme="classic"] {
-            --bg: #f4f6f8;
-            --surface: #ffffff;
-            --surface-2: #eef2f5;
-            --text: #1f2937;
-            --muted: #6b7280;
-            --border: #d1d5db;
+            --bg: var(--palette-auto-21);
+            --surface: var(--ui-surface);
+            --surface-2: var(--palette-auto-22);
+            --text: var(--palette-auto-23);
+            --muted: var(--palette-auto-12);
+            --border: var(--palette-auto-24);
             --radius: 12px;
         }
 
-        body[data-theme="dark"] {
-            --bg: #0f172a;
-            --surface: #1e293b;
-            --surface-2: #111827;
-            --text: #f8fafc;
-            --muted: #94a3b8;
-            --border: #334155;
-            --danger: #f87171;
-            --success: #4ade80;
-            --shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
-            --shadow-sm: 0 8px 22px rgba(0, 0, 0, 0.25);
+        body[data-theme="dark"],
+.dark {
+            --bg: var(--palette-auto-3);
+            --surface: var(--palette-auto-25);
+            --surface-2: var(--palette-auto-11);
+            --text: var(--palette-auto-26);
+            --muted: var(--palette-auto-27);
+            --border: var(--palette-auto-28);
+            --danger: var(--palette-auto-29);
+            --success: var(--palette-auto-30);
+            --shadow: 0 18px 40px var(--palette-auto-31);
+            --shadow-sm: 0 8px 22px var(--palette-auto-32);
             color-scheme: dark;
         }
 
         body[data-theme="tropical"] {
-            --bg: #fff7ed;
-            --surface: #ffffff;
-            --surface-2: #ffedd5;
-            --text: #431407;
-            --muted: #9a3412;
-            --border: #fed7aa;
+            --bg: var(--palette-auto-33);
+            --surface: var(--ui-surface);
+            --surface-2: var(--palette-auto-34);
+            --text: var(--palette-auto-35);
+            --muted: var(--palette-auto-36);
+            --border: var(--palette-auto-37);
             --radius: 22px;
         }
 
         body[data-theme="chifa"] {
-            --bg: #fff8ee;
-            --surface: #fffdf8;
-            --surface-2: #fff0d8;
-            --text: #3f1710;
-            --muted: #8a5a45;
-            --border: #e6c9a0;
+            --bg: var(--palette-auto-38);
+            --surface: var(--palette-auto-39);
+            --surface-2: var(--palette-auto-40);
+            --text: var(--palette-auto-41);
+            --muted: var(--palette-auto-42);
+            --border: var(--palette-auto-43);
             --radius: 10px;
-            --shadow: 0 18px 40px rgba(139, 0, 0, .12);
-            --shadow-sm: 0 8px 22px rgba(139, 0, 0, .08);
+            --shadow: 0 18px 40px var(--palette-auto-44);
+            --shadow-sm: 0 8px 22px var(--palette-auto-45);
             background-image:
-                radial-gradient(circle at 12% 8%, rgba(212,175,55,.12) 0 2px, transparent 3px),
-                radial-gradient(circle at 88% 18%, rgba(158,27,27,.07) 0 2px, transparent 3px);
+                radial-gradient(circle at 12% 8%, var(--palette-auto-46) 0 2px, transparent 3px),
+                radial-gradient(circle at 88% 18%, var(--palette-auto-47) 0 2px, transparent 3px);
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -140,7 +200,7 @@
             padding: 12px 16px;
             background: var(--surface);
             border-bottom: 1px solid var(--border);
-            box-shadow: 0 2px 14px rgba(15, 23, 42, 0.04);
+            box-shadow: 0 2px 14px var(--palette-auto-48);
         }
 
         .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -173,7 +233,7 @@
             padding: 0 5px;
             border-radius: 999px;
             background: var(--primary);
-            color: #fff;
+            color: var(--ui-surface);
             font-size: 10px;
             font-weight: 700;
             display: flex;
@@ -193,8 +253,8 @@
             padding: 24px;
             margin-bottom: 16px;
             border-radius: calc(var(--radius) + 6px);
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            color: #fff;
+            background-color: var(--primary); background-image: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--ui-surface);
             box-shadow: var(--shadow);
         }
 
@@ -206,11 +266,11 @@
             right: -80px;
             top: -100px;
             border-radius: 50%;
-            background: rgba(255, 255, 255, 0.12);
+            background: var(--palette-auto-49);
         }
 
         .hero-copy { position: relative; z-index: 1; max-width: 560px; }
-        .hero-kicker { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.9; margin-bottom: 8px; }
+        .hero-kicker { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.9; margin-bottom: 8px; }
         .hero h1 { font-size: clamp(24px, 5vw, 40px); line-height: 1.08; letter-spacing: -0.03em; margin-bottom: 8px; }
         .hero p { font-size: 14px; line-height: 1.5; opacity: 0.85; max-width: 480px; }
         .hero-mark { position: relative; z-index: 1; font-size: 64px; opacity: 0.22; flex: 0 0 auto; }
@@ -233,7 +293,7 @@
         .search-box input { flex: 1; min-width: 0; padding: 14px 0; border: 0; outline: none; background: transparent; color: var(--text); font-size: 16px; }
         .search-box input::placeholder { color: var(--muted); }
         .search-clear, .search-kb { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; color: var(--muted); }
-        .search-clear { display: none; color: var(--danger); }
+        .search-clear { display: none; color: var(--danger-strong); }
         .search-kb:hover, .search-clear:hover { background: var(--surface-2); }
 
         .categories {
@@ -259,12 +319,12 @@
             background: var(--surface);
             color: var(--muted);
             font-size: 14px;
-            font-weight: 500;
+            font-weight: 400;
             white-space: nowrap;
             scroll-snap-align: start;
             transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.15s;
         }
-        .cat-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 8px 18px color-mix(in srgb, var(--primary) 28%, transparent); }
+        .cat-btn.active { background: var(--primary); border-color: var(--primary); color: var(--ui-surface); box-shadow: 0 8px 18px color-mix(in srgb, var(--primary) 28%, transparent); }
         .cat-btn:active { transform: scale(0.97); }
         .cat-img { width: 26px; height: 26px; border-radius: 8px; object-fit: cover; }
 
@@ -276,7 +336,7 @@
             padding: 18px 12px;
             border-radius: calc(var(--radius) + 2px);
             font-size: 15px;
-            font-weight: 600;
+            font-weight: 700;
             white-space: normal;
             text-align: center;
         }
@@ -293,7 +353,7 @@
             background: var(--surface);
             color: var(--primary);
             font-size: 14px;
-            font-weight: 600;
+            font-weight: 700;
             box-shadow: var(--shadow-sm);
         }
 
@@ -339,7 +399,7 @@
         }
 
         .product-body { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px 14px; }
-        .product-name { font-size: 14px; font-weight: 600; line-height: 1.35; min-height: 2.7em; padding-right: 28px; }
+        .product-name { font-size: 14px; font-weight: 700; line-height: 1.35; min-height: 2.7em; padding-right: 28px; }
         .product-price { color: var(--primary); font-size: 15px; font-weight: 700; }
 
         .product-add {
@@ -353,7 +413,7 @@
             height: 30px;
             border-radius: 10px;
             background: var(--primary);
-            color: #fff;
+            color: var(--ui-surface);
             font-size: 12px;
             box-shadow: 0 6px 14px color-mix(in srgb, var(--primary) 30%, transparent);
             pointer-events: none;
@@ -410,7 +470,7 @@
             height: 38px;
             border-radius: 12px;
             background: var(--primary);
-            color: #fff;
+            color: var(--ui-surface);
             font-weight: 700;
             font-size: 14px;
             flex: 0 0 auto;
@@ -424,7 +484,7 @@
             position: fixed;
             inset: 0;
             z-index: 70;
-            background: rgba(15, 23, 42, 0.55);
+            background: var(--palette-auto-50);
             opacity: 0;
             pointer-events: none;
             transition: opacity 0.25s;
@@ -473,7 +533,7 @@
         .cart-item-image { width: 54px; height: 54px; flex: 0 0 auto; border-radius: 12px; object-fit: cover; background: var(--surface-2); }
         .cart-item-image.placeholder { display: flex; align-items: center; justify-content: center; color: var(--muted); }
         .cart-item-info { flex: 1; min-width: 0; }
-        .cart-item-name { font-size: 14px; font-weight: 600; line-height: 1.3; }
+        .cart-item-name { font-size: 14px; font-weight: 700; line-height: 1.3; }
         .cart-item-notes { color: var(--primary); font-size: 11px; margin-top: 3px; }
         .cart-item-aux { color: var(--muted); font-size: 11px; margin-top: 2px; }
         .cart-item-controls { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
@@ -482,7 +542,7 @@
         .cart-item-qty { min-width: 22px; text-align: center; font-size: 14px; font-weight: 700; }
         .cart-item-end { display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; gap: 8px; flex: 0 0 auto; }
         .cart-item-end strong { font-size: 14px; }
-        .btn-remove { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, transparent); }
+        .btn-remove { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; color: var(--danger-strong); background: color-mix(in srgb, var(--danger-strong) 10%, transparent); }
 
         .cart-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 38px 16px; text-align: center; color: var(--muted); }
         .cart-empty i { font-size: 34px; opacity: 0.65; }
@@ -500,12 +560,12 @@
         .delivery-choice-option strong { display: block; font-size: 13px; }
         .delivery-choice-option small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
         .delivery-zone-row { margin-bottom: 12px; }
-        .delivery-zone-row label { display: block; color: var(--muted); font-size: 12px; font-weight: 600; margin-bottom: 5px; }
+        .delivery-zone-row label { display: block; color: var(--muted); font-size: 12px; font-weight: 700; margin-bottom: 5px; }
         .delivery-zone-select { width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); color: var(--text); font-size: 14px; outline: none; }
         .delivery-zone-select:focus { border-color: var(--primary); }
         .cart-breakdown { color: var(--muted); font-size: 12px; margin: 8px 0; }
         .cart-breakdown-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 2px 0; }
-        .cart-breakdown-row strong { color: var(--text); font-weight: 600; }
+        .cart-breakdown-row strong { color: var(--text); font-weight: 700; }
         .delivery-summary { margin: 12px 0; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); font-size: 13px; }
         .delivery-summary strong { color: var(--primary); }
 
@@ -521,7 +581,7 @@
             font-size: 15px;
             font-weight: 700;
         }
-        .btn-confirm, .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 10px 22px color-mix(in srgb, var(--primary) 26%, transparent); }
+        .btn-confirm, .btn-primary { background: var(--primary); color: var(--ui-surface); box-shadow: 0 10px 22px color-mix(in srgb, var(--primary) 26%, transparent); }
         .btn-confirm:disabled { background: var(--surface-2); color: var(--muted); box-shadow: none; cursor: not-allowed; }
         .btn-ghost { background: var(--surface-2); color: var(--text); }
 
@@ -532,7 +592,7 @@
             display: flex;
             align-items: flex-end;
             justify-content: center;
-            background: rgba(15, 23, 42, 0.6);
+            background: var(--palette-auto-51);
             opacity: 0;
             pointer-events: none;
             transition: opacity 0.25s;
@@ -578,20 +638,23 @@
         .modal-textarea:focus { border-color: var(--primary); }
 
         .modal-aux { margin-bottom: 12px; }
-        .modal-aux-title { color: var(--muted); font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+        .modal-aux-title { color: var(--muted); font-size: 12px; font-weight: 700; margin-bottom: 6px; }
         .modal-aux-chips { display: flex; flex-wrap: wrap; gap: 6px; }
         .modal-aux-chip { padding: 8px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 12px; cursor: pointer; transition: all 0.15s; }
-        .modal-aux-chip.selected { background: var(--primary); border-color: var(--primary); color: #fff; }
+        .modal-aux-chip.selected { background: var(--primary); border-color: var(--primary); color: var(--ui-surface); }
 
         .modal-total { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; margin-top: 4px; border-top: 1px solid var(--border); }
         .modal-total span { color: var(--muted); font-size: 13px; }
         .modal-total strong { color: var(--primary); font-size: 21px; }
         .modal-actions { display: flex; gap: 10px; margin-top: 12px; }
 
-        .delivery-label { display: block; color: var(--muted); font-size: 12px; font-weight: 600; margin: 12px 0 5px; }
+        .delivery-label { display: block; color: var(--muted); font-size: 12px; font-weight: 700; margin: 12px 0 5px; }
         .delivery-input { width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; outline: none; background: var(--surface-2); color: var(--text); font-size: 15px; }
         .delivery-input:focus { border-color: var(--primary); }
-        .delivery-error { color: var(--danger); font-size: 12px; margin-top: 8px; }
+        .delivery-error { color: var(--danger-strong); font-size: 12px; margin-top: 8px; }
+        body[data-theme="dark"] .search-clear { color: var(--palette-auto-29); background-color: var(--palette-auto-25); }
+        body[data-theme="dark"] .btn-remove { color: var(--palette-auto-29); background-color: var(--palette-auto-25); }
+        body[data-theme="dark"] .delivery-error { color: var(--palette-auto-29); background-color: var(--palette-auto-25); }
         .kb-trigger { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 10px; padding: 10px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); color: var(--muted); font-size: 13px; }
 
         .keyboard-overlay {
@@ -604,16 +667,16 @@
             padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
             background: var(--surface);
             border-top: 1px solid var(--border);
-            box-shadow: 0 -18px 40px rgba(15, 23, 42, 0.12);
+            box-shadow: 0 -18px 40px var(--palette-auto-52);
         }
         .keyboard-overlay.show { display: block; }
         .kb-row { display: flex; justify-content: center; gap: 4px; margin-bottom: 4px; }
         .kb-row:last-child { margin-bottom: 0; }
-        .kb-key { display: flex; align-items: center; justify-content: center; min-width: 32px; height: 44px; padding: 0 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); color: var(--text); font-size: 16px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08); }
+        .kb-key { display: flex; align-items: center; justify-content: center; min-width: 32px; height: 44px; padding: 0 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); color: var(--text); font-size: 16px; box-shadow: 0 1px 2px var(--palette-auto-53); }
         .kb-key:active { background: color-mix(in srgb, var(--primary) 12%, var(--surface-2)); }
         .kb-key-wide { min-width: 62px; }
         .kb-key-space { min-width: 180px; }
-        .kb-key-action { background: var(--primary); border-color: var(--primary); color: #fff; min-width: 62px; }
+        .kb-key-action { background: var(--primary); border-color: var(--primary); color: var(--ui-surface); min-width: 62px; }
 
         body.cart-open, body.modal-open { overflow: hidden; }
 
@@ -658,7 +721,6 @@
 </head>
 <body
     data-theme="{{ $web['template'] }}"
-    style="--primary: {{ $web['primary_color'] }}; --secondary: {{ $web['secondary_color'] }}; --brand-font: '{{ $web['font'] }}', sans-serif;"
     class="{{ $categoriesOnly ? 'categories-only-mode' : '' }}"
 >
     <header class="app-header">
@@ -673,11 +735,11 @@
         </div>
         <button type="button" class="header-cart" onclick="toggleCart()" aria-label="Ver carrito">
             <i class="fas fa-shopping-bag"></i>
-            <span class="header-cart-count" id="cartHeaderCount">0</span>
+            <span class="header-cart-count tabular-nums" id="cartHeaderCount">0</span>
         </button>
     </header>
 
-    <main class="app-main">
+    <main class="app-main content-container">
         <section class="hero">
             <div class="hero-copy">
                 <span class="hero-kicker">
@@ -693,7 +755,7 @@
         <div class="search-wrap">
             <div class="search-box">
                 <i class="fas fa-search"></i>
-                <input type="text" id="searchInput" placeholder="Buscar producto..." autocomplete="off" oninput="applyFilters()">
+                <input type="text" id="searchInput" aria-label="Buscar producto" placeholder="Buscar producto..." autocomplete="off" oninput="applyFilters()">
                 <button type="button" class="search-clear" id="searchClear" onclick="clearSearch()" aria-label="Limpiar búsqueda"><i class="fas fa-times"></i></button>
                 <button type="button" class="search-kb" onclick="toggleKeyboard(document.getElementById('searchInput'))" aria-label="Teclado virtual"><i class="fas fa-keyboard"></i></button>
             </div>
@@ -762,7 +824,7 @@
 
     <div class="bottom-bar">
         <button type="button" class="cart-bar" onclick="toggleCart()">
-            <span class="cart-bar-badge" id="cartCount">0</span>
+            <span class="cart-bar-badge tabular-nums" id="cartCount">0</span>
             <span class="cart-bar-copy">
                 <small>Tu pedido</small>
                 <strong id="cartTotal">S/ 0.00</strong>
@@ -787,7 +849,7 @@
         <div class="cart-panel-footer">
             <div class="delivery-choice">
                 <label class="delivery-choice-option">
-                    <input type="radio" name="fulfillment" value="local" checked onchange="setFulfillment('local')">
+                    <input type="radio" name="fulfillment" value="local" aria-label="Recoger en el local" checked onchange="setFulfillment('local')">
                     <span class="delivery-choice-icon"><i class="fas fa-store"></i></span>
                     <span>
                         <strong>Recoger en el local</strong>
@@ -796,7 +858,7 @@
                 </label>
                 @if($deliveryEnabled && count($deliveryZones) > 0)
                     <label class="delivery-choice-option">
-                        <input type="radio" name="fulfillment" value="delivery" onchange="setFulfillment('delivery')">
+                        <input type="radio" name="fulfillment" value="delivery" aria-label="Delivery" onchange="setFulfillment('delivery')">
                         <span class="delivery-choice-icon"><i class="fas fa-motorcycle"></i></span>
                         <span>
                             <strong>Delivery</strong>
@@ -854,7 +916,7 @@
             </div>
             <div class="qty-control">
                 <button type="button" onclick="modalQtyChange(-1)" aria-label="Quitar uno">−</button>
-                <span id="modalQtyDisplay">1</span>
+                <span class="tabular-nums" id="modalQtyDisplay">1</span>
                 <button type="button" onclick="modalQtyChange(1)" aria-label="Agregar uno">+</button>
             </div>
             <textarea class="modal-textarea" id="modalNotes" rows="2" placeholder="Nota para cocina (opcional)..." readonly onfocus="openKeyboard(this)"></textarea>
@@ -902,50 +964,50 @@
 
     <div class="keyboard-overlay" id="keyboard">
         <div class="kb-row">
-            <div class="kb-key" onclick="pressKey('1')">1</div>
-            <div class="kb-key" onclick="pressKey('2')">2</div>
-            <div class="kb-key" onclick="pressKey('3')">3</div>
-            <div class="kb-key" onclick="pressKey('4')">4</div>
-            <div class="kb-key" onclick="pressKey('5')">5</div>
-            <div class="kb-key" onclick="pressKey('6')">6</div>
-            <div class="kb-key" onclick="pressKey('7')">7</div>
-            <div class="kb-key" onclick="pressKey('8')">8</div>
-            <div class="kb-key" onclick="pressKey('9')">9</div>
-            <div class="kb-key" onclick="pressKey('0')">0</div>
+            <div class="kb-key tabular-nums" onclick="pressKey('1')">1</div>
+            <div class="kb-key tabular-nums" onclick="pressKey('2')">2</div>
+            <div class="kb-key tabular-nums" onclick="pressKey('3')">3</div>
+            <div class="kb-key tabular-nums" onclick="pressKey('4')">4</div>
+            <div class="kb-key tabular-nums" onclick="pressKey('5')">5</div>
+            <div class="kb-key tabular-nums" onclick="pressKey('6')">6</div>
+            <div class="kb-key tabular-nums" onclick="pressKey('7')">7</div>
+            <div class="kb-key tabular-nums" onclick="pressKey('8')">8</div>
+            <div class="kb-key tabular-nums" onclick="pressKey('9')">9</div>
+            <div class="kb-key tabular-nums" onclick="pressKey('0')">0</div>
             <div class="kb-key kb-key-wide kb-key-action" onclick="pressBackspace()">⌫</div>
         </div>
         <div class="kb-row">
-            <div class="kb-key" onclick="pressKey('Q')">Q</div>
-            <div class="kb-key" onclick="pressKey('W')">W</div>
-            <div class="kb-key" onclick="pressKey('E')">E</div>
-            <div class="kb-key" onclick="pressKey('R')">R</div>
-            <div class="kb-key" onclick="pressKey('T')">T</div>
-            <div class="kb-key" onclick="pressKey('Y')">Y</div>
-            <div class="kb-key" onclick="pressKey('U')">U</div>
-            <div class="kb-key" onclick="pressKey('I')">I</div>
-            <div class="kb-key" onclick="pressKey('O')">O</div>
-            <div class="kb-key" onclick="pressKey('P')">P</div>
+            <div class="kb-key tabular-nums" onclick="pressKey('Q')">Q</div>
+            <div class="kb-key tabular-nums" onclick="pressKey('W')">W</div>
+            <div class="kb-key tabular-nums" onclick="pressKey('E')">E</div>
+            <div class="kb-key tabular-nums" onclick="pressKey('R')">R</div>
+            <div class="kb-key tabular-nums" onclick="pressKey('T')">T</div>
+            <div class="kb-key tabular-nums" onclick="pressKey('Y')">Y</div>
+            <div class="kb-key tabular-nums" onclick="pressKey('U')">U</div>
+            <div class="kb-key tabular-nums" onclick="pressKey('I')">I</div>
+            <div class="kb-key tabular-nums" onclick="pressKey('O')">O</div>
+            <div class="kb-key tabular-nums" onclick="pressKey('P')">P</div>
         </div>
         <div class="kb-row">
-            <div class="kb-key" onclick="pressKey('A')">A</div>
-            <div class="kb-key" onclick="pressKey('S')">S</div>
-            <div class="kb-key" onclick="pressKey('D')">D</div>
-            <div class="kb-key" onclick="pressKey('F')">F</div>
-            <div class="kb-key" onclick="pressKey('G')">G</div>
-            <div class="kb-key" onclick="pressKey('H')">H</div>
-            <div class="kb-key" onclick="pressKey('J')">J</div>
-            <div class="kb-key" onclick="pressKey('K')">K</div>
-            <div class="kb-key" onclick="pressKey('L')">L</div>
-            <div class="kb-key" onclick="pressKey('Ñ')">Ñ</div>
+            <div class="kb-key tabular-nums" onclick="pressKey('A')">A</div>
+            <div class="kb-key tabular-nums" onclick="pressKey('S')">S</div>
+            <div class="kb-key tabular-nums" onclick="pressKey('D')">D</div>
+            <div class="kb-key tabular-nums" onclick="pressKey('F')">F</div>
+            <div class="kb-key tabular-nums" onclick="pressKey('G')">G</div>
+            <div class="kb-key tabular-nums" onclick="pressKey('H')">H</div>
+            <div class="kb-key tabular-nums" onclick="pressKey('J')">J</div>
+            <div class="kb-key tabular-nums" onclick="pressKey('K')">K</div>
+            <div class="kb-key tabular-nums" onclick="pressKey('L')">L</div>
+            <div class="kb-key tabular-nums" onclick="pressKey('Ñ')">Ñ</div>
         </div>
         <div class="kb-row">
-            <div class="kb-key" onclick="pressKey('Z')">Z</div>
-            <div class="kb-key" onclick="pressKey('X')">X</div>
-            <div class="kb-key" onclick="pressKey('C')">C</div>
-            <div class="kb-key" onclick="pressKey('V')">V</div>
-            <div class="kb-key" onclick="pressKey('B')">B</div>
-            <div class="kb-key" onclick="pressKey('N')">N</div>
-            <div class="kb-key" onclick="pressKey('M')">M</div>
+            <div class="kb-key tabular-nums" onclick="pressKey('Z')">Z</div>
+            <div class="kb-key tabular-nums" onclick="pressKey('X')">X</div>
+            <div class="kb-key tabular-nums" onclick="pressKey('C')">C</div>
+            <div class="kb-key tabular-nums" onclick="pressKey('V')">V</div>
+            <div class="kb-key tabular-nums" onclick="pressKey('B')">B</div>
+            <div class="kb-key tabular-nums" onclick="pressKey('N')">N</div>
+            <div class="kb-key tabular-nums" onclick="pressKey('M')">M</div>
             <div class="kb-key kb-key-wide" onclick="pressKey(' ')">Espacio</div>
             <div class="kb-key kb-key-action" onclick="closeKeyboard()"><i class="fas fa-check"></i> OK</div>
         </div>

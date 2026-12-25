@@ -11,7 +11,7 @@
 
     $metaDescription = \Illuminate\Support\Str::limit(strip_tags($description), 160);
     $isPoppins = strcasecmp($font, 'Poppins') === 0;
-    $fontUrl = 'https://fonts.googleapis.com/css2?family=' . urlencode($font) . ':wght@400;500;600;700;800&display=optional';
+    $fontUrl = 'https://fonts.googleapis.com/css2?family=' . urlencode($font) . ':wght@400;700;800&display=optional';
 @endphp
 
 <title>{{ $siteTitle }}</title>
@@ -22,6 +22,7 @@
     'socialType' => 'website',
     'socialSiteName' => ($company ?? null)?->nombre_comercial ?: (($company ?? null)?->razon_social ?: config('app.name')),
 ])
+@include('partials.public-ui')
 <meta name="theme-color" content="{{ $web['primary_color'] ?: '#e94560' }}">
 
 @if(!empty($web['hero_image']))
@@ -29,7 +30,7 @@
 @endif
 
 @if($isPoppins)
-    <link rel="preload" href="{{ asset('fonts/poppins/poppins-600.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ asset('fonts/poppins/poppins-400.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="{{ asset('fonts/poppins/poppins-700.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="{{ asset('fonts/poppins/poppins-800.woff2') }}" as="font" type="font/woff2" crossorigin>
     <style>
@@ -39,20 +40,6 @@
             font-weight: 400;
             font-display: optional;
             src: url('{{ asset('fonts/poppins/poppins-400.woff2') }}') format('woff2');
-        }
-        @font-face {
-            font-family: 'Poppins';
-            font-style: normal;
-            font-weight: 500;
-            font-display: optional;
-            src: url('{{ asset('fonts/poppins/poppins-500.woff2') }}') format('woff2');
-        }
-        @font-face {
-            font-family: 'Poppins';
-            font-style: normal;
-            font-weight: 600;
-            font-display: optional;
-            src: url('{{ asset('fonts/poppins/poppins-600.woff2') }}') format('woff2');
         }
         @font-face {
             font-family: 'Poppins';
