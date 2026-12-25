@@ -1,6 +1,6 @@
-# Manual de Usuario — FacturaFácil
+# Manual de Usuario — Realcomputer POS
 
-> FacturaFácil by RealComputer SAC
+> Realcomputer POS by RealComputer SAC
 > Sistema de Punto de Venta, Restaurante, Caja, Facturación Electrónica SUNAT y Control de Personal.
 
 ---
@@ -30,7 +30,7 @@
 
 ## 1. Introducción
 
-**FacturaFácil** es un sistema integrado que permite:
+**Realcomputer POS** es un sistema integrado que permite:
 
 - Vender en **punto de venta (POS)** y en **restaurante** (con mesas, cocina y kiosko de autoservicio).
 - Emitir comprobantes electrónicos (**Boleta**, **Factura**, **Notas de Crédito/Débito**) y enviarlos a **SUNAT**.
@@ -423,4 +423,4 @@ La base se detecta automáticamente desde `.env` (`facturafacil`). No interrumpi
 
 ---
 
-*Documento generado para el uso del sistema FacturaFácil.*
+*Documento generado para el uso del sistema Realcomputer POS.*

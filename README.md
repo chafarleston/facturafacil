@@ -1,4 +1,4 @@
-# FacturaFácil — Sistema de Facturación Electrónica y Restaurante
+# Realcomputer POS — Sistema de Facturación Electrónica y Restaurante
 
 Sistema integral de facturación electrónica SUNAT (Perú) con módulo completo de restaurante, POS, impresión térmica ESC/POS, gestión multi-rol y caja registradora.
 
@@ -380,7 +380,7 @@ php artisan pro51:sync-products          # Sincronizar productos
 php artisan pro51:retry-pending          # Reintentar comprobantes pendientes
 
 # Programar tareas (Windows)
-schtasks /run /tn "FacturaFacilScheduler"
+schtasks /run /tn "Realcomputer POSScheduler"
 
 # Numeracion de pedidos
 php artisan orders:renumber-duplicates --dry-run

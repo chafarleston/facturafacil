@@ -7,7 +7,7 @@ class WikimediaImageFetcher
     private string $userAgent;
     private int $timeout;
 
-    public function __construct(string $userAgent = 'FacturaFacil/1.0 (dev)', int $timeout = 25)
+    public function __construct(string $userAgent = 'RealcomputerPOS/1.0 (dev)', int $timeout = 25)
     {
         $this->userAgent = $userAgent;
         $this->timeout = $timeout;

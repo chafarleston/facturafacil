@@ -2,7 +2,7 @@
 <html>
 <head>
   <meta charset="utf-8">
-  <title>@yield('title', 'FacturaFacil RealComputer SAC')</title>
+  <title>@yield('title', 'Realcomputer POS')</title>
 </head>
 <body>
   @yield('content')

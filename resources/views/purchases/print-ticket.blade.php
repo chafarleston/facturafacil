@@ -43,7 +43,7 @@
     </table>
     <div class="sep"></div>
     <div class="text-center" style="font-size:8px;margin-top:5px;">
-        FacturaFácil - {{ date('d/m/Y H:i') }}
+        Realcomputer POS - {{ date('d/m/Y H:i') }}
     </div>
 </body>
 </html>

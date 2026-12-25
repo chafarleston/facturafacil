@@ -357,7 +357,7 @@ class PlainTextTicket
     {
         $t = new self($format, $width);
         $t->center('*** AUTO PEDIDO ***', '*');
-        $t->center('FacturaFacil');
+        $t->center('Realcomputer POS');
         $t->blank();
         $t->center($order->order_number, ' ');
 

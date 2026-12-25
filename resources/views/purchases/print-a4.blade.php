@@ -62,7 +62,7 @@
     </table>
 
     <div class="footer">
-        Documento generado por FacturaFácil - {{ date('d/m/Y H:i') }}
+        Documento generado por Realcomputer POS - {{ date('d/m/Y H:i') }}
     </div>
 </body>
 </html>

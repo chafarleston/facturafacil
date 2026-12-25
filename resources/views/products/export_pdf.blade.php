@@ -108,6 +108,6 @@
         </table>
     @endforeach
 
-    <div class="footer">Sistema FacturaFácil - Lista de productos generada automáticamente</div>
+    <div class="footer">Sistema Realcomputer POS - Lista de productos generada automáticamente</div>
 </body>
 </html>

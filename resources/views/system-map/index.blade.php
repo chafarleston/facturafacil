@@ -29,7 +29,7 @@
                 <h3 class="mb-1"><i class="fas fa-diagram-project text-primary"></i> Mapa interactivo del sistema</h3>
                 <p class="text-muted mb-0">
                     Explica cómo se conectan las <b>rutas</b>, <b>controladores</b>, <b>servicios</b>,
-                    <b>modelos</b> y <b>vistas</b> de FacturaFacil. Los datos se generan del código real
+                    <b>modelos</b> y <b>vistas</b> de Realcomputer POS. Los datos se generan del código real
                     y se guardan en caché por 1 hora.
                 </p>
             </div>

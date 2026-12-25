@@ -145,7 +145,7 @@
     </table>
 
     <div class="footer">
-        Sistema FacturaFácil - Reporte generado automáticamente
+        Sistema Realcomputer POS - Reporte generado automáticamente
     </div>
 </body>
 </html>

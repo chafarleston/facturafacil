@@ -79,7 +79,7 @@ const html = `<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Manual de Usuario — FacturaFácil</title>
+<title>Manual de Usuario — Realcomputer POS</title>
 <style>
   @page { size: A4; margin: 16mm 14mm; }
   body { font-family: 'Segoe UI', Arial, sans-serif; color: #1f2937; line-height: 1.55; margin: 0; padding: 24px 18px; }
