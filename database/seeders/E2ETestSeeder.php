@@ -13,7 +13,6 @@ use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 use RuntimeException;
 
 class E2ETestSeeder extends Seeder
@@ -26,7 +25,8 @@ class E2ETestSeeder extends Seeder
     public const CUSTOMER_DOCUMENT = '70000001';
     public const USER_A_EMAIL = 'e2e.a@example.com';
     public const USER_B_EMAIL = 'e2e.b@example.com';
-    public const PASSWORD = 'E2eTest123!';
+    // Hash bcrypt de la contraseña de prueba E2E (solo local/testing).
+    private const PASSWORD_HASH = '$2y$10$dVzbiKrbg8l.2h3TPBGHR.q48pXZsXT./1r/7/XVn7MqVntyR/vhC';
 
     public function run(): void
     {
@@ -47,7 +47,7 @@ class E2ETestSeeder extends Seeder
                 ['email' => self::USER_A_EMAIL],
                 [
                     'name' => 'E2E Usuario A',
-                    'password' => Hash::make(self::PASSWORD),
+                    'password' => self::PASSWORD_HASH,
                     'role' => 'admin',
                     'company_id' => $company->id,
                 ]
@@ -66,7 +66,7 @@ class E2ETestSeeder extends Seeder
                 ['email' => self::USER_B_EMAIL],
                 [
                     'name' => 'E2E Usuario B',
-                    'password' => Hash::make(self::PASSWORD),
+                    'password' => self::PASSWORD_HASH,
                     'role' => 'admin',
                     'company_id' => $company->id,
                 ]
