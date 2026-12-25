@@ -43,9 +43,12 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [WebsiteController::class, 'index'])->name('home');
 
 // Imagen de vista previa para enlaces compartidos (Open Graph / WhatsApp).
-Route::get('/og-image/{type?}', [SocialPreviewController::class, 'image'])
+Route::get('/og-image/{type}.jpg', [SocialPreviewController::class, 'image'])
     ->where('type', 'home|default|menu|autopedido|precuenta')
     ->name('social-preview.image');
+Route::get('/og-image/{type?}', [SocialPreviewController::class, 'image'])
+    ->where('type', 'home|default|menu|autopedido|precuenta')
+    ->name('social-preview.image.legacy');
 
 Route::get('/dashboard', [DashboardController::class, 'index'])->middleware(['auth'])->name('dashboard');
 Route::post('/theme', [ThemeController::class, 'change'])->name('theme.change')->middleware('auth');

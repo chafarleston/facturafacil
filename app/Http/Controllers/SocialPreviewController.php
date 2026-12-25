@@ -27,6 +27,7 @@ class SocialPreviewController extends Controller
         return response($binary, 200, [
             'Content-Type' => 'image/jpeg',
             'Content-Length' => (string) strlen($binary),
+            'Content-Disposition' => 'inline; filename="og-'.$type.'.jpg"',
             'Cache-Control' => 'public, max-age=3600',
         ]);
     }
