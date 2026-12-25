@@ -54,7 +54,7 @@ class WebsiteController extends Controller
             'slide_3_image' => Setting::web('slide_3_image', ''),
             'slide_3_title' => Setting::web('slide_3_title', ''),
             'slide_3_text' => Setting::web('slide_3_text', ''),
-            'hero_title' => Setting::web('hero_title', $company->nombre_comercial ?: $company->razon_social),
+            'hero_title' => trim((string) Setting::web('hero_title', '')) ?: ($company->nombre_comercial ?: $company->razon_social ?: config('app.name')),
             'hero_subtitle' => Setting::web('hero_subtitle', ''),
             'hero_description' => Setting::web('hero_description', ''),
             'hero_image' => Setting::web('hero_image', ''),

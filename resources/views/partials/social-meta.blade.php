@@ -18,6 +18,7 @@
     // Versión para refrescar la imagen cuando cambian logo, colores o portada.
     $socialVersionData = implode('|', [
         (string) \App\Models\Setting::web('logo', ''),
+        (string) \App\Models\Setting::web('hero_title', ''),
         (string) \App\Models\Setting::web('hero_image', ''),
         (string) \App\Models\Setting::web('primary_color', ''),
         (string) \App\Models\Setting::web('secondary_color', ''),

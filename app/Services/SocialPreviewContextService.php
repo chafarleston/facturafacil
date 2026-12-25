@@ -20,7 +20,10 @@ class SocialPreviewContextService
 
         $web = app(WebBrandingService::class)->for($company);
         $background = app(SocialPreviewBackgroundService::class);
-        $companyName = trim((string) ($web['company_name'] ?: $company->razon_social ?: config('app.name')));
+        $heroTitle = trim((string) Setting::web('hero_title', ''));
+        $companyName = $heroTitle !== ''
+            ? $heroTitle
+            : trim((string) ($web['company_name'] ?: $company->razon_social ?: config('app.name')));
         if ($companyName === '') {
             $companyName = (string) config('app.name');
         }
