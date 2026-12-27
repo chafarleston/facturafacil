@@ -13,10 +13,10 @@
         --ui-placeholder: #5b6675;
     }
 
-    /* Estado visible de foco para navegación con teclado. */
+    /* Estado visible de foco para navegación con teclado (prioridad sobre Bootstrap). */
     :where(a, button, input, select, textarea, [tabindex]):focus-visible {
-        outline: 3px solid var(--ui-focus);
-        outline-offset: var(--ui-focus-offset);
+        outline: 3px solid var(--ui-focus) !important;
+        outline-offset: var(--ui-focus-offset) !important;
         border-radius: 4px;
     }
 
@@ -56,6 +56,11 @@
     textarea::placeholder {
         color: var(--ui-placeholder);
         opacity: 1;
+    }
+
+    /* Cifras tabulares reutilizables. */
+    .tabular-nums {
+        font-variant-numeric: tabular-nums;
     }
 
     /* Contenedores y espaciado responsivo del sitio público. */

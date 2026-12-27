@@ -5,7 +5,29 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Marcación de Asistencia</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    @include('partials.public-ui')
     <style>
+        :root {
+            --marker-bg-start: #0f2027;
+            --marker-bg-mid: #203a43;
+            --marker-bg-end: #2c5364;
+            --marker-surface: #ffffff;
+            --marker-ink: #203a43;
+            --marker-accent: #2c5364;
+            --marker-muted: #5b6675;
+            --marker-video-bg: #000000;
+            --marker-danger: #a00000;
+            --marker-success-bg: #d4edda;
+            --marker-success-text: #0f3d19;
+            --marker-success-border: #c3e6cb;
+            --marker-error-bg: #f8d7da;
+            --marker-error-text: #721c24;
+            --marker-error-border: #f5c6cb;
+            --marker-chip-border: #c3e6cb;
+            --marker-card-border: rgba(44, 83, 100, .16);
+            --marker-card-shadow: rgba(0, 0, 0, .4);
+            --marker-input-hover: #1f4a5c;
+        }
         * { box-sizing: border-box; }
         html, body {
             height: 100%;
@@ -13,23 +35,24 @@
             overflow: hidden;
         }
         body {
-            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            background-image: linear-gradient(135deg, var(--marker-bg-start), var(--marker-bg-mid), var(--marker-bg-end));
             display: flex;
             align-items: center;
             justify-content: center;
             font-family: 'Segoe UI', Arial, sans-serif;
         }
         .marker-card {
-            background: #fff;
+            background: var(--marker-surface);
+            border: 1px solid var(--marker-card-border);
             border-radius: 24px;
             padding: 28px 34px;
-            box-shadow: 0 20px 60px rgba(0,0,0,.4);
+            box-shadow: 0 20px 60px var(--marker-card-shadow), 0 1px 2px var(--ui-shadow-support);
             width: 880px;
             max-width: 96vw;
             text-align: center;
         }
-        .clock { font-size: 44px; font-weight: 700; color: #2c5364; margin-bottom: 8px; }
-        h2 { font-weight: 700; color: #203a43; }
+        .clock { font-size: 44px; font-weight: 700; color: var(--marker-accent); margin-bottom: 8px; }
+        h2 { font-weight: 700; color: var(--marker-ink); }
 
         /* Vista inicial (botón grande) */
         #homeView .btn-home {
@@ -53,10 +76,10 @@
             width: 420px;
             max-width: 100%;
             border-radius: 14px;
-            border: 2px solid #2c5364;
-            background: #000;
+            border: 2px solid var(--marker-accent);
+            background: var(--marker-video-bg);
         }
-        #camStatus { font-size: 14px; color: #888; margin-top: 6px; }
+        #camStatus { font-size: 14px; color: var(--marker-muted); margin-top: 6px; }
         .controls {
             display: flex;
             flex-direction: column;
@@ -70,17 +93,18 @@
             letter-spacing: 5px;
             font-weight: 700;
             height: 60px;
-            border: 2px solid #2c5364;
+            border: 2px solid var(--marker-accent);
             border-radius: 12px;
             width: 100%;
         }
+        #dniInput:hover { border-color: var(--marker-input-hover); }
         .btn-marcar {
             font-size: 20px;
             font-weight: 700;
             padding: 14px 40px;
             border-radius: 12px;
         }
-        #idleInfo { font-size: 14px; color: #a00; }
+        #idleInfo { font-size: 14px; color: var(--marker-danger); }
 
         /* Confirmación / éxito en HORIZONTAL */
         #feedback {
@@ -89,8 +113,8 @@
             display: none;
             padding: 16px;
         }
-        #feedback.success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
-        #feedback.error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        #feedback.success { background: var(--marker-success-bg); color: var(--marker-success-text); border: 1px solid var(--marker-success-border); }
+        #feedback.error { background: var(--marker-error-bg); color: var(--marker-error-text); border: 1px solid var(--marker-error-border); }
         .info-row {
             display: flex;
             flex-wrap: wrap;
@@ -99,18 +123,18 @@
             gap: 18px;
         }
         .info-chip {
-            background: #fff;
-            border: 1px solid #c3e6cb;
+            background: var(--marker-surface);
+            border: 1px solid var(--marker-chip-border);
             border-radius: 12px;
             padding: 10px 16px;
             min-width: 130px;
         }
-        .info-chip .lbl { font-size: 12px; color: #666; }
-        .info-chip .val { font-size: 18px; font-weight: 700; }
+        .info-chip .lbl { font-size: 12px; color: var(--marker-muted); }
+        .info-chip .val { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
     </style>
 </head>
 <body>
-    <div class="marker-card">
+    <main class="marker-card content-container" aria-label="Marcador de asistencia">
         <div class="clock" id="clock"></div>
 
         <!-- PASO 1: Botón grande de inicio -->
@@ -128,15 +152,15 @@
                 </div>
                 <div class="controls">
                     <div id="dniWrap" style="display:none;">
-                        <input type="tel" id="dniInput" class="form-control" maxlength="8" inputmode="numeric" autocomplete="off" placeholder="DNI">
+                        <input type="tel" id="dniInput" class="form-control" aria-label="DNI" maxlength="8" inputmode="numeric" autocomplete="off" placeholder="DNI">
                     </div>
                     <button class="btn btn-success btn-marcar" id="btnMarcar" onclick="marcar()">MARCAR</button>
-                    <div id="idleInfo">Volverá al inicio en <span id="idleCount">30</span>s</div>
+                    <div id="idleInfo">Volverá al inicio en <span id="idleCount" class="tabular-nums">30</span>s</div>
                 </div>
             </div>
             <div id="feedback"></div>
         </div>
-    </div>
+    </main>
 
     <script src="{{ asset('js/face-api.min.js') }}"></script>
     <script>

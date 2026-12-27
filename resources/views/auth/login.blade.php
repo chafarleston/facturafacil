@@ -3,19 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Login - Realcomputer POS</title>
+  <title>Iniciar sesión - Realcomputer POS</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2.0/dist/css/adminlte.min.css">
-  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
-  <style>
-    body { font-family: 'Source Sans Pro', sans-serif; }
-    .login-page { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
-    .login-box { max-width: 400px; }
-    .btn-login { background-color: #0056b3; border-color: #0056b3; }
-    .btn-login:hover, .btn-login:focus { background-color: #004085; border-color: #004085; }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+  @include('partials.public-ui')
+  @include('partials.public-auth')
 </head>
 <body class="hold-transition login-page">
-<main class="login-box" aria-label="Inicio de sesión">
+<main class="login-box content-container" aria-label="Inicio de sesión">
   <div class="card card-primary card-outline">
     <div class="card-header text-center">
       <a href="/" class="h1"><i class="fas fa-file-invoice"></i> <b>Realcomputer POS</b></a>
@@ -28,16 +23,16 @@
           <input type="email" name="email" class="form-control @error('email') is-invalid @enderror" value="{{ old('email') }}" placeholder="Correo electrónico" aria-label="Correo electrónico" autocomplete="username" required>
           <div class="input-group-append">
             <div class="input-group-text">
-              <span class="fas fa-envelope"></span>
+              <span class="fas fa-envelope" aria-hidden="true"></span>
             </div>
           </div>
         </div>
         <div class="input-group mb-3">
           <input type="password" name="password" id="passwordField" class="form-control" placeholder="Contraseña" aria-label="Contraseña" required autocomplete="current-password">
           <div class="input-group-append">
-            <div class="input-group-text" style="cursor:pointer;" onclick="togglePassword()">
-              <span class="fas fa-eye" id="eyeIcon"></span>
-            </div>
+            <button type="button" class="input-group-text" onclick="togglePassword()" aria-label="Mostrar u ocultar contraseña">
+              <span class="fas fa-eye" id="eyeIcon" aria-hidden="true"></span>
+            </button>
           </div>
         </div>
         <div class="row">
@@ -65,7 +60,7 @@
     <div class="modal-content">
       <div class="modal-header bg-danger">
         <h5 class="modal-title text-white" id="loginErrorModalLabel">
-          <i class="fas fa-exclamation-triangle"></i> Error de inicio de sesión
+          <i class="fas fa-exclamation-triangle" aria-hidden="true"></i> Error de inicio de sesión
         </h5>
         <button type="button" class="close text-white" data-dismiss="modal" aria-label="Cerrar">
           <span aria-hidden="true">&times;</span>
