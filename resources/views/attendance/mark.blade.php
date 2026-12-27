@@ -8,9 +8,8 @@
     @include('partials.public-ui')
     <style>
         :root {
-            --marker-bg-start: #0f2027;
-            --marker-bg-mid: #203a43;
-            --marker-bg-end: #2c5364;
+            --marker-bg: #142a32;
+            --marker-accent-hover: #1f3d4a;
             --marker-surface: #ffffff;
             --marker-ink: #203a43;
             --marker-accent: #2c5364;
@@ -34,8 +33,15 @@
             margin: 0;
             overflow: hidden;
         }
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background-color: var(--marker-bg);
+        }
         body {
-            background-image: linear-gradient(135deg, var(--marker-bg-start), var(--marker-bg-mid), var(--marker-bg-end));
+            position: relative;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -44,23 +50,23 @@
         .marker-card {
             background: var(--marker-surface);
             border: 1px solid var(--marker-card-border);
-            border-radius: 24px;
-            padding: 28px 34px;
+            border-radius: 16px;
+            padding: 24px 32px;
             box-shadow: 0 20px 60px var(--marker-card-shadow), 0 1px 2px var(--ui-shadow-support);
             width: 880px;
             max-width: 96vw;
             text-align: center;
         }
-        .clock { font-size: 44px; font-weight: 700; color: var(--marker-accent); margin-bottom: 8px; }
-        h2 { font-weight: 700; color: var(--marker-ink); }
+        .clock { font-size: 44px; font-weight: 600; color: var(--marker-accent); margin-bottom: 8px; }
+        h2 { font-weight: 600; color: var(--marker-ink); }
 
         /* Vista inicial (botón grande) */
         #homeView .btn-home {
-            font-size: 34px;
-            font-weight: 700;
-            padding: 30px 40px;
-            border-radius: 20px;
-            margin-top: 18px;
+            font-size: 32px;
+            font-weight: 600;
+            padding: 28px 36px;
+            border-radius: 12px;
+            margin-top: 16px;
             width: 100%;
         }
 
@@ -83,7 +89,7 @@
         .controls {
             display: flex;
             flex-direction: column;
-            gap: 14px;
+            gap: 16px;
             align-items: center;
             min-width: 240px;
         }
@@ -91,18 +97,31 @@
             font-size: 30px;
             text-align: center;
             letter-spacing: 5px;
-            font-weight: 700;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
             height: 60px;
             border: 2px solid var(--marker-accent);
-            border-radius: 12px;
+            border-radius: 10px;
             width: 100%;
         }
         #dniInput:hover { border-color: var(--marker-input-hover); }
+        .btn-home,
+        .btn-marcar {
+            background-color: var(--marker-accent);
+            border-color: var(--marker-accent);
+            color: var(--marker-surface);
+        }
+        .btn-home:hover,
+        .btn-marcar:hover {
+            background-color: var(--marker-accent-hover);
+            border-color: var(--marker-accent-hover);
+            color: var(--marker-surface);
+        }
         .btn-marcar {
             font-size: 20px;
-            font-weight: 700;
-            padding: 14px 40px;
-            border-radius: 12px;
+            font-weight: 600;
+            padding: 16px 40px;
+            border-radius: 10px;
         }
         #idleInfo { font-size: 14px; color: var(--marker-danger); }
 
@@ -130,7 +149,7 @@
             min-width: 130px;
         }
         .info-chip .lbl { font-size: 12px; color: var(--marker-muted); }
-        .info-chip .val { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+        .info-chip .val { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
     </style>
 </head>
 <body>
