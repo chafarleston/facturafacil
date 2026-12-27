@@ -14,6 +14,9 @@
   <div class="card card-primary card-outline">
     <div class="card-header text-center">
       <a href="/" class="h1"><i class="fas fa-file-invoice"></i> <b>Realcomputer POS</b></a>
+      @if($companyName)
+      <p class="login-company-name">{{ $companyName }}</p>
+      @endif
     </div>
     <div class="card-body">
       <p class="login-box-msg">Iniciar Sesión</p>

@@ -55,6 +55,15 @@
         margin-right: 6px;
     }
 
+    .login-box .login-company-name {
+        margin: 8px 0 0;
+        color: var(--auth-muted);
+        background-color: var(--auth-surface);
+        font-size: .95rem;
+        font-weight: 600;
+        line-height: 1.3;
+    }
+
     .login-box .card-body {
         padding: 24px;
     }
