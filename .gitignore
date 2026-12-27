@@ -46,3 +46,7 @@ CLAUDE.md
 /print-server-node/node_modules/
 /opencode-backup-1.19.6/
 /guia de remision modelo
+.trae/skills/unslop/scripts/story-letters.mjs
+/.trae/skills/unslop
+/.continue
+/.agents/skills
