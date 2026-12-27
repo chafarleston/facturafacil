@@ -255,3 +255,55 @@ test('dos cobros simultaneos generan un solo comprobante', async ({ browser }) =
 
     await context.close();
 });
+
+test('abrir una mesa no avisa de otro usuario al cargar el pedido', async ({ page }) => {
+    await login(page, USER_A);
+    const restaurant = await prepareRestaurant(page);
+
+    await restaurant.table.click();
+    await expect(page.locator('#tableOrderModal')).toHaveClass(/show/);
+    await page.waitForFunction(() => currentOrderId !== null && window.currentOrderData && window.currentOrderData.version);
+
+    await page.evaluate(() => {
+        window.__orderToasts = [];
+        const originalShowToast = window.showToast;
+        window.showToast = function(message, type) {
+            window.__orderToasts.push(message || '');
+            return originalShowToast.call(window, message, type);
+        };
+    });
+
+    // Simula el polling inmediato tras abrir una mesa nueva vacía.
+    await page.evaluate(() => { pollRestaurantData(); });
+    await page.waitForFunction(() => !restaurantPolling);
+    const emptyTableToasts = await page.evaluate(() => window.__orderToasts.splice(0));
+    expect(emptyTableToasts.some((message) => /otro usuario/i.test(message))).toBe(false);
+
+    await addTestProduct(page);
+    await page.evaluate(() => closeModal());
+    await expect(page.locator('#tableOrderModal')).not.toHaveClass(/show/);
+
+    // Fuerza el caso de una tarjeta desactualizada: openTable devuelve un pedido existente.
+    await page.evaluate((tableId) => {
+        const card = document.querySelector(`.table-card[data-table-id="${tableId}"]`);
+        card.dataset.orderId = '';
+    }, restaurant.tableId);
+
+    await restaurant.table.click();
+    await expect(page.locator('#tableOrderModal')).toHaveClass(/show/);
+    await page.waitForFunction(() => {
+        return currentOrderId !== null
+            && window.currentOrderData
+            && window.currentOrderData.version
+            && Array.isArray(window.currentOrderData.items)
+            && window.currentOrderData.items.length > 0;
+    });
+
+    await page.evaluate(() => {
+        window.__orderToasts = [];
+        pollRestaurantData();
+    });
+    await page.waitForFunction(() => !restaurantPolling);
+    const existingOrderToasts = await page.evaluate(() => window.__orderToasts);
+    expect(existingOrderToasts.some((message) => /otro usuario/i.test(message))).toBe(false);
+});

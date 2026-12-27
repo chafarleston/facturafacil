@@ -1255,9 +1255,13 @@ function openTable(tableId) {
 
         if (data.success) {
             currentOrderId = data.order_id;
-            document.querySelector(`.table-card[data-table-id="${tableId}"]`).dataset.orderId = data.order_id;
+            const tableCard = document.querySelector(`.table-card[data-table-id="${tableId}"]`);
+            if (tableCard) {
+                tableCard.dataset.orderId = data.order_id;
+            }
             document.getElementById('modalOrderNumber').textContent = 'Pedido: ' + (data.order_number || '#' + data.order_id);
-            renderOrder({ items: [], subtotal: 0, igv: 0, total: 0 });
+            // Carga el pedido completo para obtener sus ítems y su versión antes de permitir ediciones.
+            loadOrder(data.order_id);
         } else {
             showError(data.message || 'Error al abrir mesa');
         }
@@ -2309,7 +2313,10 @@ function refreshOpenOrderIfChanged(orders) {
     }
 
     if (serverOrder.version && serverOrder.version !== window.currentOrderData.version) {
-        showToast('Otro usuario actualizó el pedido');
+        // Si aún no había versión local (pedido recién abierto), recarga sin avisar de otro usuario.
+        if (window.currentOrderData.version) {
+            showToast('Otro usuario actualizó el pedido');
+        }
         loadOrder(currentOrderId);
     }
 }

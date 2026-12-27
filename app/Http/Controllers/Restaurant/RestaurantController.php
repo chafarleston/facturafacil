@@ -156,6 +156,7 @@ class RestaurantController extends Controller
                     return response()->json([
                         'success' => true,
                         'order_id' => $existingOrder->id,
+                        'order_number' => $existingOrder->order_number,
                         'message' => 'Pedido existente cargado'
                     ]);
                 }
